@@ -1,0 +1,2 @@
+# Exclude generated/presentation HTML documents from GitHub language statistics (Linguist)
+*.html linguist-documentation
