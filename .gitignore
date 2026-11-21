@@ -1,0 +1,12 @@
+/iclp/
+/sa_labs/
+/workspace/build/
+/workspace/install/
+/workspace/log/
+/thesis/data/
+/thesis/runs/
+/thesis/build/
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc

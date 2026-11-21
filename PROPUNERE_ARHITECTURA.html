@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+  <meta charset="utf-8">
+  <title>Propunere de arhitectură — Sistemul TalOS — Adrian Diaconescu — Licență 2027</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { htmlLabels: true, curve: "basis" } });</script>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 15mm 16mm 15mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Charter", "Georgia", "Times New Roman", serif;
+      font-size: 10.5pt;
+      line-height: 1.4;
+      color: #111;
+      max-width: 190mm;
+      margin: 0 auto;
+      padding: 8mm 0;
+    }
+
+    h1 {
+      font-size: 15pt;
+      margin: 0 0 2mm 0;
+      line-height: 1.25;
+    }
+
+    h2 {
+      font-size: 12pt;
+      margin: 6mm 0 2mm 0;
+      padding-bottom: 1mm;
+      border-bottom: 1px solid #999;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10.8pt;
+      margin: 4mm 0 1.5mm 0;
+      break-after: avoid;
+    }
+
+    p,
+    ul,
+    ol {
+      margin: 1.5mm 0;
+    }
+
+    ul,
+    ol {
+      padding-left: 6mm;
+    }
+
+    li {
+      margin: 0.6mm 0;
+    }
+
+    .meta {
+      font-size: 9.5pt;
+      color: #333;
+      margin-bottom: 3mm;
+    }
+
+    .subtitle {
+      font-size: 11pt;
+      font-style: italic;
+      margin-bottom: 2mm;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2mm 0;
+      font-size: 9.3pt;
+      break-inside: avoid;
+    }
+
+    th,
+    td {
+      border: 1px solid #aaa;
+      padding: 1.2mm 1.8mm;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    code {
+      font-family: "Menlo", "Consolas", monospace;
+      font-size: 8.8pt;
+      background: #f3f3f3;
+      padding: 0 1mm;
+    }
+
+    .note {
+      border-left: 3px solid #555;
+      background: #f6f6f6;
+      padding: 1.5mm 3mm;
+      margin: 2mm 0;
+      font-size: 9.6pt;
+    }
+
+    .diagram {
+      border: 1px solid #ccc;
+      padding: 2mm;
+      margin: 2mm 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .diagram .mermaid {
+      font-family: "Helvetica", "Arial", sans-serif;
+    }
+
+    .refs li {
+      font-size: 9.3pt;
+    }
+
+    .decision li {
+      margin: 1.2mm 0;
+    }
+
+    a {
+      color: #111;
+      text-decoration: none;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+      }
+
+      .noprint {
+        display: none;
+      }
+    }
+
+    .noprint {
+      font-family: sans-serif;
+      font-size: 9pt;
+      background: #fff7d6;
+      border: 1px solid #e0c060;
+      padding: 2mm 3mm;
+      margin-bottom: 4mm;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="noprint">Pentru PDF: deschide fișierul în Chrome/Safari (cu conexiune la internet, pentru diagramă) →
+    Print → „Save as PDF”, format A4, margini implicite, cu „Background graphics” bifat. Această casetă nu apare la
+    print.</div>
+
+  <h1>Propunere de arhitectură — Sistemul <b>TalOS</b> (Lucrare de licență 2027)</h1>
+  <div class="subtitle">Coordonarea descentralizată a unei flote de roboți Ackermann: politică învățată prin curriculum,
+    distilată pentru NXP i.MX95 și calibrată rezidual sim-to-real</div>
+  <div class="meta">
+    <b>Student:</b> Adrian Diaconescu (CTI, anul IV, FMI UB) &nbsp;·&nbsp; <b>Coordonator:</b> Prof. dr. Radu Tudor
+    Ionescu<br>
+    <b>Versiune:</b> v0.3.3, 21 noiembrie 2026
+  </div>
+
+  <h2>0. Rezumat</h2>
+  <p>O flotă de 5–10 roboți Ackermann (simulați, plus un robot fizic) trebuie să navigheze spre ținte fără coliziuni,
+    folosind doar observații locale. <b>Scenariu civil operațional:</b> într-un exercițiu industrial de răspuns la
+    incident (hală de sortare/depozit, înaintea repornirii unei linii), dispeceratul emite în valuri <b>bonuri de
+      verificare a accesului la posturi fixe</b>; o vizită reușește când robotul desemnat traversează fără coliziune
+    linia terminală a postului, împărțind intersecția cu ceilalți agenți. Propun sistemul <b>TalOS</b>, bazat pe o
+    <b>arhitectură modulară (ML-1)</b> cu trei componente învățate sau verificate, fiecare testabilă separat:</p>
+  <ol>
+    <li><b>PolicyNet:</b> politică de navigație învățată prin imitație dintr-un expert algoritmic, cu <b>curriculum la
+        nivel de date</b> (Sem. 1), apoi <b>distilată</b> într-un model mic pentru i.MX95 (Sem. 2).</li>
+    <li><b>ResidualOdomNet:</b> un „encoder virtual” care estimează viteza reală a robotului din comenzile DAC și IMU-ul
+      BNO055, calibrat <i>few-shot</i> pe robotul fizic (Sem. 2).</li>
+    <li><b>Safety Shield (AEGIS):</b> protocol de rezervare a zonelor de conflict cu lease-uri, verificat formal în TLA+
+      (componentă secundară, în ablație).</li>
+  </ol>
+
+  <h2>1. Întrebări de cercetare</h2>
+  <table>
+    <tr>
+      <th style="width:9%">#</th>
+      <th>Întrebare</th>
+      <th style="width:11%">Semestru</th>
+    </tr>
+    <tr>
+      <td><b>RQ1</b></td>
+      <td>Un curriculum pe dificultatea episoadelor (număr de agenți, proximitate, zgomot de actuare) îmbunătățește
+        convergența și rata de succes a unei politici multi-agent învățate prin imitație, față de antrenarea uniformă și
+        față de anti-curriculum, <b>la același număr de actualizări de gradient</b>?</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td><b>RQ2</b></td>
+      <td>Cât din performanța unui model mare (Teacher) se păstrează după distilare într-un model de ~16k parametri care
+        rulează în timp real pe i.MX95?</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td><b>RQ3</b></td>
+      <td>Cu câte trasee reale (K ∈ {5, 10, 20}) poate un adaptor rezidual să corecteze eroarea de viteză a unui robot
+        fără encodere pe roți, față de modelul cinematic nominal?</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td>RQ4 <i>(secundar)</i></td>
+      <td>Care e compromisul coliziuni vs. timp de traversare când politica învățată rulează sub un Safety Shield
+        verificat formal?</td>
+      <td>2</td>
+    </tr>
+  </table>
+
+  <h2>2. Platformă și constrângeri</h2>
+  <table>
+    <tr>
+      <th style="width:18%">Element</th>
+      <th>Valoare</th>
+    </tr>
+    <tr>
+      <td>Robot</td>
+      <td>Ackermann 1:10 (<b>BlackZon Slyder 4WD</b>): ampatament L = 0.180 m fizic (0.179 m SDF), ecartament 0.178 m,
+        δ<sub>max</sub> = 0.4614 rad, v<sub>max</sub> = 0.50 m/s calibrat</td>
+    </tr>
+    <tr>
+      <td>Calcul</td>
+      <td>NXP FRDM-i.MX95, ROS 2 Humble în container (<code>remus03/imx95-ros2:imx</code>, FastDDS Unicast)</td>
+    </tr>
+    <tr>
+      <td>Actuare</td>
+      <td>DAC 12-bit pe <b>STM32 Nucleo-L476RG</b> (<code>PA4</code> = direcție, <code>PA5</code> = tracțiune; UART
+        115200 baud, buclă 50 Hz, watchdog 0.35 s), <b>open-loop, fără encodere pe roți</b></td>
+    </tr>
+    <tr>
+      <td>Senzori</td>
+      <td><b>IMU Adafruit BNO055</b> (cip Bosch BNO055 pe <code>I2C1</code>, NDOF: Lab 6 citește accelerație + Euler la 10 Hz; în Sem. 2 se
+        extinde la 50–100 Hz cu ω<sub>z</sub>, accelerație liniară fără gravitație și cuaternion pe
+        <code>sensor_msgs/Imu</code>); <b>LiDAR 2D</b> (integrare în Labs 7+, cu extrinsecă măsurată față de puntea
+        spate)</td>
+    </tr>
+    <tr>
+      <td>Flotă</td>
+      <td><b>1 robot fizic + 4–9 agenți virtuali</b> (Mixed-Reality), 5–10 agenți în simulare pură</td>
+    </tr>
+    <tr>
+      <td>Ground-truth</td>
+      <td><b>Principal:</b> odometrie din LiDAR-ul de pe mașină (scan matching pe trasee de calibrare); <b>Secundar:</b>
+        cameră overhead + AprilTag</td>
+    </tr>
+  </table>
+  <p><b>Consecință de design:</b> Driverul <code>BNO055.c</code> expune orientarea (cuaternion), ω<sub>z</sub> și
+    accelerația liniară fără gravitație (de activat în bridge-ul ROS 2 din Sem. 2). Fără encodere pe roți, singurele
+    mărimi neobservabile direct sunt <b>viteza longitudinală v<sub>x</sub> și derapajul lateral v<sub>y</sub></b>,
+    estimate de <code>ResidualOdomNet</code>.</p>
+
+  <h2>3. Arhitectura de sistem (ML-1, modulară)</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart LR
+    subgraph OFF["Offline: simulare (Sem. 1 → Sem. 2)"]
+        EXP["Expert Pure Pursuit + cedare geometrică"] --> DS["Dataset episoade + scor de dificultate"]
+        DS --> CUR["Curriculum scheduler"]
+        CUR --> T["Teacher PolicyNet (mare)"]
+        T -->|"distilare"| S["Student PolicyNet (~16k param.)"]
+    end
+    subgraph ON["Online: ROS 2 pe i.MX95"]
+        IMU["BNO055"] --> ODO["ResidualOdomNet"]
+        CMD["Comenzi aplicate (post-shield)"] --> ODO
+        ODO -->|"v̂x, v̂y"| OBS["Constructor unic de observații"]
+        LID["LiDAR fizic ⊕ contururi virtuale"] --> OBS
+        NB["Vecini (V2V / sim)"] --> OBS
+        GOAL["Țintă"] --> OBS
+        OBS --> SP["Student PolicyNet"]
+        SP --> SH["Safety Shield (AEGIS / TLA+)"]
+        SH --> ACT["DAC / STM32"]
+    end
+    S -.->|"deploy"| SP
+</pre>
+  </div>
+  <p><b>Interfața care face decuplarea posibilă:</b> PolicyNet consumă <b>starea estimată</b> (v̂<sub>x</sub>,
+    v̂<sub>y</sub>, ω<sub>z</sub>), nu senzori bruți. În simulare starea vine din simulator (cu zgomot), pe robot din
+    ResidualOdomNet; navigația se antrenează și se evaluează complet în Sem. 1.</p>
+  <table>
+    <tr>
+      <th>Modul (nod ROS 2)</th>
+      <th>Intrare</th>
+      <th>Ieșire</th>
+      <th>Implementare</th>
+    </tr>
+    <tr>
+      <td><code>odom_estimator</code></td>
+      <td><code>/imu/data</code>, istoric comenzi aplicate</td>
+      <td>v̂<sub>x</sub>, v̂<sub>y</sub></td>
+      <td>C++20 + inferență</td>
+    </tr>
+    <tr>
+      <td><code>obs_builder</code></td>
+      <td>scan LiDAR, poziție scan matching, vecini, țintă, v̂</td>
+      <td>o<sub>t</sub> ∈ ℝ<sup>56</sup></td>
+      <td>C++20 (același cod în sim și pe robot)</td>
+    </tr>
+    <tr>
+      <td><code>policy_node</code></td>
+      <td>o<sub>t</sub></td>
+      <td>u<sub>t</sub> = (v<sub>cmd</sub>, δ<sub>cmd</sub>)</td>
+      <td>C++20 + inferență</td>
+    </tr>
+    <tr>
+      <td><code>safety_shield</code></td>
+      <td>u<sub>t</sub>, cereri de lease, poziție</td>
+      <td>u<sub>t</sub> acceptat sau oprire la linia de oprire</td>
+      <td>C++20, nucleu <code>ReservationManager</code> (proiect <b>AEGIS</b> / ICLP)</td>
+    </tr>
+    <tr>
+      <td><code>sim_bridge</code></td>
+      <td>poziția robotului real</td>
+      <td>vecini virtuali + contururi pentru raycast</td>
+      <td>ROS 2 (Mixed-Reality)</td>
+    </tr>
+  </table>
+  <h3>3.1 Constructor unic de observații (Mixed-Reality)</h3>
+  <ul>
+    <li>Ținta și vecinii în reperul șasiului la timpul scanării; în cele 3 sloturi se păstrează <b>cei mai apropiați 3
+        vecini relevanți pentru conflict</b> (aflați în apropiere sau în zonă, ignorând agenții deja ieșiți; ID doar la
+      egalitate).</li>
+    <li>Pe fiecare rază: <b>min(rază fizică, raycast la contururile agenților virtuali)</b>, înainte de reducerea la 36
+      de sectoare.</li>
+    <li>Poziția pentru aliniere și arbitrul de coliziuni din E5 vine din scan matching pe harta statică, în toate
+      brațele E5; la comutarea rezidualului se schimbă doar viteza furnizată politicii.</li>
+    <li>Comanda anterioară și istoricul DAC conțin <b>comanda efectiv aplicată după Safety Shield (AEGIS)</b>.</li>
+    <li>Test de acceptanță: replay al unei scene cu 4 vecini (unul ascuns după un perete) produce identic distanța la
+      perete și cele 3 sloturi.</li>
+  </ul>
+
+  <h2>4. Componentele de învățare</h2>
+  <h3>4.1 Observații și acțiuni</h3>
+  <table>
+    <tr>
+      <th>Bloc</th>
+      <th style="width:12%">Dimensiune</th>
+      <th>Conținut</th>
+    </tr>
+    <tr>
+      <td>Stare proprie</td>
+      <td>5</td>
+      <td>v̂<sub>x</sub>, v̂<sub>y</sub>, ω<sub>z</sub>, u<sub>v,t−1</sub>, u<sub>δ,t−1</sub> (comandă aplicată
+        post-shield)</td>
+    </tr>
+    <tr>
+      <td>Țintă (reperul robotului)</td>
+      <td>3</td>
+      <td>Δx, Δy, Δθ</td>
+    </tr>
+    <tr>
+      <td>LiDAR decimat</td>
+      <td>36</td>
+      <td>distanța minimă pe sectoare de 10° (fizic ⊕ virtual)</td>
+    </tr>
+    <tr>
+      <td>Vecini (cei mai apropiați 3 relevanți)</td>
+      <td>12</td>
+      <td>Δx, Δy, Δv<sub>x</sub>, Δv<sub>y</sub> (zero-padding)</td>
+    </tr>
+    <tr>
+      <td><b>Total o<sub>t</sub></b></td>
+      <td><b>56</b></td>
+      <td>Acțiune: u<sub>t</sub> = (v<sub>cmd</sub>, δ<sub>cmd</sub>)</td>
+    </tr>
+  </table>
+
+  <h3>4.2 Expert și date (Sem. 1)</h3>
+  <ul>
+    <li><b>Expert:</b> Pure Pursuit pe trasee prestabilite, bracaj limitat, <b>cedare de trecere determinată geometric
+        fără cicluri</b> (reper asimetric vizibil în cele 36 de sectoare LiDAR → rang orar 1…4; trece exclusiv capul de
+      coloană cu rang minim, fără decizii dependente de ID).</li>
+    <li><b>Aliniere cu Safety Shield (AEGIS):</b> un arbitru nominal sincron în simulator acordă zona câștigătorului
+      geometric; expertul rulează prin același integrator Ackermann ca politica, frânează la <b>aceeași linie de oprire
+        din amonte ca AEGIS în E5</b>, păstrează zona până iese complet șasiul și înregistrează comanda aplicată ca
+      etichetă BC (raportând succesul, coliziunile și expirările expertului pe aceleași scenarii).</li>
+    <li><b>Învățare:</b> Behavioral Cloning (MSE). Rollout autonom BC pe semințe rezervate la 5 decembrie; o singură
+      rundă DAgger dacă apare <i>covariate shift</i> (tăiată prima dacă sesiunea din ian–feb comprimă calendarul).</li>
+    <li><b>Alocarea bonurilor pe valuri (ablație complementară <code>TASK-1</code>, post-15 dec):</b> cu <code>PolicyNet</code>
+      înghețat și fără a modifica <code>E1–E5</code>, un adaptor compară trei reguli de decizie și recompensă — <b>Global</b>
+      (<i>G</i>), <b>Particular Greedy</b> (<i>P<sub>i</sub></i>, 1 &amp; 2 runde) și <b>Mixt cu rotație lexicografică</b>
+      (<i>R<sub>i</sub></i>) — raportând <code>% idle evitabil</code> (<i>I</i>), <code>% conflicte de intenție</code>
+      (<i>Q</i>), acoperirea și makespan-ul.</li>
+  </ul>
+
+  <h3>4.3 Curriculum la nivel de date (Sem. 1) — RQ1</h3>
+  <ul>
+    <li><b>Scor mărginit în [0, 1]</b>, pe traseele nominale (fără cedare): S<sub>prox</sub> = max(0, 1 −
+      d<sub>min</sub><sup>nom</sup>/d<sub>ref</sub>) (d<sub>ref</sub> = o lungime de șasiu; 0 pentru agent solo),
+      S<sub>N</sub> = (N − 1)/(N<sub>max</sub> − 1), S<sub>σ</sub> = σ<sub>drift</sub>/σ<sub>max</sub>; <b>C(e) =
+        (S<sub>prox</sub> + S<sub>N</sub> + S<sub>σ</sub>)/3</b>.</li>
+    <li>Episoadele se separă train/val/test înainte de eșantionarea cadrelor; pentru E2, episoadele cu N = 10 rămân
+      complet în afara antrenării și selecției modelului.</li>
+    <li><b>Comparație corectă:</b> listă fixă de minibatch-uri grupată pe treimi de dificultate, parcursă ușor→greu /
+      greu→ușor / amestecat, apoi etapă comună identică; aceeași inițializare și <b>același număr de actualizări</b>.
+    </li>
+    <li>Graficul de pe 5 decembrie: succes în rollout vs. număr de actualizări.</li>
+  </ul>
+
+  <h3>4.4 Distilare (Sem. 2) — RQ2</h3>
+  <ul>
+    <li><b>Teacher 1a:</b> ~0.5–1M parametri, intrări bogate (toți vecinii, 360 raze LiDAR). <b>Teacher 1b
+        (control):</b> aceeași familie, aceleași 56 de intrări ca Studentul.</li>
+    <li><b>Student:</b> MLP 56 → 128 → 64 → 2 (~16k parametri), distilat separat din 1a și 1b (S←1a, S←1b) cu
+      hiperparametri, inițializare și număr de actualizări identice.</li>
+    <li><b>Loss:</b> L = α·MSE(u<sub>S</sub>, u<sub>T</sub>) + (1 − α)·MSE(u<sub>S</sub>, u<sub>expert</sub>).</li>
+    <li>S←1a vs. S←1b = câștigul observațiilor privilegiate transferat; S←1b vs. BC direct = efectul supervizării de
+      către profesor.</li>
+    <li>Latență p50/p99 la batch 1 pe același backend i.MX95 (preprocesarea separat) și memorie.</li>
+  </ul>
+
+  <h3>4.5 ResidualOdomNet — „encoder virtual” (Sem. 2) — RQ3</h3>
+  <ul>
+    <li><b>Intrare:</b> fereastră cauzală H = 10 pași (200 ms la 50 Hz) cu [u<sub>v</sub>, u<sub>δ</sub>, a<sub>x</sub>,
+      a<sub>y</sub>, ω<sub>z</sub>]; <b>ieșire:</b> Δv = v<sub>real</sub> − v<sub>nominal</sub>(u).</li>
+    <li><b>Modele:</b> nominal · Ridge · MLP 50 → 64 → 32 → 2. Dacă MLP nu depășește Ridge pe traseele rezervate, E5
+      folosește Ridge.</li>
+    <li><b>Referința LiDAR corectată:</b> extrinseca rigidă LiDAR–șasiu aplicată înainte de diferențiere (elimină
+      ω<sub>z</sub>·x<sub>offset</sub>); fără interpolare — loss pe deplasarea dintre două scanări vs. Σ
+      v̂<sub>t</sub>Δt; trasee separate înainte de ferestruire, K = 5/10/20 imbricate, lângă colțuri vizibile; se
+      raportează fracția de intervale respinse și driftul la 10 s (afirmație: acord cu odometria LiDAR).</li>
+    <li>La rulare: 50–100 Hz, &lt; 1 ms, fără dependență de pereți statici (vs. LiDAR ~10 Hz).</li>
+  </ul>
+
+  <h3>4.6 Safety Shield (<b>AEGIS</b>) — RQ4 (secundar)</h3>
+  <ul>
+    <li>Zone de conflict discrete Z<sub>1</sub>…Z<sub>K</sub> (K = 2 în modelul TLA+ inițial, maxim 4), achiziție în
+      ordine canonică.</li>
+    <li>Stări pe zonă: <b>RESERVED → OCCUPIED → eliberare doar la confirmarea ieșirii întregului șasiu</b>; un grant
+      expirat se retrage doar cât timp intrarea este exclusă; mesaje legate de generația grantului.</li>
+    <li><b>Linie de oprire în amonte</b>, la distanța de oprire măsurată la viteza maximă de test + marje (robot
+      open-loop).</li>
+    <li>TLC verifică exclusivitatea <b>ocupării fizice</b>; defectul „eliberează la expirare” produce contraexemplu,
+      apoi rerulare după corecție. Implementare în proiectul ICLP (<b>AEGIS</b>, C++20 + Rust sincron cu Loom); nucleul
+      C++20 <code>ReservationManager</code> este reutilizat ca nod ROS 2.</li>
+  </ul>
+
+  <h2>5. Plan experimental</h2>
+  <table>
+    <tr>
+      <th style="width:15%">Experiment</th>
+      <th>Condiții comparate</th>
+      <th>Metrici</th>
+      <th style="width:15%">Mediu</th>
+    </tr>
+    <tr>
+      <td>E1 — Curriculum (RQ1)</td>
+      <td>Uniform · Curriculum · Anti-curriculum (aceeași inițializare, același nr. de actualizări)</td>
+      <td>Succes în rollout, coliziuni, timp până la țintă (normalizat la expert), succes vs. actualizări</td>
+      <td>Sim 2D, N ∈ {2, 5}</td>
+    </tr>
+    <tr>
+      <td>E2 — Generalizare</td>
+      <td>Antrenare pe N ≤ 5, test pe N = 10 (ținut deoparte)</td>
+      <td>Aceleași</td>
+      <td>Sim 2D</td>
+    </tr>
+    <tr>
+      <td>E3 — Distilare (RQ2)</td>
+      <td>Teacher 1a · Teacher 1b · S←1a · S←1b · BC direct</td>
+      <td>Performanță relativă (și pe episoade dense), latență p50/p99, memorie</td>
+      <td>Sim + i.MX95</td>
+    </tr>
+    <tr>
+      <td>E4 — Rezidual (RQ3)</td>
+      <td>Nominal · Ridge · MLP; K ∈ {0, 5, 10, 20}</td>
+      <td>Eroare de viteză pe interval de scanare, separat paliere / tranzitorii; drift la 10 s</td>
+      <td>Robot fizic</td>
+    </tr>
+    <tr>
+      <td>E5 — Sistem complet</td>
+      <td>Fără/cu ResidualOdomNet; fără/cu Safety Shield</td>
+      <td>Coliziuni (contur), intrări cu grant expirat, opriri după pierderea confirmării, deadlock-uri, makespan</td>
+      <td>Mixed-Reality</td>
+    </tr>
+  </table>
+
+  <h2>6. Etapizare și livrabile</h2>
+  <table>
+    <tr>
+      <th style="width:20%">Perioadă</th>
+      <th>Lucru</th>
+      <th>Livrabil</th>
+    </tr>
+    <tr>
+      <td>15 – 20 nov 2026</td>
+      <td>Specificație PlusCal/TLA+ <b>AEGIS</b> (Safety Shield: 2 agenți, 2 zone) — ICLP</td>
+      <td><b>FINALIZAT (GO formal, 15 nov):</b> TLC 663 stări distincte, 0 erori; defectul „eliberează la expirare”
+        reprodus în starea 8 și corectat</td>
+    </tr>
+    <tr>
+      <td>21 nov – 5 dec 2026</td>
+      <td>Simulator 2D, expert Pure Pursuit + cedare geometrică cu arbitru sincron, generator cu C(e), BC baseline</td>
+      <td><b>Arhitectură aprobată</b>, rollout BC, grafic succes vs. actualizări</td>
+    </tr>
+    <tr>
+      <td>dec 2026 – feb 2027</td>
+      <td>E1, E2; DAgger opțional (tăiat primul dacă sesiunea comprimă bugetul)</td>
+      <td>Rezultate preliminare RQ1</td>
+    </tr>
+    <tr>
+      <td>mar – apr 2027</td>
+      <td>Distilare + profilare i.MX95 (E3); ResidualOdomNet (E4)</td>
+      <td>Rezultate RQ2, RQ3</td>
+    </tr>
+    <tr>
+      <td>mai 2027</td>
+      <td>Integrare Mixed-Reality + Safety Shield (E5)</td>
+      <td>Ablații complete</td>
+    </tr>
+    <tr>
+      <td>iun 2027</td>
+      <td>Redactare licență + workshop paper</td>
+      <td>Manuscris</td>
+    </tr>
+    <tr>
+      <td>iul 2027</td>
+      <td>Susținere</td>
+      <td>—</td>
+    </tr>
+  </table>
+
+  <h2>7. Riscuri și planuri de rezervă</h2>
+  <table>
+    <tr>
+      <th style="width:42%">Risc</th>
+      <th>Plan de rezervă</th>
+    </tr>
+    <tr>
+      <td>Scenarii dense la N = 10 sau simetrie în intersecție</td>
+      <td>Reper geometric asimetric vizibil în LiDAR (rang orar 1…4) + filtrare în cele 3 sloturi V2V exclusiv pentru
+        vecinii relevanți conflictului</td>
+    </tr>
+    <tr>
+      <td>Covariate shift în BC</td>
+      <td>O rundă DAgger cu expertul (tăiată prima la compresie în sesiune)</td>
+    </tr>
+    <tr>
+      <td>Distilarea nu se justifică</td>
+      <td>Teacher mai mare / intrări mai bogate, sau compromisul raportat ca rezultat</td>
+    </tr>
+    <tr>
+      <td>Odometria LiDAR slab constrânsă</td>
+      <td>Trasee lângă colțuri, respingerea intervalelor slab aliniate; secundar: AprilTag</td>
+    </tr>
+    <tr>
+      <td>Ambiguitatea vitezei la palier constant</td>
+      <td>Raportare paliere vs. tranzitorii; Ridge ca fallback</td>
+    </tr>
+    <tr>
+      <td>Un singur robot fizic</td>
+      <td>Variația condițiilor (baterie, suprafață)</td>
+    </tr>
+    <tr>
+      <td>Blocaje hardware în primăvară</td>
+      <td>Simulare calibrată pe log-uri reale</td>
+    </tr>
+  </table>
+
+  <h2>8. Decizii propuse pentru confirmare</h2>
+  <ol class="decision">
+    <li><b>Distilare — <code>1a</code> + control <code>1b</code></b>, inclusiv S←1b în E3. <i>(Alternativă: doar
+        1b.)</i></li>
+    <li><b>Curriculum — <code>2a</code></b>: Data-Level Curriculum pe C(e) ∈ [0, 1], la număr egal de actualizări.
+      <i>(Alternativă 2b: la nivel de mediu.)</i></li>
+    <li><b>Paradigmă — <code>3a</code></b>: Behavioral Cloning din expert Pure Pursuit cu cedare geometrică (+ DAgger
+      condițional). <i>(Alternativă 3b: MARL / PPO.)</i></li>
+    <li><b>Workshop — <code>4a</code></b>: ținta (ICRA / IROS / ECMR 2027) aleasă în februarie 2027 pe baza E1.
+      <i>(Alternativă 4b: fixare imediată.)</i></li>
+  </ol>
+
+  <h2>Referințe</h2>
+  <ol class="refs">
+    <li>P. Soviany, R. T. Ionescu, P. Rota, N. Sebe, <i>Curriculum Learning: A Survey</i>, IJCV, 2022. arXiv:2101.10382
+    </li>
+    <li>E. Ghignone et al., <i>RLPP: A Residual Method for Zero-Shot Real-World Autonomous Racing on Scaled
+        Platforms</i>, ICRA 2025. arXiv:2501.17311</li>
+    <li>E. Sebastián, T. Duong, N. Atanasov et al., <i>LEMURS: Learning Distributed Multi-Robot Interactions</i>, ICRA
+      2023. arXiv:2209.09702</li>
+    <li>D. Chen et al., <i>Learning by Cheating</i>, CoRL 2019. arXiv:1912.12294</li>
+    <li>S. Ross, G. Gordon, D. Bagnell, <i>A Reduction of Imitation Learning and Structured Prediction to No-Regret
+        Online Learning</i>, AISTATS 2011.</li>
+  </ol>
+
+</body>
+
+</html>
