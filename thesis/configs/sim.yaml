@@ -1,0 +1,16 @@
+dt: 0.02
+tick_hz: 50
+sigma_max: 0.15
+slip_gain: 0.0
+sigma_vx: 0.02
+sigma_vy: 0.01
+sigma_omega_z: 0.01
+T_max_base: 30.0
+T_max_per_agent: 9.0
+deadlock_timeout: 10.0
+seed_bases:
+  train: 1000000
+  val: 2000000
+  test: 3000000
+  heldout_n10: 4000000
+  rollout_eval: 9000000

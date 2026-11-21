@@ -1,0 +1,7 @@
+T_base_to_laser: {x_l: 0.090, y_l: 0.0, psi_l: 0.0}
+rate_hz: 10  # ZOH between scans
+num_rays: 360
+fov_deg: 360.0
+r_min: 0.05
+r_max: 6.0
+sigma_r: 0.01

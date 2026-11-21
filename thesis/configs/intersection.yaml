@@ -1,0 +1,25 @@
+# WORLD-1. All distances in m.
+arms: [N, E, S, W]
+traffic_side: right
+lanes_per_direction: 1
+w: 0.50
+A: 3.0
+b: 1.40  # Plaza half-side
+R_right: 1.15
+R_left: 1.65
+R_traseu_min: 1.15
+K: 1
+zones: {Z1: plaza}
+landmark:
+  side: 0.10
+  # Sample one quadrant per episode. Coordinates are relative to the plaza centre.
+  positions:
+    NE: [0.75, 0.75]
+    SE: [0.75, -0.75]
+    SW: [-0.75, -0.75]
+    NW: [-0.75, 0.75]
+sigma_max: 0.15
+t_d: 0.04
+e_pos: 0.05
+d_line: 0.2455  # Upstream of plaza edge
+d_app: 1.20     # Upstream of stop line

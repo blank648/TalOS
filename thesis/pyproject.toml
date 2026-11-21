@@ -1,0 +1,18 @@
+[project]
+name = "talos-thesis"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "numpy",
+    "pyyaml",
+    "matplotlib",
+    "pytest",
+    "pybind11",
+    "scikit-build-core",
+    "onnx",
+    "onnxruntime",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

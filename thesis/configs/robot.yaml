@@ -1,0 +1,16 @@
+# FRAMES-1 / VEH-1. Lengths in m, angles in rad, time in s.
+wheelbase_L: 0.180
+wheelbase_L_sdf: 0.179
+x_chassis_from_base: 0.090
+x_chassis_from_base_sdf: 0.0895
+footprint:
+  frame: chassis
+  length: 0.259
+  width: 0.223
+delta_max_cmd: 0.4614
+v_max_fwd: 0.50
+v_eps: 0.02
+tau_v: 0.30
+steer_rate_max: 0.0  # Rate limiting disabled
+steer_gain: 1.0
+dt: 0.02

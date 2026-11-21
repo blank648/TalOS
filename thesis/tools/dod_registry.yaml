@@ -1,0 +1,413 @@
+# Paths are relative to TalOS. Commands run in TalOS/thesis.
+# Each ticket appends to the tracked DoD log, which can still be dirty at the next check.
+
+S1-00:
+  title: "Bootstrap mediu & guvernanță"
+  allowed_paths:
+    - .gitignore
+    - thesis/.python-version
+    - thesis/.gitignore
+    - thesis/pyproject.toml
+    - thesis/uv.lock
+    - thesis/configs/robot.yaml
+    - thesis/configs/intersection.yaml
+    - thesis/configs/lidar.yaml
+    - thesis/configs/sim.yaml
+    - thesis/tools/dod.py
+    - thesis/tools/dod_registry.yaml
+    - thesis/status/dod_log.jsonl
+    - thesis/tests/test_configs.py
+  commands:
+    - |-
+      uv run python -c "import torch,numpy,yaml; print(torch.__version__)"
+    - |-
+      uv run pytest tests/test_configs.py -q
+    - |-
+      uv run python tools/dod.py --selftest
+    - |-
+      git -C .. rev-parse HEAD
+
+S1-00b:
+  title: "Calibrare executanți"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/status/model_calibration.md
+  commands:
+    - |-
+      test -s status/model_calibration.md && test "$(grep -Ec 'PASS|FAIL' status/model_calibration.md)" -ge 4
+
+S1-01:
+  title: "Vehicul Ackermann"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/sim2d/params.py
+    - thesis/sim2d/vehicle.py
+    - thesis/tests/sim2d/test_vehicle.py
+  commands:
+    - |-
+      uv run pytest tests/sim2d/test_vehicle.py -q
+
+S1-02:
+  title: "talos_core — nucleul geometric C++20 + binding"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - workspace/src/talos_core/CMakeLists.txt
+    - workspace/src/talos_core/package.xml
+    - workspace/src/talos_core/include/talos_core/*.hpp
+    - workspace/src/talos_core/src/*.cpp
+    - workspace/src/talos_core/test/*.cpp
+    - thesis/talos_py/**
+    - thesis/tests/talos_py/test_geometry.py
+  commands:
+    - |-
+      cmake -S ../workspace/src/talos_core -B build/talos_core -DCMAKE_BUILD_TYPE=Release && cmake --build build/talos_core -j && ctest --test-dir build/talos_core --output-on-failure
+    - |-
+      uv run pytest tests/talos_py/test_geometry.py -q
+
+S1-03:
+  title: "Lume, reper asimetric, rang, linie de oprire"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/sim2d/world.py
+    - thesis/tests/sim2d/test_world.py
+  commands:
+    - |-
+      uv run pytest tests/sim2d/test_world.py -q
+
+S1-04:
+  title: "Coliziuni"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/sim2d/collision.py
+    - thesis/tests/sim2d/test_collision.py
+  commands:
+    - |-
+      uv run pytest tests/sim2d/test_collision.py -q
+
+S1-05:
+  title: "select_neighbors + build_obs56 + test de replay"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - workspace/src/talos_core/include/talos_core/obs*.hpp
+    - workspace/src/talos_core/src/obs*.cpp
+    - workspace/src/talos_core/test/obs*.cpp
+    - thesis/talos_py/**
+    - thesis/tests/fixtures/scene_4nbrs.json
+    - thesis/tests/talos_py/test_obs56.py
+  commands:
+    - |-
+      ctest --test-dir build/talos_core -R obs
+    - |-
+      uv run pytest tests/talos_py/test_obs56.py -q
+
+S1-06:
+  title: "Arbitru nominal sincron + prioritate geometrică"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/sim2d/arbiter.py
+    - thesis/sim2d/priority.py
+    - thesis/tests/sim2d/test_arbiter.py
+  commands:
+    - |-
+      uv run pytest tests/sim2d/test_arbiter.py -q
+    - |-
+      sed -n '/^## 4\. Jurnal /,/^## /p' BACKLOG_AND_STATUS.md | grep -Ei 'S1-06.*ASTRA|ASTRA.*S1-06'
+
+S1-07:
+  title: "Expert Pure Pursuit"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/sim2d/expert.py
+    - thesis/tests/sim2d/test_expert.py
+  commands:
+    - |-
+      uv run pytest tests/sim2d/test_expert.py -q
+
+S1-08:
+  title: "Buclă de simulare + scenarii"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/sim2d/sim.py
+    - thesis/sim2d/scenario.py
+    - thesis/tests/sim2d/test_sim.py
+  commands:
+    - |-
+      uv run pytest tests/sim2d/test_sim.py -q
+
+S1-09:
+  title: "Vizualizare de depanare și demo"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/sim2d/viz.py
+  commands:
+    - |-
+      uv run python -m sim2d.viz --seed 1000001 --out runs/viz_test.gif && test -s runs/viz_test.gif
+
+S1-10:
+  title: "Poarta G-EXP — evaluarea expertului"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e0_expert/run.py
+    - thesis/experiments/e0_expert/README.md
+    - thesis/results/e0_expert/**
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      import json
+      from pathlib import Path
+
+      # summary.json: by_n maps fleet size to the metrics for its 200 episodes.
+      groups = json.loads(Path("results/e0_expert/summary.json").read_text())["by_n"]
+      for n in (1, 2, 3, 5, 10):
+          row = groups[str(n)]
+          assert row["episodes"] == 200, (n, row)
+          for key in ("success", "collisions", "timeout", "deadlock", "rejection_rate"):
+              assert 0 <= row[key] <= 1, (n, key, row)
+          if n <= 5:
+              assert row["rejection_rate"] <= 0.20, (n, row)
+          if n in (2, 3, 5):
+              assert row["success"] >= 0.98 and row["collisions"] == 0 and row["timeout"] <= 0.02, (n, row)
+      PY
+
+S1-11:
+  title: "Generator de dataset + C(e)"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/dataset/generate.py
+    - thesis/ml/dataset/difficulty.py
+    - thesis/ml/dataset/schema.py
+    - thesis/configs/dataset_d0.yaml
+    - thesis/tests/ml/test_dataset.py
+  commands:
+    - |-
+      uv run pytest tests/ml/test_dataset.py -q
+    - |-
+      uv run python -m ml.dataset.generate --config configs/dataset_d0.yaml
+
+S1-12:
+  title: "Liste fixe de minibatch-uri curriculum"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/curriculum/batches.py
+    - thesis/tests/ml/test_curriculum.py
+  commands:
+    - |-
+      uv run pytest tests/ml/test_curriculum.py -q
+    - |-
+      sed -n '/^## 4\. Jurnal /,/^## /p' BACKLOG_AND_STATUS.md | grep -Ei 'S1-12.*ASTRA|ASTRA.*S1-12'
+
+S1-13:
+  title: "PolicyNet + antrenare BC"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/models/policy.py
+    - thesis/ml/train_bc.py
+    - thesis/tests/ml/test_train.py
+  commands:
+    - |-
+      uv run pytest tests/ml/test_train.py -q
+
+S1-14:
+  title: "Rollout autonom în buclă închisă"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/eval/rollout.py
+    - thesis/tests/ml/test_rollout.py
+  commands:
+    - |-
+      uv run pytest tests/ml/test_rollout.py -q
+
+S1-15:
+  title: "Pre-înregistrare E1-baseline"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e1_curriculum/prereg.md
+  commands:
+    - |-
+      git ls-files --error-unmatch experiments/e1_curriculum/prereg.md && git diff --quiet HEAD -- experiments/e1_curriculum/prereg.md
+    - |-
+      uv run python -E - <<'PY'
+      from pathlib import Path
+      import re
+      import subprocess
+
+      path = Path("experiments/e1_curriculum/prereg.md")
+      text = path.read_text().casefold()
+      for section in (r"ipotez|hypothes", r"metric", r"semințe|seed", r"checkpoint",
+                      r"episo[ad]", r"interpret|decizi|decision", r"buget|budget"):
+          assert re.search(section, text), section
+      stamp = int(subprocess.check_output(["git", "log", "-1", "--format=%ct", "--", str(path)]))
+      for run in Path("runs").glob("e1_*"):
+          for artifact in [run, *run.rglob("*")]:
+              if artifact.is_file():
+                  assert stamp < artifact.stat().st_mtime, artifact
+      PY
+
+S1-16:
+  title: "E1 baseline Uniform / Curriculum / Anti + grafic"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e1_curriculum/run.py
+    - thesis/experiments/e1_curriculum/plot.py
+    - thesis/results/e1_baseline/summary.json
+    - thesis/results/e1_baseline/success_vs_updates.png
+    - thesis/results/e1_baseline/success_vs_updates.pdf
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      import json
+      from pathlib import Path
+
+      root = Path("results/e1_baseline")
+      # One row per (regime, seed), with checkpoint update numbers.
+      runs = json.loads((root / "summary.json").read_text())["runs"]
+      assert len(runs) == 9
+      seeds = {r["seed"] for r in runs}
+      regimes = {"Uniform", "Curriculum", "Anti"}
+      assert len(seeds) == 3
+      for seed in seeds:
+          triplet = [r for r in runs if r["seed"] == seed]
+          assert {r["regime"] for r in triplet} == regimes
+          assert len({r["U"] for r in triplet}) == 1
+          assert len({r["batch_multiset_hash"] for r in triplet}) == 1
+          for r in triplet:
+              assert r["U"] > 0 and r["batch_multiset_hash"]
+              assert len(r["checkpoints"]) == len(set(r["checkpoints"])) == 10
+      for ext in ("png", "pdf"):
+          assert (root / f"success_vs_updates.{ext}").stat().st_size > 0
+      PY
+
+S1-17:
+  title: "Poarta G-BC — rollout BC autonom pe semințe rezervate + decizia DAgger"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/results/g_bc/report.md
+    - thesis/results/g_bc/*.gif
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      import re
+      from pathlib import Path
+
+      report = Path("results/g_bc/report.md").read_text()
+      # Report the N=5 ratio on one line, e.g. N=5 BC_succes / expert_succes = 0.81.
+      row = next(line for line in report.splitlines()
+                 if re.search(r"\bN\s*=\s*5\b", line, re.I) and "expert_succes" in line)
+      ratio = float(re.search(r"BC_succes\s*/\s*expert_succes\s*[:=]\s*(\d+(?:\.\d+)?)", row)[1])
+      verdict = "CUT" if ratio >= 0.8 else "PARKED-E1"
+      assert set(re.findall(r"DAgger:\s*(CUT|PARKED-E1)\b", report)) == {verdict}
+      PY
+
+S1-18:
+  title: "Infrastructură ROS 2"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - docker/docker-compose.yml
+    - workspace/src/talos_msgs/**
+  commands:
+    - |-
+      docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc "colcon build --packages-select talos_msgs talos_core && colcon test --packages-select talos_core && colcon test-result --verbose"
+
+S1-19:
+  title: "Schelet de noduri"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - workspace/src/obs_builder/**
+    - workspace/src/policy_node/**
+    - workspace/src/odom_estimator/**
+    - workspace/src/safety_shield/**
+    - workspace/src/sim_bridge/**
+    - workspace/src/talos_bringup/**
+    - thesis/tests/fixtures/ep_small.npz
+  commands:
+    - |-
+      docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc 'colcon build && source install/setup.bash && bash src/talos_bringup/test/smoke.sh'
+
+S1-20:
+  title: "Test e2e de paritate a observației"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - workspace/src/talos_bringup/test/test_obs_parity.py
+    - workspace/src/talos_bringup/CMakeLists.txt
+    - workspace/src/talos_bringup/package.xml
+  commands:
+    - |-
+      docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc 'source install/setup.bash && colcon test --packages-select talos_bringup && colcon test-result --verbose'
+
+S1-21:
+  title: "[STRETCH] Export ONNX + policy_node cu ONNX Runtime"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/export/onnx_export.py
+    - thesis/tests/ml/test_onnx.py
+    - workspace/src/policy_node/**
+  commands:
+    - |-
+      uv run pytest tests/ml/test_onnx.py -q
+    - |-
+      docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc 'set -e
+      colcon build --packages-select policy_node
+      source install/setup.bash
+      ros2 launch talos_bringup sim_replay.launch.py episode:=/thesis/tests/fixtures/ep_small.npz duration:=10 &
+      launch_pid=$!
+      timeout 15 ros2 topic echo --once --filter "m.drive.speed != 0 or m.drive.steering_angle != 0" /talos/cmd_policy ackermann_msgs/msg/AckermannDriveStamped
+      wait "$launch_pid"'
+
+S1-22:
+  title: "Livrabil 5 decembrie"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/reports/milestone_2026-12-05.md
+    - thesis/README.md
+    - thesis/Makefile
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      from pathlib import Path
+      import re
+      from urllib.parse import unquote, urlsplit
+      from urllib.request import urlopen
+
+      report = Path("reports/milestone_2026-12-05.md")
+      text = report.read_text()
+      assert text.strip()
+      links = re.findall(r"!?\[[^\]]*\]\(\s*(<[^>]+>|[^ )]+)", text)
+      links += re.findall(r"(?m)^\s*\[[^\]]+\]:\s*(<[^>]+>|[^\s]+)", text)
+      assert links, "Missing milestone links"
+      for link in links:
+          target = urlsplit(link.strip("<>"))
+          if target.scheme in {"https", "http"}:
+              with urlopen(link, timeout=20) as response:
+                  assert response.status < 400
+          elif target.path:
+              asset = report.parent / unquote(target.path)
+              assert asset.exists() and (asset.is_dir() or asset.stat().st_size), asset
+      PY
+    - |-
+      git rev-parse --verify --quiet refs/tags/milestone-2026-12-05
+    - |-
+      uv run python -E - <<'PY'
+      import subprocess
+      subprocess.run(["make", "repro-smoke"], timeout=600, check=True)
+      PY
+
+S1-23:
+  title: "Retrospectivă C1 + predare către C2"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/BACKLOG_AND_STATUS.md
+    - thesis/status/handoff_c2.md
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      from pathlib import Path
+      import re
+
+      text = Path("BACKLOG_AND_STATUS.md").read_text()
+      table = text.split("## 1. Sprint 1", 1)[1].split("\n## ", 1)[0]
+      rows = dict(re.findall(r"(?m)^\| (S1-\d{2}b?) \|[^\n]*\| ([^|\n]+?) \|\s*$", table))
+      assert set(rows) == {"S1-00b", *(f"S1-{i:02d}" for i in range(24))}
+      assert all(state in {"DONE", "CUT", "CARRY"} for state in rows.values()), rows
+      journal = text.split("## 4. Jurnal", 1)[1].split("\n## ", 1)[0]
+      assert re.search(r"(?im)^\| \d{4}-\d\d-\d\d \|.*(?:S1-23|retrospect|predare.*C2)", journal)
+      PY
