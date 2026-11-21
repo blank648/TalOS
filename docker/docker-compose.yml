@@ -1,0 +1,13 @@
+services:
+  talos:
+    image: talos-dev:humble
+    container_name: talos-dev
+    working_dir: /workspace
+    volumes:
+      - ../workspace:/workspace
+    ports:
+      - "8765:8765"
+    ipc: host
+    stdin_open: true
+    tty: true
+    command: bash

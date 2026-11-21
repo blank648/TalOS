@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cheatsheet Discuție Prof. Ionescu — TalOS & AEGIS</title>
+<style>
+  @page {
+    size: A4;
+    margin: 11mm 12mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  :root {
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --bg: #ffffff;
+    --card-bg: #f8fafc;
+    --accent: #1d4ed8;
+    --accent-bg: #eff6ff;
+    --warn-bg: #fffbeb;
+    --warn-border: #d97706;
+    --ok-bg: #ecfdf5;
+    --ok-border: #059669;
+    --bad-bg: #fef2f2;
+    --bad-border: #dc2626;
+  }
+  body {
+    margin: 0 auto;
+    max-width: 740px;
+    padding: 14px 14px 36px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 1.25rem;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin: 0;
+  }
+  h2 {
+    font-size: 1.04rem;
+    margin: 16px 0 8px;
+    padding: 4px 8px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 4px;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 0.96rem;
+    margin: 0 0 5px;
+    color: var(--ink);
+  }
+  p { margin: 5px 0; }
+  ul, ol { margin: 4px 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .noprint {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    margin-bottom: 12px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+    break-inside: avoid;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 600px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+  .box-quote {
+    background: var(--accent-bg);
+    border-left: 4px solid var(--accent);
+    padding: 7px 10px;
+    margin-top: 6px;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.93em;
+  }
+  .box-warn {
+    background: var(--bad-bg);
+    border-left: 4px solid var(--bad-border);
+    padding: 7px 10px;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.92em;
+  }
+  .box-ok {
+    background: var(--ok-bg);
+    border-left: 4px solid var(--ok-border);
+    padding: 7px 10px;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.92em;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #dbeafe;
+    color: #1e40af;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .tag-alt {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .tag-q {
+    background: #0f172a;
+    color: #fff;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    margin: 6px 0;
+    break-inside: avoid;
+    table-layout: auto;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  @media screen and (max-width: 520px) {
+    table { font-size: 0.8rem; }
+    th, td { padding: 4px 5px; }
+  }
+  th {
+    background: #e2e8f0;
+    font-weight: 700;
+  }
+  .q-item {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--ink);
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+  .q-why {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  @media print {
+    body {
+      max-width: none;
+      padding: 0;
+      font-size: 9.2pt;
+      line-height: 1.34;
+    }
+    .noprint { display: none; }
+    h1 { font-size: 13pt; }
+    h2 { font-size: 10pt; margin: 9px 0 5px; padding: 3px 7px; }
+    h3 { font-size: 9.4pt; }
+    .card, .q-item { padding: 6px 8px; margin-bottom: 6px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; gap: 6px; }
+    table { font-size: 8.3pt; }
+    th, td { padding: 3px 5px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="noprint">
+  <strong>Export PDF / Telefon:</strong> Deschide fișierul pe telefon direct din Files/Drive/browser (merge 100% offline). Pentru PDF: <code>Print → Save as PDF</code>, format <b>A4</b>, bifează <b>Background graphics</b>.
+</div>
+
+<header>
+  <h1>Cheatsheet Discuție Prof. Radu Tudor Ionescu — TalOS &amp; AEGIS</h1>
+  <p class="sub">Versiune rapidă (telefon / A4) · Sincronizat cu <code>PROPUNERE_ARHITECTURA v0.3.2</code> · 19 nov 2026</p>
+</header>
+
+<!-- SECTIUNEA 0 -->
+<h2>0. Deschiderea (15s) &amp; Ce NU întrebi</h2>
+<div class="grid-2">
+  <div class="box-ok">
+    <strong>Ce iei la tine &amp; cum începi:</strong>
+    <ul>
+      <li><code>PROPUNERE_ARHITECTURA.html</code> (<code>v0.3.2</code>) <b>printat</b> + <code>ALTERNATIVE_ARHITECTURA.md</code> în dosar (îl scoți doar dacă cere altă variantă).</li>
+      <li><b>Deschidere:</b> „Bună ziua! V-am trimis pe mail propunerea de arhitectură și design experimental cerută săptămâna trecută — am adus-o și printată să nu vă rețin mai mult de 4–5 minute. Voiam doar o confirmare pe cele 4 decizii din Secțiunea 8, ca să rulez experimentele de Curriculum până pe 5 decembrie.”</li>
+    </ul>
+  </div>
+  <div class="box-warn">
+    <strong>Ce NU aduci în discuție (consumă timp inutil):</strong>
+    <ul>
+      <li>Detalii de hardware/C++: BlackZon Slyder, STM32 DAC, Adafruit BNO055 I2C, ROS 2 Humble (acestea țin de Andrei Dumitriu).</li>
+      <li>Detalii formale TLA+ / Loom / Rust din ICLP (el a confirmat că nu te poate ajuta pe shield; rămâne ablație secundară).</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SECTIUNEA 1 -->
+<h2>1. Ce înseamnă „ML-1: PolicyNet + ResidualOdomNet + AEGIS”</h2>
+<div class="card">
+  <p><b>Ideea centrală (Modulară / Decuplată):</b> În loc să băgăm senzori bruți într-o singură rețea cutie neagră (<code>ML-2</code>), separăm navigația de fizica șasiului printr-o <b>interfață comună de stare estimată</b> <code>(v̂x, v̂y, ωz)</code>. Astfel, politica de navigație se antrenează complet în simulator în Sem. 1 fără să depindă de calibrarea robotului real.</p>
+  <table>
+    <tr>
+      <th style="width:21%">Modul</th>
+      <th style="width:27%">Ce primește / Ce scoate</th>
+      <th>Rol concret &amp; dimensiune</th>
+    </tr>
+    <tr>
+      <td><b>1. PolicyNet</b><br><i>(Navigație)</i></td>
+      <td><b>In:</b> vector <code>o_t ∈ ℝ⁵⁶</code> (stare proprie + țintă + 36 sectoare LiDAR + 3 vecini)<br><b>Out:</b> <code>u_t = (v_cmd, δ_cmd)</code></td>
+      <td>Creierul de navigație multi-agent. Antrenat în Sem. 1 cu <b>Curriculum + Behavioral Cloning</b>; în Sem. 2 <b>Teacher</b> (0.5–1M param.) e distilat în <b>Student</b> compact (MLP <code>56→128→64→2</code>, exact <b>15.682 param.</b>) pt. i.MX95.</td>
+    </tr>
+    <tr>
+      <td><b>2. ResidualOdomNet</b><br><i>(„Encoder virtual”)</i></td>
+      <td><b>In:</b> fereastră cauzală <code>200 ms</code> (10 pași × 50 Hz) cu comenzi DAC aplicate + <code>(ax, ay, ωz)</code> din BNO055 → 50 valori<br><b>Out:</b> corecția <code>Δv̂ = (Δvx, Δvy)</code></td>
+      <td>Mașina are actuare open-loop <b>fără encodere pe roți</b>. BNO055 dă hardware orientarea și <code>ωz</code>, deci singurele necunoscute sunt viteza înainte și derapajul lateral. MLP mic (<code>50→64→32→2</code>, ~5k param.) calibrat <i>few-shot</i> (K=5/10/20 trasee). În Sem. 1, viteza vine direct din simulator (+ zgomot).</td>
+    </tr>
+    <tr>
+      <td><b>3. AEGIS</b><br><i>(Safety Shield)</i></td>
+      <td><b>In:</b> comanda <code>u_t</code>, poziție, cereri de zonă <code>Z1..ZK</code><br><b>Out:</b> lasă <code>u_t</code> sau impune <code>v=0</code> la linia de oprire</td>
+      <td>Strat determinist sub politica ML (proiect ICLP, deja <b>GO formal</b> în TLA+/TLC cu 663 stări). Garantează că doi roboți nu ocupă simultan aceeași zonă critică. Evaluat ca ablație secundară în Sem. 2 (<code>E5</code>: coliziuni vs. timp traversare).</td>
+    </tr>
+  </table>
+  <div class="box-quote">
+    <strong>Replica de 15s (ML-1 vs. ML-2):</strong> „Am ales <b>ML-1</b> modular pentru că decuplează complet navigația din Semestrul 1 de calibrația IMU din Semestrul 2 prin starea <code>(v̂x, v̂y, ωz)</code>; dacă un braț din <code>E5</code> greșește, putem izola imediat dacă eroarea e în estimator, în politică sau în shield — lucru imposibil într-un <code>1D-CNN</code> end-to-end (<code>ML-2</code>).”
+  </div>
+</div>
+
+<!-- SECTIUNEA 2 -->
+<h2>2. Apărarea deciziilor — „De ce X și nu Y?”</h2>
+
+<div class="card">
+  <h3><span class="tag">3a</span> Behavioral Cloning (+ DAgger opțional) vs. <span class="tag tag-alt">3b</span> Multi-Agent RL (PPO/MAPPO)</h3>
+  <p><b>De ce BC:</b> (1) Este regresie supervizată (MSE) — comparăm <i>Uniform</i>, <i>Curriculum</i> și <i>Anti-Curriculum</i> din <b>exact aceeași inițializare</b>, pe exact aceleași batch-uri și la același număr de actualizări <code>U</code>, fără varianța uriașă din RL; (2) Cinematica non-olonomă Ackermann + 5–10 agenți în MARL suferă de non-staționaritate și risc mare de neconvergență înainte de sesiune; (3) O rundă de <b>DAgger</b> rezolvă <i>covariate shift</i>-ul păstrând supervizarea stabilă.</p>
+  <div class="box-quote"><b>Replica de 15s:</b> „Ca să izolăm curat efectul Curriculum-ului (<code>RQ1</code>) fără zgomotul de explorare al MARL pe dinamică Ackermann, Behavioral Cloning oferă comparații reproductibile la buget identic de gradient; contra <i>covariate shift</i> avem o rundă de DAgger.”</div>
+</div>
+
+<div class="card">
+  <h3><span class="tag">2a</span> Data-Level Curriculum pe C(e) ∈ [0,1] vs. <span class="tag tag-alt">2b</span> Environment-Level (2 → 5 → 10)</h3>
+  <p><b>De ce 2a:</b> Se aliniază 1:1 cu taxonomia <i>Data-Level Curriculum</i> din survey-ul dvs. (Soviany, Ionescu et al., <i>IJCV 2022</i>). Folosim un scor mărginit <code>C(e) = (S_prox + S_N + S_σ)/3 ∈ [0,1]</code> (definit și pentru N=1, nu explodează la coliziune ca <code>1/d_min</code>) și același multiset de minibatch-uri pe treimi, la <b>număr identic de actualizări</b> (nu „epoci” inegale). <b>De ce nu 2b:</b> Trecerea 2 → 5 → 10 suferă de <i>catastrophic forgetting</i> pe cazuri simple și strică simetria față de Anti-Curriculum fără <i>replay buffer</i>.</p>
+  <div class="box-quote"><b>Replica de 15s:</b> „Un singur dataset împărțit pe treimi după <code>C(e) ∈ [0,1]</code> și parcurs la exact același număr de actualizări elimină confuzia dintre ordinea datelor și bugetul de optimizare, fără <i>catastrophic forgetting</i>.”</div>
+</div>
+
+<div class="card">
+  <h3><span class="tag">1a+1b</span> Teacher Privilegiat + Control 1b (S←1a &amp; S←1b) vs. <span class="tag tag-alt">1b pur</span></h3>
+  <p><b>De ce ambele:</b> Pe doar 56 de intrări, un MLP de ~16k param. poate atinge aproape plafonul — un Teacher mare pe aceleași 56 de intrări (<code>1b pur</code>) s-ar putea să nu aducă destul câștig. Dând lui <b>Teacher-1a</b> LiDAR complet 360° + toți vecinii (<i>Learning by Cheating</i>), exploatăm informație privilegiată din simulator și o comprimăm pt. i.MX95. Dar păstrăm în <code>E3</code> și linia <b>Teacher-1b + S←1b</b> (pe 56 de intrări) ca să separăm matematic compresia de reducerea observațiilor.</p>
+  <div class="box-quote"><b>Replica de 15s:</b> „<code>S←1b</code> față de BC direct măsoară compresia pură pe același vector de 56 de intrări, iar <code>S←1a</code> față de <code>S←1b</code> măsoară cât din percepția privilegiată 360° reușim să transferăm în Student.”</div>
+</div>
+
+<div class="card">
+  <h3><span class="tag">§4.2</span> Expert Pure Pursuit + Reper Asimetric vs. <span class="tag tag-alt">ORCA / RVO</span></h3>
+  <p><b>De ce Pure Pursuit geometric:</b> ORCA produce vectori de viteză olonomi (laterali) greu de proiectat pe bracaj Ackermann; în plus, o prioritate bazată pe ID invizibil rețelei ar da etichete contradictorii la observații identice. Punem un <b>stâlp reper asimetric</b> în intersecție (vizibil în LiDAR → rang orar <code>1..4</code>, zero cicluri chiar și la 4 sosiri simultane) și un arbitru sincron aliniat la <b>aceeași linie de oprire</b> ca AEGIS în <code>E5</code>.</p>
+  <div class="box-quote"><b>Replica de 15s:</b> „Eliminând ORCA evităm proiecțiile olonome și câștigăm 6h înainte de 5 dec; reperul vizibil în LiDAR rupe simetria determinist doar din observația locală, fără dependență de ID-uri.”</div>
+</div>
+
+<div class="card">
+  <h3><span class="tag">E4 GT</span> Odometrie LiDAR (cu extrinsecă + interval) vs. <span class="tag tag-alt">Cameră AprilTag</span></h3>
+  <p><b>De ce LiDAR principal:</b> Zero logistică de cameră pe tavan; extrinseca <code>T_base→laser</code> scoate componenta falsă <code>ωz·x_l</code> din viraje, iar loss-ul pe deplasarea între scanări (~10 Hz) față de suma vitezelor prezise evită interpolarea artificială la 50 Hz. La rulare, <code>ResidualOdomNet</code> rămâne necesar (50–100 Hz, &lt; 1 ms, imun la trafic dinamic). AprilTag rămâne rezervă.</p>
+</div>
+
+<div class="card">
+  <h3><span class="tag">4a + RQ4</span> Workshop ales în februarie + AEGIS ablație secundară</h3>
+  <p><b>De ce:</b> Apelurile workshop-urilor ICRA/IROS/ECMR 2027 apar iarna și decidem informat după cifrele reale din <code>E1</code>. Shield-ul AEGIS rămâne exact ablația secundară (<code>RQ4</code>) agreată cu dvs. pe 13 nov.</p>
+</div>
+
+<!-- SECTIUNEA 3 -->
+<h2>3. Cele 4 întrebări pentru Prof. Ionescu (în ordine)</h2>
+
+<div class="q-item">
+  <span class="tag tag-q">Q1 · PRIORITATE MAXIMĂ</span> <b>Curriculum <code>2a</code> (Secț. 4.3 — implementăm acum):</b>
+  <p>„Pentru Data-Level Curriculum am definit scorul mărginit <code>C(e) ∈ [0,1]</code> din proximitate nominală, număr de agenți și zgomot, și comparăm Uniform, Curriculum și Anti-Curriculum pe aceleași minibatch-uri la număr egal de actualizări de gradient. Vi se pare riguros protocolul pentru <code>E1–E2</code>, sau ați adăuga și o variantă Self-Paced ori altă funcție de pacing?”</p>
+  <div class="q-why">Motiv: e exact zona lui din survey-ul IJCV 2022 — afli acum dacă mai cere un baseline înainte să rulezi E1 în decembrie.</div>
+</div>
+
+<div class="q-item">
+  <span class="tag tag-q">Q2</span> <b>Controlul <code>1b</code> din Distilare (Secț. 4.4):</b>
+  <p>„În Semestrul 2 am propus Teacher mare cu observații bogate (360° LiDAR + toți vecinii) distilat în Studentul de ~16k param. (<code>1a</code>), dar am adăugat în <code>E3</code> și controlul <code>1b</code> — Teacher mare pe aceleași 56 de intrări și Studentul distilat din el (<code>S←1b</code>) — ca să separăm compresia pură de reducerea observațiilor. Vi se pare convingător, sau preferați distilare pură doar pe 56 de intrări?”</p>
+  <div class="q-why">Motiv: răspunde direct observației lui din 13 nov privind sensul strict al distilării.</div>
+</div>
+
+<div class="q-item">
+  <span class="tag tag-q">Q3</span> <b>Behavioral Cloning vs. RL pentru workshop paper (Secț. 4.2):</b>
+  <p>„Am ales Imitation Learning (BC din expert geometric determinist + o rundă condițională de DAgger) în loc de MARL, pentru convergență deterministă și ablații curate pe Curriculum. Pentru un workshop paper, credeți că reviewerii acceptă bine BC + Curriculum, sau ar cere neapărat și un baseline RL?”</p>
+  <div class="q-why">Motiv: verifici din timp dacă e nevoie de un mic baseline RL de primăvară sau BC + Curriculum e suficient.</div>
+</div>
+
+<div class="q-item">
+  <span class="tag tag-q">Q4</span> <b>Rezultat-cheie pentru paper &amp; următorul checkpoint (Secț. 6):</b>
+  <p>„Din structura <code>E1–E5</code>, care considerați că este rezultatul-cheie ce ar susține un workshop paper cu grupul dumneavoastră — și e în regulă să revin în jurul datei de 5–7 decembrie cu primele grafice din <code>E1</code>?”</p>
+  <div class="q-why">Motiv: închide condiția pusă de el pe 13 nov și fixează următorul checkpoint cu cifre.</div>
+</div>
+
+<!-- SECTIUNEA 4 -->
+<h2>4. Cifre-ancoră pe de rost (Glosar ultra-rapid)</h2>
+<table>
+  <tr>
+    <th style="width:26%">Element</th>
+    <th>Valori exacte verificate</th>
+  </tr>
+  <tr>
+    <td><b>Observație <code>o_t ∈ ℝ⁵⁶</code></b></td>
+    <td><code>5</code> stare proprie (<code>v̂x, v̂y, ωz, u_{v,t-1}, u_{δ,t-1}</code> aplicate post-shield) + <code>3</code> țintă (<code>Δx, Δy, Δθ</code>) + <code>36</code> sectoare LiDAR de 10° + <code>12</code> (cei mai apropiați <code>3</code> vecini relevanți conflictului × 4)</td>
+  </tr>
+  <tr>
+    <td><b>Platformă reală (<code>sa_labs</code>)</b></td>
+    <td><b>BlackZon Slyder 4WD</b> · <code>L = 0.180 m</code> (<code>0.179 m</code> SDF) · amprentă <code>0.259 × 0.223 m</code> · <code>δ_max = 0.4614 rad</code> · <code>v_max = 0.50 m/s</code> · STM32 DAC <code>50 Hz</code> fără encodere · <b>Adafruit BNO055</b> (cip Bosch, NDOF) · buclă <code>dt = 20 ms</code> · linie oprire <code>0.2455 m</code></td>
+  </tr>
+  <tr>
+    <td><b>Dimensiuni rețele</b></td>
+    <td>Student / BC <code>PolicyNet</code>: <code>56→128→64→2</code> (<b>15.682</b> param.) · <code>Teacher-1a/1b</code>: <b>0.5–1M</b> param. · <code>ResidualOdomNet</code>: <code>50→64→32→2</code> (<b>~5k</b> param., fereastră <code>200 ms</code> = 10 pași × 50 Hz)</td>
+  </tr>
+  <tr>
+    <td><b>Experimente E1–E5</b></td>
+    <td><b>E1</b> Curriculum vs Uniform vs Anti (N∈{2,5}, <code>U</code> egal) · <b>E2</b> Generalizare N≤5 → N=10 · <b>E3</b> Distilare (1a, 1b, S←1a, S←1b, BC + latență i.MX95) · <b>E4</b> Rezidual (Nominal/Ridge/MLP, K∈{0,5,10,20}) · <b>E5</b> 2×2 MR (rezidual × AEGIS)</td>
+  </tr>
+  <tr>
+    <td><b>Status 19 nov 2026</b></td>
+    <td><b>AEGIS: GO formal atins</b> (TLC 2.19: 663 stări distincte, defect prins în starea 8) · <b>Sprint 1 (21 nov–5 dec):</b> simulator 2D + expert + <code>C(e)</code> + E1 baseline + rollout BC autonom + schelet ROS 2</td>
+  </tr>
+</table>
+
+</body>
+</html>
