@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>talos_core</name>
+  <version>0.1.0</version>
+  <description>TalOS planar LiDAR geometry and scan processing.</description>
+  <maintainer email="adrian@todo.todo">Adrian Diaconescu</maintainer>
+  <license>Unspecified</license>
+  <buildtool_depend>cmake</buildtool_depend>
+  <export><build_type>cmake</build_type></export>
+</package>
