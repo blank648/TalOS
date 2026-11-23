@@ -88,6 +88,7 @@ S1-05:
   title: "select_neighbors + build_obs56 + test de replay"
   allowed_paths:
     - thesis/status/dod_log.jsonl
+    - workspace/src/talos_core/CMakeLists.txt
     - workspace/src/talos_core/include/talos_core/obs*.hpp
     - workspace/src/talos_core/src/obs*.cpp
     - workspace/src/talos_core/test/obs*.cpp
@@ -96,7 +97,7 @@ S1-05:
     - thesis/tests/talos_py/test_obs56.py
   commands:
     - |-
-      ctest --test-dir build/talos_core -R obs
+      cmake -S ../workspace/src/talos_core -B build/talos_core -DCMAKE_BUILD_TYPE=Release && cmake --build build/talos_core -j && ctest --test-dir build/talos_core -R obs --output-on-failure
     - |-
       uv run pytest tests/talos_py/test_obs56.py -q
 
