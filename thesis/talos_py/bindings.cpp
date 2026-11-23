@@ -1,4 +1,4 @@
-#include "talos_core/geometry.hpp"
+#include "talos_core/obs.hpp"
 
 #include <algorithm>
 #include <vector>
@@ -53,4 +53,29 @@ PYBIND11_MODULE(talos_py, m) {
                                 double increment, double lo, double hi) {
         return numpy_copy(resample_to_360(ranges, start, increment, lo, hi));
     }, "ranges"_a, "angle_min"_a, "angle_increment"_a, "r_min"_a=0.05, "r_max"_a=6.0);
+
+    py::class_<MapSpec>(m, "MapSpec")
+        .def(py::init<double, double, double, double, double>(),
+             "b"_a=1.40, "w"_a=0.50, "chassis_offset"_a=0.090, "length"_a=0.259, "width"_a=0.223)
+        .def_readonly("b", &MapSpec::b).def_readonly("w", &MapSpec::w)
+        .def_readonly("chassis_offset", &MapSpec::chassis_offset)
+        .def_readonly("length", &MapSpec::length).def_readonly("width", &MapSpec::width);
+    py::class_<Agent>(m, "Agent")
+        .def(py::init<int, Pose2D, double, std::optional<Vec2>>(),
+             "agent_id"_a, "base"_a, "speed"_a, "velocity_world"_a=py::none())
+        .def_readonly("agent_id", &Agent::agent_id).def_readonly("base", &Agent::base)
+        .def_readonly("speed", &Agent::speed).def_readonly("velocity_world", &Agent::velocity_world)
+        .def("footprint", &Agent::footprint, "map_spec"_a);
+    py::class_<Obs56Result>(m, "Obs56Result")
+        .def_property_readonly("values", [](const Obs56Result& r) { return numpy_copy(r.values); })
+        .def_readonly_static("obs_version", &Obs56Result::obs_version);
+    m.def("select_neighbors", [](const Agent& ego, const std::vector<Agent>& others, const MapSpec& map) {
+        return select_neighbors(ego, others, map);
+    }, "ego"_a, "others"_a, "map_spec"_a);
+    m.def("build_obs56", [](const Agent& ego, const std::vector<Agent>& others, const MapSpec& map,
+                            Pose2D goal, const std::array<double, 5>& proprioception,
+                            const Scan360& phys, const Scan360& virt, double r_max) {
+        return build_obs56(ego, others, map, goal, proprioception, phys, virt, r_max);
+    }, "ego"_a, "others"_a, "map_spec"_a, "goal"_a, "proprioception"_a, "phys"_a, "virt"_a,
+       "r_max"_a=6.0);
 }
