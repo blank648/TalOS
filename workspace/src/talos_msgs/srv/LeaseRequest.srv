@@ -1,0 +1,5 @@
+uint32 agent
+string zone
+---
+bool granted
+Lease lease

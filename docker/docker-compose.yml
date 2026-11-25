@@ -1,10 +1,14 @@
+name: talos
+
 services:
   talos:
     image: talos-dev:humble
-    container_name: talos-dev
+    build: .
     working_dir: /workspace
     volumes:
       - ../workspace:/workspace
+      - ../iclp/cpp_shield:/aegis_core:ro
+      - ../thesis:/thesis:ro
     ports:
       - "8765:8765"
     ipc: host
