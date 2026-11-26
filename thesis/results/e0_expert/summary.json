@@ -1,0 +1,520 @@
+{
+  "git_sha": "2d5819ddb912887c788acc926ca54f45f281d654",
+  "by_n": {
+    "1": {
+      "episodes": 200,
+      "success": 1.0,
+      "collisions": 0.0,
+      "timeout": 0.0,
+      "deadlock": 0.0,
+      "rejection_rate": 0.0,
+      "total_rejections": 0,
+      "attempts": 200,
+      "split": "test",
+      "first_seed": 3000000,
+      "last_seed": 3022424,
+      "seed_blocks": [
+        {
+          "first_seed": 3000000,
+          "last_seed": 3000024,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3003200,
+          "last_seed": 3003224,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3006400,
+          "last_seed": 3006424,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3009600,
+          "last_seed": 3009624,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3012800,
+          "last_seed": 3012824,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3016000,
+          "last_seed": 3016024,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3019200,
+          "last_seed": 3019224,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3022400,
+          "last_seed": 3022424,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        }
+      ]
+    },
+    "2": {
+      "episodes": 200,
+      "success": 1.0,
+      "collisions": 0.0,
+      "timeout": 0.0,
+      "deadlock": 0.0,
+      "rejection_rate": 0.0,
+      "total_rejections": 0,
+      "attempts": 200,
+      "split": "test",
+      "first_seed": 3025600,
+      "last_seed": 3048024,
+      "seed_blocks": [
+        {
+          "first_seed": 3025600,
+          "last_seed": 3025624,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3028800,
+          "last_seed": 3028824,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3032000,
+          "last_seed": 3032024,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3035200,
+          "last_seed": 3035224,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3038400,
+          "last_seed": 3038424,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3041600,
+          "last_seed": 3041624,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3044800,
+          "last_seed": 3044824,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3048000,
+          "last_seed": 3048024,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        }
+      ]
+    },
+    "3": {
+      "episodes": 200,
+      "success": 1.0,
+      "collisions": 0.0,
+      "timeout": 0.0,
+      "deadlock": 0.0,
+      "rejection_rate": 0.014778325123152709,
+      "total_rejections": 3,
+      "attempts": 203,
+      "split": "test",
+      "first_seed": 3051200,
+      "last_seed": 3073624,
+      "seed_blocks": [
+        {
+          "first_seed": 3051200,
+          "last_seed": 3051224,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3054400,
+          "last_seed": 3054425,
+          "attempts": 26,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3057600,
+          "last_seed": 3057625,
+          "attempts": 26,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3060800,
+          "last_seed": 3060824,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3064000,
+          "last_seed": 3064024,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3067200,
+          "last_seed": 3067224,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3070400,
+          "last_seed": 3070425,
+          "attempts": 26,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3073600,
+          "last_seed": 3073624,
+          "attempts": 25,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        }
+      ]
+    },
+    "5": {
+      "episodes": 200,
+      "success": 1.0,
+      "collisions": 0.0,
+      "timeout": 0.0,
+      "deadlock": 0.0,
+      "rejection_rate": 0.0990990990990991,
+      "total_rejections": 22,
+      "attempts": 222,
+      "split": "test",
+      "first_seed": 3076800,
+      "last_seed": 3099227,
+      "seed_blocks": [
+        {
+          "first_seed": 3076800,
+          "last_seed": 3076828,
+          "attempts": 29,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3080000,
+          "last_seed": 3080026,
+          "attempts": 27,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3083200,
+          "last_seed": 3083227,
+          "attempts": 28,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3086400,
+          "last_seed": 3086429,
+          "attempts": 30,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3089600,
+          "last_seed": 3089625,
+          "attempts": 26,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3092800,
+          "last_seed": 3092826,
+          "attempts": 27,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3096000,
+          "last_seed": 3096026,
+          "attempts": 27,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 3099200,
+          "last_seed": 3099227,
+          "attempts": 28,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        }
+      ]
+    },
+    "10": {
+      "episodes": 200,
+      "success": 1.0,
+      "collisions": 0.0,
+      "timeout": 0.0,
+      "deadlock": 0.0,
+      "rejection_rate": 0.5594713656387665,
+      "total_rejections": 254,
+      "attempts": 454,
+      "split": "heldout_n10",
+      "first_seed": 4000000,
+      "last_seed": 4022450,
+      "seed_blocks": [
+        {
+          "first_seed": 4000000,
+          "last_seed": 4000058,
+          "attempts": 59,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 4003200,
+          "last_seed": 4003247,
+          "attempts": 48,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 4006400,
+          "last_seed": 4006457,
+          "attempts": 58,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 4009600,
+          "last_seed": 4009664,
+          "attempts": 65,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 4012800,
+          "last_seed": 4012854,
+          "attempts": 55,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 4016000,
+          "last_seed": 4016062,
+          "attempts": 63,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 4019200,
+          "last_seed": 4019254,
+          "attempts": 55,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        },
+        {
+          "first_seed": 4022400,
+          "last_seed": 4022450,
+          "attempts": 51,
+          "counts": {
+            "success": 25,
+            "collisions": 0,
+            "timeout": 0,
+            "deadlock": 0
+          }
+        }
+      ]
+    }
+  }
+}
