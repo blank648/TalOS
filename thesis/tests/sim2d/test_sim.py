@@ -70,7 +70,7 @@ def test_simultaneous_four_arm_arrivals_finish_in_rank_order():
     assert result.success and not result.deadlock
     assert result.outcomes == dict.fromkeys(range(4), Status.SUCCESS)
     assert result.ticks[0].arbiter.pending.keys() == {0, 2, 3}
-    assert result.admission_failure == AdmissionFailure(0, 1, True, (3,))
+    assert result.admitted and result.admission_failure is None
 
     world = World(scenario.quadrant)
     grants = {}
@@ -133,15 +133,15 @@ def test_sampling_and_split_seed_ranges():
 
 def test_admission_retry_counts_every_rejected_seed():
     with pytest.raises(AdmissionExhausted) as caught:
-        run_admitted_episode(4, "train", 6, max_attempts=1)
+        run_admitted_episode(4, "train", 16, max_attempts=1)
     assert caught.value.rejections == 1
 
-    first = run_admitted_episode(4, "train", 6)
-    second = run_admitted_episode(4, "train", 6)
+    first = run_admitted_episode(4, "train", 16)
+    second = run_admitted_episode(4, "train", 16)
     for episode in (first, second):
         assert episode.admitted and episode.success
         assert episode.rejections == 1
-        assert episode.scenario.episode_seed == seed_for_split("train", 7)
+        assert episode.scenario.episode_seed == seed_for_split("train", 17)
     assert first.trajectory_sha256() == second.trajectory_sha256()
 
 

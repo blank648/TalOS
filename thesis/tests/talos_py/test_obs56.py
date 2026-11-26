@@ -78,7 +78,7 @@ def test_fixture_slots_goal_and_lidar(scene):
     assert beams.any()
     assert (phys[beams] < isolated[beams]).all()
     assert ids(ego, [hidden], spec) == [31]
-    assert ids(ego, [core.Agent(31, (-0.25, 5.0, -pi / 2), 0.17)], spec) == []
+    assert ids(ego, [core.Agent(31, (-0.25, 7.5, -pi / 2), 0.17)], spec) == []
 
 
 def test_fixture_replay_native_and_python_bitwise(scene):
@@ -99,9 +99,36 @@ def test_radius_tie_break_cap_and_permutation():
     for order in itertools.permutations(others):
         assert ids(ego, order, spec) == [10, 20, 30]
     assert ids(ego, [others[-1]], spec) == [40]
+    # R_nb = 6.0 m on chassis-chassis distance (agents off every arm lane).
+    assert ids(ego, [core.Agent(50, (0, 5.9, 0), 0)], spec) == [50]
+    assert ids(ego, [core.Agent(51, (0, 6.1, 0), 0)], spec) == []
     # Chassis distance differs from base distance when headings are opposite.
-    assert ids(ego, [core.Agent(50, (-2.9, 0, pi), 0)], spec) == []
-    assert ids(ego, [core.Agent(51, (3.1, 0, pi), 0)], spec) == [51]
+    assert ids(ego, [core.Agent(52, (0, 0.2, 0), 0)], spec) == [52]
+    assert ids(ego, [core.Agent(53, (0, 5.9, pi), 0)], spec) == [53]
+    assert ids(ego, [core.Agent(54, (0, 6.1, pi), 0)], spec) == []
+
+
+def test_inbound_filter_keeps_column_head_and_immediate_leader_only():
+    spec = core.MapSpec()
+    head = core.Agent(10, (-0.25, 2.5, -pi / 2), 0.2)      # head of N column
+    second = core.Agent(11, (-0.25, 3.2, -pi / 2), 0.2)    # behind the head
+    other_head = core.Agent(20, (3.0, 0.25, pi), 0.2)      # head of E column
+    other_second = core.Agent(21, (3.7, 0.25, pi), 0.2)
+    ego = core.Agent(0, (0.0, 0.0, 0.0), 0.0)
+    assert ids(ego, [second, head, other_second, other_head], spec) == [10, 20]
+
+    # Ego on the E inbound column: its immediate leader is kept; non-head
+    # followers on N are still dropped, the N head is kept.
+    ego_e = core.Agent(30, (4.4, 0.25, pi), 0.2)
+    ahead = core.Agent(31, (3.7, 0.25, pi), 0.2)
+    ahead_head = core.Agent(32, (3.0, 0.25, pi), 0.2)
+    assert ids(ego_e, [ahead_head, ahead, second, head], spec) == [31, 32, 10]
+    # A vehicle behind ego on the same column is not relevant.
+    behind = core.Agent(33, (5.1, 0.25, pi), 0.2)
+    assert 33 not in ids(ego_e, [behind, ahead, ahead_head], spec)
+    # Inside Z1 vehicles stay eligible.
+    inside = core.Agent(40, (0.3, 0.9, 0), 0.1)
+    assert ids(ego, [inside, second, head], spec) == [40, 10]
 
 
 @pytest.mark.parametrize("heading", [0, pi / 2, pi, -pi / 2])

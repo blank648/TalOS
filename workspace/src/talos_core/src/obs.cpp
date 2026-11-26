@@ -48,9 +48,24 @@ Lane outbound_lane(const OBB2D& box, const MapSpec& map) {
     return {};
 }
 
+// Inbound lane upstream of Z1 (WORLD-1): right in [-w, 0] of the outbound lane,
+// travelling toward the plaza. Returns the arm and chassis `along`, or arm -1.
+Lane inbound_lane(const OBB2D& box, const MapSpec& map) {
+    for (int arm = 0; arm < 4; ++arm) {
+        auto [dx, dy] = outward[arm];
+        const double along = dx * box.cx + dy * box.cy;
+        const double lateral = -dy * box.cx + dx * box.cy;
+        const double toward = -(dx * std::cos(box.yaw) + dy * std::sin(box.yaw));
+        if (along < map.b || lateral < 0 || lateral > map.w || toward <= 1e-12) continue;
+        return {arm, along, false};
+    }
+    return {};
+}
+
 struct Candidate {
     const Agent* agent;
     Lane lane;
+    Lane inbound;
     double distance;
 };
 
@@ -63,19 +78,46 @@ std::vector<Agent> select_neighbors(const Agent& ego, std::span<const Agent> oth
     std::vector<Candidate> candidates;
     const Agent* leader = nullptr;
     double leader_along = 0;
+    const auto ego_in = inbound_lane(origin, map_spec);
+    // Physical head of each inbound column (ego included) and ego's immediate inbound leader.
+    std::array<const Agent*, 4> head{};
+    std::array<double, 4> head_along{};
+    const Agent* in_leader = nullptr;
+    double in_leader_along = 0;
+    const auto pick_head = [&](const Agent& a, const Lane& in) {
+        if (in.arm >= 0 && (!head[in.arm] ||
+            std::tie(in.along, a.agent_id) < std::tie(head_along[in.arm], head[in.arm]->agent_id))) {
+            head[in.arm] = &a;
+            head_along[in.arm] = in.along;
+        }
+    };
+    pick_head(ego, ego_in);
+    for (const auto& other : others) {
+        if (other.agent_id == ego.agent_id) continue;
+        const auto in = inbound_lane(other.footprint(map_spec), map_spec);
+        pick_head(other, in);
+        if (ego_in.arm >= 0 && in.arm == ego_in.arm && in.along < ego_in.along &&
+            (!in_leader || std::tie(in.along, other.agent_id) > std::tie(in_leader_along, in_leader->agent_id))) {
+            in_leader = &other;
+            in_leader_along = in.along;
+        }
+    }
     for (const auto& other : others) {
         if (other.agent_id == ego.agent_id) continue;
         const auto box = other.footprint(map_spec);
         const auto lane = outbound_lane(box, map_spec);
+        const auto inbound = inbound_lane(box, map_spec);
         if (ego_lane.arm >= 0 && ego_lane.arm == lane.arm && lane.along > ego_lane.along &&
             (!leader || std::tie(lane.along, other.agent_id) < std::tie(leader_along, leader->agent_id))) {
             leader = &other;
             leader_along = lane.along;
         }
         const double distance = std::hypot(box.cx - origin.cx, box.cy - origin.cy);
-        if (distance <= 3.0) candidates.push_back({&other, lane, distance});
+        if (distance <= 6.0) candidates.push_back({&other, lane, inbound, distance});
     }
-    std::erase_if(candidates, [leader](const Candidate& candidate) {
+    std::erase_if(candidates, [&](const Candidate& candidate) {
+        if (candidate.inbound.arm >= 0 && candidate.agent != head[candidate.inbound.arm] &&
+            candidate.agent != in_leader) return true;
         return candidate.lane.exited && candidate.agent != leader;
     });
     std::sort(candidates.begin(), candidates.end(), [](const Candidate& a, const Candidate& b) {
