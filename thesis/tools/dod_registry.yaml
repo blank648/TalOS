@@ -95,11 +95,14 @@ S1-05:
     - thesis/talos_py/**
     - thesis/tests/fixtures/scene_4nbrs.json
     - thesis/tests/talos_py/test_obs56.py
+    - thesis/tests/sim2d/test_sim.py
   commands:
     - |-
       cmake -S ../workspace/src/talos_core -B build/talos_core -DCMAKE_BUILD_TYPE=Release && cmake --build build/talos_core -j && ctest --test-dir build/talos_core -R obs --output-on-failure
     - |-
       uv run pytest tests/talos_py/test_obs56.py -q
+    - |-
+      uv run pytest tests/sim2d/test_sim.py -q
 
 S1-06:
   title: "Arbitru nominal sincron + prioritate geometrică"

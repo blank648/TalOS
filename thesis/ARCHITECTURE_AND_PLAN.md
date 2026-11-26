@@ -1,6 +1,6 @@
 # TalOS — `ARCHITECTURE_AND_PLAN.md` (contract tehnic + metodologie PM + alocare modele)
 
-**Versiune:** `AP-1.1` (`CCR-01`, `CCR-02` aplicate) · 21 nov 2026 · Autor: Arhitect Licență (`Opus 5.5 High`) + `CCR-01` (`gpt-6-astra` / Consultant) · Status: **CONTRACT ÎNGHEȚAT pentru Sprint 1** (modificări doar prin CCR, §B.5)
+**Versiune:** `AP-1.1` (`CCR-01`, `CCR-02`, `CCR-03` aplicate) · 21 nov 2026 · Autor: Arhitect Licență (`Opus 5.5 High`) + `CCR-01` (`gpt-6-astra` / Consultant) · Status: **CONTRACT ÎNGHEȚAT pentru Sprint 1** (modificări doar prin CCR, §B.5)
 **Surse normative (în ordinea priorității):** `DECIZII.md` (21 nov) › `PROPUNERE_ARHITECTURA.md` `v0.3.3` › `RED_TEAM_SCENARIO_REWARD.md` › `RED_TEAM_FOLLOWUP.md` › `RED_TEAM_CRITIQUE.md` › `iclp/PLAN_AEGIS.md` (GO formal) › `sa_labs/HARDWARE_AND_ROS2_CONTEXT.md` (Labs 1–6) › `ALTERNATIVE_ARHITECTURA.md`.
 **Constrângeri blocate (nu se redeschid aici):** `ML-1` · `1a`+`1b` cu `S←1a` și `S←1b` · `2a` pe `C(e) ∈ [0,1]` la număr egal de actualizări · `3a` BC din Pure Pursuit + reper asimetric vizibil în LiDAR (rang orar `1..4`) + arbitru nominal sincron aliniat la linia de oprire AEGIS · `4a` · GT LiDAR cu extrinsecă + loss pe interval · `obs_builder` unic · DAgger tăiat primul.
 
@@ -146,7 +146,7 @@ TF ROS 2: `map → odom → base_link → {chassis (static +L/2), laser (static,
 | `raycast(origin_pose, segments, obbs) → float[360]` | Raze vs. segmente statice și amprente orientate. |
 | `compose_scan(phys[360], virt[360]) → float[360]` | **min element cu element, înainte de decimare** (decizia ⑤). Sim: `phys` = raycast pe harta statică, `virt` = raycast pe toate amprentele; MR: `phys` = LiDAR real, `virt` = agenții virtuali. |
 | `decimate36(scan360) → float[36]` | Min pe sectoare. |
-| `select_neighbors(ego, others, map) → ≤3` | Candidat relevant = în raza `R_nb = 3.0` m **și** (nu a ieșit din intersecție **sau** e liderul ego pe aceeași bandă). Sortare după distanța `chassis–chassis`, egalități după ID. „Ieșit” se calculează din geometria hărții, nu din starea internă a simulatorului. |
+| `select_neighbors(ego, others, map) → ≤3` | Candidat relevant = în raza `R_nb = 6.0` m (`CCR-03`, egală cu `r_max` și acoperind liniile/regiunile de apropiere opuse la `3.585–5.97 m`), **nu** a ieșit din intersecție (cu excepția liderului imediat al ego pe aceeași bandă de ieșire) **și**, dacă se află în amonte de `Z1` pe o bandă de intrare, este fie **capul fizic de coloană** al acelui braț, fie **liderul imediat al ego** pe aceeași bandă de intrare (`CCR-03`). Sortare după distanța `chassis–chassis`, egalități după ID. Toate condițiile se calculează exclusiv din geometria hărții, nu din starea internă a simulatorului. |
 | `build_obs56(...) → float[56]` | Asamblare conform tabelului; returnează și `obs_version`. |
 
 **Test de acceptanță (Red Team ⑤):** replay-ul unei scene cu 4 vecini (unul ascuns după un perete) produce identic distanța la perete și aceleași 3 sloturi la 10 replay-uri și identic între `ctest` (C++) și `pytest` (Python, prin `talos_py`).
