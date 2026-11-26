@@ -316,6 +316,7 @@ S1-19:
   title: "Schelet de noduri"
   allowed_paths:
     - thesis/status/dod_log.jsonl
+    - docker/Dockerfile
     - workspace/src/obs_builder/**
     - workspace/src/policy_node/**
     - workspace/src/odom_estimator/**
@@ -325,7 +326,7 @@ S1-19:
     - thesis/tests/fixtures/ep_small.npz
   commands:
     - |-
-      docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc 'colcon build && source install/setup.bash && bash src/talos_bringup/test/smoke.sh'
+      docker compose -f ../docker/docker-compose.yml build talos && docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc 'colcon build && source install/setup.bash && bash src/talos_bringup/test/smoke.sh'
 
 S1-20:
   title: "Test e2e de paritate a observației"
