@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.8)
+project(odom_estimator VERSION 0.1.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(ackermann_msgs REQUIRED)
+
+add_executable(odom_estimator_node src/odom_estimator_node.cpp)
+ament_target_dependencies(odom_estimator_node rclcpp nav_msgs sensor_msgs ackermann_msgs)
+install(TARGETS odom_estimator_node DESTINATION lib/${PROJECT_NAME})
+ament_package()

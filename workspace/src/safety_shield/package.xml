@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>safety_shield</name>
+  <version>0.1.0</version>
+  <description>TalOS safety shield: aegis arbiter host and per-robot shield adapter (PASSTHROUGH in Sprint 1).</description>
+  <maintainer email="adrian@todo.todo">Adrian Diaconescu</maintainer>
+  <license>Unspecified</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>ackermann_msgs</depend>
+  <depend>talos_msgs</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

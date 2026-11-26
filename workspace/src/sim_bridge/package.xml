@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>sim_bridge</name>
+  <version>0.1.0</version>
+  <description>TalOS sim/replay bridge: replays a sim2d episode (.npz) on ROS 2 topics.</description>
+  <maintainer email="adrian@todo.todo">Adrian Diaconescu</maintainer>
+  <license>Unspecified</license>
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>talos_msgs</depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

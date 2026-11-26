@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>talos_bringup</name>
+  <version>0.1.0</version>
+  <description>TalOS launch files and smoke tests.</description>
+  <maintainer email="adrian@todo.todo">Adrian Diaconescu</maintainer>
+  <license>Unspecified</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>sim_bridge</exec_depend>
+  <exec_depend>odom_estimator</exec_depend>
+  <exec_depend>obs_builder</exec_depend>
+  <exec_depend>policy_node</exec_depend>
+  <exec_depend>safety_shield</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -13,6 +13,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-ros-gz \
     && rm -rf /var/lib/apt/lists/*
 
+# 4. Dependente ROS 2 pentru S1-19 (bloc separat: pastreaza cache-ul Gazebo)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-humble-ackermann-msgs \
+    ros-humble-ament-cmake-pytest \
+    python3-pytest \
+    && rm -rf /var/lib/apt/lists/*
+
 # Setare director de lucru
 WORKDIR /workspace
 

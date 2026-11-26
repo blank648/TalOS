@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.8)
+project(policy_node VERSION 0.1.0 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(ackermann_msgs REQUIRED)
+find_package(talos_msgs REQUIRED)
+
+add_executable(policy_node src/policy_node.cpp)
+ament_target_dependencies(policy_node rclcpp ackermann_msgs talos_msgs)
+install(TARGETS policy_node DESTINATION lib/${PROJECT_NAME})
+ament_package()
