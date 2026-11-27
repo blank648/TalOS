@@ -1,5 +1,6 @@
 """Fixed CPU minibatch plans for the CUR-1 comparison."""
 
+from bisect import bisect_left
 from dataclasses import dataclass
 from hashlib import sha256
 from itertools import accumulate
@@ -41,22 +42,29 @@ class BatchPlan:
 
 
 def _episode_cuts(frame_counts: list[int]) -> tuple[int, int]:
-    """Minimize the total distance to the ideal cuts with three nonempty groups."""
-    if len(frame_counts) < 3:
+    """Minimize the frame count spread across three nonempty episode groups."""
+    n = len(frame_counts)
+    if n < 3:
         raise ValueError("CUR-1 requires at least three train episodes")
 
     prefixes = list(accumulate(frame_counts, initial=0))
     total = prefixes[-1]
-    first_cut = 1
-    best = (abs(3 * prefixes[1] - total) + abs(3 * prefixes[2] - 2 * total), 1, 2)
-    for second_cut in range(3, len(frame_counts)):
-        # Keep the closest first cut that still leaves a nonempty middle third.
-        candidate = second_cut - 1
-        if abs(3 * prefixes[candidate] - total) < abs(3 * prefixes[first_cut] - total):
-            first_cut = candidate
-        error = abs(3 * prefixes[first_cut] - total) + abs(3 * prefixes[second_cut] - 2 * total)
-        best = min(best, (error, first_cut, second_cut))
-    return best[1], best[2]
+    best = None
+    for first_cut in range(1, n - 1):
+        easy = prefixes[first_cut]
+        # With easy fixed, the spread grows strictly with the gap between medium and hard.
+        # Check the admissible cuts on either side of their equal-size split.
+        midpoint = (total + easy + 1) // 2
+        split = bisect_left(prefixes, midpoint, first_cut + 1, n)
+        for second_cut in range(max(first_cut + 1, split - 1), min(n, split + 1)):
+            thirds = (easy, prefixes[second_cut] - easy, total - prefixes[second_cut])
+            spread = max(thirds) - min(thirds)
+            deviation = sum(abs(3 * frames - total) for frames in thirds)
+            score = (spread, deviation, first_cut, second_cut)
+            if best is None or score < best:
+                best = score
+    assert best is not None
+    return best[2], best[3]
 
 
 def build_batch_plans(dataset_dir: str | Path, batch_seed: int) -> dict[str, BatchPlan]:
@@ -122,10 +130,7 @@ def build_batch_plans(dataset_dir: str | Path, batch_seed: int) -> dict[str, Bat
         raise ValueError("CUR-1 requires batches from at least two difficulty thirds")
     anti = np.concatenate((hard, medium, easy), dtype=np.int64)
     common = fixed[rng.permutation(phase1_end)]
-    # Keep Uniform distinct even when a small permutation matches a staged order.
     uniform = fixed[rng.permutation(phase1_end)]
-    while np.array_equal(uniform, fixed) or np.array_equal(uniform, anti):
-        uniform = fixed[rng.permutation(phase1_end)]
     phase2 = np.tile(common, (COMMON_EPOCHS, 1))
 
     sorted_batches = sorted(batch.tobytes() for batch in fixed.astype("<i8", copy=False))

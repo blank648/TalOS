@@ -1,13 +1,14 @@
 """CUR-1 checks on D0 and small train-only datasets."""
 
 from hashlib import sha256
+from itertools import combinations
 import json
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from ml.curriculum.batches import build_batch_plans
+from ml.curriculum.batches import _episode_cuts, build_batch_plans
 
 
 D0 = Path(__file__).resolve().parents[2] / "data" / "d0"
@@ -106,6 +107,29 @@ def _write_train_dataset(root, episodes, shard_cut):
     return frames
 
 
+@pytest.mark.parametrize("frame_counts", [
+    [512, 768, 768, 512],
+    [3, 4, 5],
+    [1, 5, 2, 3],
+    [1, 1, 1, 1],
+    [101, 1, 1, 1, 1],
+    [1, 1, 101, 1, 1],
+    [1, 1, 1, 1, 101],
+    [70, 470, 80, 520, 50, 390, 120],
+])
+def test_episode_cuts_minimize_spread_within_one_episode(frame_counts):
+    total = sum(frame_counts)
+
+    def score(cuts):
+        i, j = cuts
+        thirds = (sum(frame_counts[:i]), sum(frame_counts[i:j]), sum(frame_counts[j:]))
+        return max(thirds) - min(thirds), sum(abs(3 * frames - total) for frames in thirds), cuts
+
+    cuts = _episode_cuts(frame_counts)
+    assert score(cuts)[0] <= max(frame_counts)
+    assert cuts == min(combinations(range(1, len(frame_counts)), 2), key=score)
+
+
 def test_whole_episode_boundaries_and_train_only(tmp_path, monkeypatch):
     # Targets are 566.67 and 1133.33 frames. Whole-episode cuts are 540 and 1140.
     # Episodes 20 and 30 tie on C and fall on opposite sides of the first cut.
@@ -137,12 +161,19 @@ def test_whole_episode_boundaries_and_train_only(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("batch_seed", range(8))
-def test_small_plans_keep_distinct_sequences(tmp_path, batch_seed):
+def test_small_plans_keep_same_batches_and_checkpoints(tmp_path, batch_seed):
     _write_train_dataset(tmp_path, [(0, 0.0, 256), (1, 0.5, 256), (2, 1.0, 512)], shard_cut=600)
     plans = build_batch_plans(tmp_path, batch_seed=batch_seed)
-    assert len({plan.batch_sequence_hash for plan in plans.values()}) == 3
+    assert plans["Curriculum"].batch_sequence_hash != plans["Anti"].batch_sequence_hash
     assert len({plan.batch_multiset_hash for plan in plans.values()}) == 1
     assert plans["Uniform"].checkpoint_updates == (1, 2, 4, 5, 6, 7, 8, 10, 11, 12)
+
+
+def test_uniform_keeps_first_draw_when_it_matches_curriculum(tmp_path):
+    _write_train_dataset(tmp_path, [(0, 0.0, 256), (1, 0.5, 256), (2, 1.0, 512)], shard_cut=600)
+    plans = build_batch_plans(tmp_path, batch_seed=9)
+    # At seed 9 the first Uniform draw orders the four batches as (0, 1, 2, 3).
+    np.testing.assert_array_equal(plans["Uniform"].batches[:4], plans["Curriculum"].batches[:4])
 
 
 @pytest.mark.parametrize(("counts", "message"), [
