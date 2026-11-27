@@ -335,9 +335,11 @@ S1-20:
     - workspace/src/talos_bringup/test/test_obs_parity.py
     - workspace/src/talos_bringup/CMakeLists.txt
     - workspace/src/talos_bringup/package.xml
+    - workspace/src/sim_bridge/sim_bridge/sim_bridge_node.py
+    - thesis/tests/fixtures/ep_parity_d0.npz
   commands:
     - |-
-      docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc 'source install/setup.bash && colcon test --packages-select talos_bringup && colcon test-result --verbose'
+      docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc 'colcon build --packages-select sim_bridge talos_bringup && source install/setup.bash && colcon test --packages-select talos_bringup && colcon test-result --verbose'
 
 S1-21:
   title: "[STRETCH] Export ONNX + policy_node cu ONNX Runtime"
