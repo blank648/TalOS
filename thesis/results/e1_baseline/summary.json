@@ -1,0 +1,5875 @@
+{
+  "prereg_commit": "3df5fe3fc1fcfa62fb98eeadc53c9dca1bcd0ff4",
+  "dataset_config_sha256": "d6d6cf2362935d1b97dda82fd58be5aa50498dbae447cb4a1aa8466c0f30f8ae",
+  "expert": {
+    "overall": {
+      "n_episodes": 100,
+      "success": 1.0,
+      "collisions": 0.0,
+      "deadlock": 0.0,
+      "timeout": 0.0,
+      "last_arrival_time": 40.5268,
+      "normalized_time": 1.0,
+      "n_paired_success": 100
+    },
+    "by_n": {
+      "2": {
+        "n_episodes": 50,
+        "success": 1.0,
+        "collisions": 0.0,
+        "deadlock": 0.0,
+        "timeout": 0.0,
+        "last_arrival_time": 27.2048,
+        "normalized_time": 1.0,
+        "n_paired_success": 50
+      },
+      "5": {
+        "n_episodes": 50,
+        "success": 1.0,
+        "collisions": 0.0,
+        "deadlock": 0.0,
+        "timeout": 0.0,
+        "last_arrival_time": 53.848800000000004,
+        "normalized_time": 1.0,
+        "n_paired_success": 50
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "n_agents": 2,
+      "seed": 9000000
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000002
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000004
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000006
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000008
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000010
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000012
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000014
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000016
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000018
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000020
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000022
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000024
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000026
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000028
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000030
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000032
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000034
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000036
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000038
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000040
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000042
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000044
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000046
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000048
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000050
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000052
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000054
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000056
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000058
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000060
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000062
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000064
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000066
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000068
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000070
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000072
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000074
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000076
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000078
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000080
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000082
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000084
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000086
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000088
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000090
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000092
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000094
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000096
+    },
+    {
+      "n_agents": 2,
+      "seed": 9000098
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000001
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000003
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000005
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000007
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000009
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000011
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000013
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000015
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000017
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000019
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000021
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000023
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000025
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000027
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000029
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000031
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000033
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000035
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000037
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000039
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000041
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000043
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000045
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000049
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000053
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000055
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000057
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000059
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000061
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000063
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000065
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000067
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000069
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000071
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000073
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000075
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000079
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000081
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000083
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000085
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000087
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000089
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000091
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000093
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000095
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000097
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000099
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000101
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000103
+    },
+    {
+      "n_agents": 5,
+      "seed": 9000105
+    }
+  ],
+  "runs": [
+    {
+      "seed": 0,
+      "regime": "Uniform",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "7b1023705d4b0af05ae20473b3c4e3ac5fac4b08aadee3b993dbc12435fff0ea",
+      "batch_sequence_hash": "9f811e58c1d7d52eb429dedaa41838dd0c1edce3f21d67ffd0da1859f031abbb",
+      "run_dir": "runs/e1_baseline/seed_0/Uniform",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.25,
+            "deadlock": 0.91,
+            "timeout": 0.03,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.32,
+              "deadlock": 0.84,
+              "timeout": 0.04,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.18,
+              "deadlock": 0.98,
+              "timeout": 0.02,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.07,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.12,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.08,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.16,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_0/Uniform/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.0,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 0,
+      "regime": "Curriculum",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "7b1023705d4b0af05ae20473b3c4e3ac5fac4b08aadee3b993dbc12435fff0ea",
+      "batch_sequence_hash": "bce84583d6743e011f76fb0307c080148f34a7b972d242a83f6744bb46e56d53",
+      "run_dir": "runs/e1_baseline/seed_0/Curriculum",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.42,
+            "deadlock": 0.94,
+            "timeout": 0.03,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.08,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.76,
+              "deadlock": 0.88,
+              "timeout": 0.06,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_0/Curriculum/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.0,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 0,
+      "regime": "Anti",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "7b1023705d4b0af05ae20473b3c4e3ac5fac4b08aadee3b993dbc12435fff0ea",
+      "batch_sequence_hash": "27ce71c54661048ac2cd9151c1188e57f0b57bb1c90ec957775f21b5aca223c0",
+      "run_dir": "runs/e1_baseline/seed_0/Anti",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.4,
+            "deadlock": 0.82,
+            "timeout": 0.04,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.44,
+              "deadlock": 0.68,
+              "timeout": 0.04,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.36,
+              "deadlock": 0.96,
+              "timeout": 0.04,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_0/Anti/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.0,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "regime": "Uniform",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "0d2bc8e116d67704bdcd71ed9ce3657f0e7bf98a5eff4368a1a2fe0c2f45902a",
+      "batch_sequence_hash": "efd750d3bbcd83f7302a1b3bc4b369b4f34e4ae2fa53aacbe2d62819c5a992b2",
+      "run_dir": "runs/e1_baseline/seed_1/Uniform",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.54,
+            "deadlock": 0.8,
+            "timeout": 0.02,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.46,
+              "deadlock": 0.62,
+              "timeout": 0.04,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.62,
+              "deadlock": 0.98,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.11,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.22,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.62,
+            "deadlock": 0.8,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.52,
+              "deadlock": 0.74,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.72,
+              "deadlock": 0.86,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.4,
+            "deadlock": 0.95,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.16,
+              "deadlock": 0.94,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.64,
+              "deadlock": 0.96,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.66,
+            "deadlock": 0.79,
+            "timeout": 0.01,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.56,
+              "deadlock": 0.7,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.76,
+              "deadlock": 0.88,
+              "timeout": 0.02,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.62,
+            "deadlock": 0.85,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.52,
+              "deadlock": 0.74,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.72,
+              "deadlock": 0.96,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.41,
+            "deadlock": 0.92,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.24,
+              "deadlock": 0.84,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.58,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_1/Uniform/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.03,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.06,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.01,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "regime": "Curriculum",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "0d2bc8e116d67704bdcd71ed9ce3657f0e7bf98a5eff4368a1a2fe0c2f45902a",
+      "batch_sequence_hash": "f61039f73709ce6d320da1972f7f55d13a9430c2491847ad18e07f44b7b90172",
+      "run_dir": "runs/e1_baseline/seed_1/Curriculum",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.01,
+            "collisions": 0.4,
+            "deadlock": 0.84,
+            "timeout": 0.06,
+            "last_arrival_time": 46.46,
+            "normalized_time": 1.8870836718115354,
+            "n_paired_success": 1
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.02,
+              "collisions": 0.2,
+              "deadlock": 0.84,
+              "timeout": 0.04,
+              "last_arrival_time": 46.46,
+              "normalized_time": 1.8870836718115354,
+              "n_paired_success": 1
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.6,
+              "deadlock": 0.84,
+              "timeout": 0.08,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_1/Curriculum/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.01,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "regime": "Anti",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "0d2bc8e116d67704bdcd71ed9ce3657f0e7bf98a5eff4368a1a2fe0c2f45902a",
+      "batch_sequence_hash": "0fe5dc34dbf69dd69821565289747ce14e44661207891b0d90174f9ccbc300ec",
+      "run_dir": "runs/e1_baseline/seed_1/Anti",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.23,
+            "deadlock": 0.92,
+            "timeout": 0.02,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.28,
+              "deadlock": 0.86,
+              "timeout": 0.02,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.18,
+              "deadlock": 0.98,
+              "timeout": 0.02,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.04,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.03,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.01,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.03,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.03,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.06,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_1/Anti/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.04,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.08,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.02,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "regime": "Uniform",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "fe1bbcc98e3810e241cc6c8085e4287941288dc0cdc2bb004ee3627c7edc7dc2",
+      "batch_sequence_hash": "04678861a50cbecb290a5df36595185f6ae934996579a14431bc6c4d3afc9e16",
+      "run_dir": "runs/e1_baseline/seed_2/Uniform",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.1,
+            "deadlock": 0.93,
+            "timeout": 0.01,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.16,
+              "deadlock": 0.86,
+              "timeout": 0.02,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.02,
+            "deadlock": 0.99,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 0.98,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.1,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.2,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.05,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.1,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.07,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.14,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.08,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.16,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.14,
+            "deadlock": 0.96,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.06,
+              "deadlock": 0.94,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.22,
+              "deadlock": 0.98,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.17,
+            "deadlock": 0.99,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.04,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.3,
+              "deadlock": 0.98,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_2/Uniform/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.39,
+            "deadlock": 0.89,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.24,
+              "deadlock": 0.84,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.54,
+              "deadlock": 0.94,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.0,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "regime": "Curriculum",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "fe1bbcc98e3810e241cc6c8085e4287941288dc0cdc2bb004ee3627c7edc7dc2",
+      "batch_sequence_hash": "86f6764ed698e3de9bc82c5de80e0b3da12e217499bc58193c4ab34fedb5d274",
+      "run_dir": "runs/e1_baseline/seed_2/Curriculum",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.3,
+            "deadlock": 0.98,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.18,
+              "deadlock": 0.98,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.42,
+              "deadlock": 0.98,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.03,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.06,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.09,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.18,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.08,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.16,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.09,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.18,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.06,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.12,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_2/Curriculum/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.3,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.16,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.44,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.02,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.04,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "regime": "Anti",
+      "U": 3828,
+      "phase1_end_update": 1276,
+      "dropped_frames": 413,
+      "batch_multiset_hash": "fe1bbcc98e3810e241cc6c8085e4287941288dc0cdc2bb004ee3627c7edc7dc2",
+      "batch_sequence_hash": "30ad304220da419a6ae9e4e5e17e090908c6c1cd13af58d7c1718dd92a536c29",
+      "run_dir": "runs/e1_baseline/seed_2/Anti",
+      "checkpoints": [
+        383,
+        766,
+        1148,
+        1531,
+        1914,
+        2297,
+        2680,
+        3062,
+        3445,
+        3828
+      ],
+      "checkpoint_metrics": [
+        {
+          "update": 383,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_000383.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.07,
+            "deadlock": 0.94,
+            "timeout": 0.02,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.12,
+              "deadlock": 0.88,
+              "timeout": 0.04,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.02,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 766,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_000766.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1148,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_001148.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1531,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_001531.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 1914,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_001914.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2297,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_002297.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 2680,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_002680.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3062,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_003062.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3445,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_003445.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          }
+        },
+        {
+          "update": 3828,
+          "path": "runs/e1_baseline/seed_2/Anti/checkpoint_003828.pt",
+          "overall": {
+            "n_episodes": 100,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "by_n": {
+            "2": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            },
+            "5": {
+              "n_episodes": 50,
+              "success": 0.0,
+              "collisions": 0.0,
+              "deadlock": 1.0,
+              "timeout": 0.0,
+              "last_arrival_time": null,
+              "normalized_time": null,
+              "n_paired_success": 0
+            }
+          },
+          "failed_seeds_by_n": {
+            "2": [
+              9000000,
+              9000002,
+              9000004,
+              9000006,
+              9000008,
+              9000010,
+              9000012,
+              9000014,
+              9000016,
+              9000018,
+              9000020,
+              9000022,
+              9000024,
+              9000026,
+              9000028,
+              9000030,
+              9000032,
+              9000034,
+              9000036,
+              9000038,
+              9000040,
+              9000042,
+              9000044,
+              9000046,
+              9000048,
+              9000050,
+              9000052,
+              9000054,
+              9000056,
+              9000058,
+              9000060,
+              9000062,
+              9000064,
+              9000066,
+              9000068,
+              9000070,
+              9000072,
+              9000074,
+              9000076,
+              9000078,
+              9000080,
+              9000082,
+              9000084,
+              9000086,
+              9000088,
+              9000090,
+              9000092,
+              9000094,
+              9000096,
+              9000098
+            ],
+            "5": [
+              9000001,
+              9000003,
+              9000005,
+              9000007,
+              9000009,
+              9000011,
+              9000013,
+              9000015,
+              9000017,
+              9000019,
+              9000021,
+              9000023,
+              9000025,
+              9000027,
+              9000029,
+              9000031,
+              9000033,
+              9000035,
+              9000037,
+              9000039,
+              9000041,
+              9000043,
+              9000045,
+              9000049,
+              9000053,
+              9000055,
+              9000057,
+              9000059,
+              9000061,
+              9000063,
+              9000065,
+              9000067,
+              9000069,
+              9000071,
+              9000073,
+              9000075,
+              9000079,
+              9000081,
+              9000083,
+              9000085,
+              9000087,
+              9000089,
+              9000091,
+              9000093,
+              9000095,
+              9000097,
+              9000099,
+              9000101,
+              9000103,
+              9000105
+            ]
+          }
+        }
+      ],
+      "phase1_boundary": {
+        "update": 1276,
+        "overall": {
+          "n_episodes": 100,
+          "success": 0.0,
+          "collisions": 0.0,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        },
+        "by_n": {
+          "2": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          },
+          "5": {
+            "n_episodes": 50,
+            "success": 0.0,
+            "collisions": 0.0,
+            "deadlock": 1.0,
+            "timeout": 0.0,
+            "last_arrival_time": null,
+            "normalized_time": null,
+            "n_paired_success": 0
+          }
+        }
+      }
+    }
+  ],
+  "summary_by_regime": {
+    "Uniform": {
+      "383": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "766": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1148": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1276": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1531": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1914": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "2297": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "2680": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3062": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3445": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3828": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "Curriculum": {
+      "383": {
+        "2": {
+          "mean": 0.006666666666666667,
+          "min": 0.0,
+          "max": 0.02
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0033333333333333335,
+          "min": 0.0,
+          "max": 0.01
+        }
+      },
+      "766": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1148": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1276": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1531": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1914": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "2297": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "2680": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3062": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3445": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3828": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "Anti": {
+      "383": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "766": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1148": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1276": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1531": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "1914": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "2297": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "2680": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3062": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3445": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      },
+      "3828": {
+        "2": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "5": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "overall": {
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        }
+      }
+    },
+    "paired_differences_pp": {
+      "1276": {
+        "Curriculum_minus_Uniform": {
+          "2": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "overall": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          }
+        },
+        "Curriculum_minus_Anti": {
+          "2": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "overall": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          }
+        }
+      },
+      "3828": {
+        "Curriculum_minus_Uniform": {
+          "2": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "overall": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          }
+        },
+        "Curriculum_minus_Anti": {
+          "2": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "5": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          },
+          "overall": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "by_seed": {
+              "0": 0.0,
+              "1": 0.0,
+              "2": 0.0
+            }
+          }
+        }
+      }
+    },
+    "uniform_final_vs_expert_n5": {
+      "uniform_success": 0.0,
+      "expert_success": 1.0,
+      "ratio": 0.0
+    }
+  }
+}
