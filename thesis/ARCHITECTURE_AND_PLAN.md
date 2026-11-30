@@ -294,7 +294,7 @@ Un adaptor experimental din `thesis/experiments/task_assignment/` transformă un
 
 ### B.4 Formatul promptului de execuție către CLI (Outcome-First & Contract-First)
 
-**Principiu de execuție (decis 20–21 nov):** Modelele executante (`gpt-6.2-sol/astra/terra`, `Claude Sonnet/Opus 5.5`, `Gemini 4 Argon/Neon/Hydrogen` cu Orchestrator) au **autonomie completă pe implementarea internă** (arhitectură internă de module/funcții, helperi, structuri de date). PM-ul le impune **exclusiv**: (1) **Outcome-ul așteptat**, (2) **Contractele de interfață `A.*`** (semnături, unități, repere, formate I/O), (3) **căile permise** și (4) **comanda automată DoD** — fără micromanagement de cod ca pentru un junior developer. Fiecare tichet emis de PM specifică obligatoriu atât **modelul primar**, cât și **2 alternative din pool-uri de cotă diferite** (`codex` vs. `agy` vs. `claude`), pentru echilibrarea creditelor.
+**Principiu de execuție (decis 20–21 nov):** Modelele executante (`gpt-6.2-sol/astra`, `Claude Sonnet/Opus 5.5`, `Gemini 4 Argon/Neon/Hydrogen` cu Orchestrator) au **autonomie completă pe implementarea internă** (arhitectură internă de module/funcții, helperi, structuri de date). PM-ul le impune **exclusiv**: (1) **Outcome-ul așteptat**, (2) **Contractele de interfață `A.*`** (semnături, unități, repere, formate I/O), (3) **căile permise** și (4) **comanda automată DoD** — fără micromanagement de cod ca pentru un junior developer. Fiecare tichet emis de PM specifică obligatoriu atât **modelul primar**, cât și **2 alternative din pool-uri de cotă diferite** (`codex` vs. `agy` vs. `claude`), pentru echilibrarea creditelor.
 
 ```text
 [TICHET] <ID> — <titlu>            [TIMEBOX] <h> (stop dur la 150%)
@@ -319,8 +319,8 @@ Orice modificare a unei secțiuni `A.*` (semnături, unități, repere, protocol
 ## C. Matricea de alocare modele & tool-uri per tip de task (Multi-Pool cu Alternative)
 
 **Cele 3 pool-uri disponibile în `/TalOS`:**
-- **Pool `codex`:** `gpt-6.2-astra` (raționament greu/audit) · `gpt-6.2-sol` (coding rapid de precizie) · `gpt-6.2-terra` (boilerplate/volum ieftin).
-- **Pool `agy` (Antigravity Gemini Orchestrator):** `Gemini 4 Hydrogen` (planificare/orchestrare grea) · `Gemini 4 Argon` (lucru susținut / multi-fișier) · `Gemini 4 Neon` (rapid / rutină).
+- **Pool `codex`:** `gpt-6.2-astra` (raționament greu/audit) · `gpt-6.2-sol` (coding rapid de precizie și boilerplate).
+- **Pool `agy` (Antigravity Gemini Orchestrator):** `Gemini 4 Hydrogen` (planificare/orchestrare grea) · `Gemini 4 Argon` (lucru susținut / multi-fișier) · `Gemini 4 Neon` (rapid / rutină și boilerplate).
 - **Pool `claude` (`Antigravity Claude` + `claude` CLI):** `Opus 5.5` (rar, arhitectură/review critic) · `Sonnet 5.5` (PM, C++/ROS 2).
 
 **Reguli de protecție și echilibrare a cotei:**
@@ -328,7 +328,7 @@ Orice modificare a unei secțiuni `A.*` (semnături, unități, repere, protocol
 2. PM-ul zilnic rulează de preferință pe `Gemini 4 Argon (Orchestrator)` sau `Sonnet 5.5`, citind **doar** fișierele de status/contract (fără cod sursă), astfel încât cota poate migra instant între cele 3 pool-uri (`Sonnet` ↔ `Argon` ↔ `gpt-6.2-sol`).
 3. Codul se scrie **numai** prin CLI (`codex`, `claude`, `agy`). Autor ≠ revizor pentru tichetele critice pentru porți (`talos_core`, arbitru, expert, `C(e)`, lista de batch-uri).
 4. Pentru **fiecare tichet emis**, PM-ul oferă explicit **[MODEL PRIMAR]** + **[ALTERNATIVE COTĂ]** din pool-uri diferite. Dacă `claude` și Antigravity împart cota Claude sau un pool coboară sub 25 %, Adrian comută pe Alternativa 1/2 din alt pool fără niciun CCR.
-5. `gpt-6.2-terra` și variația de viteză/cost între `Hydrogen`/`Argon`/`Neon` se verifică empiric în `S1-00b` (micro-sarcina `wrap_angle` + 6 teste) înainte de utilizare la scară largă.
+5. Calibrarea empirică `S1-00b` (`status/model_calibration.md`) a validat cele 5 modele active (`gpt-6.2-sol`, `Sonnet 5.5`, `Gemini 4 Neon/Argon/Hydrogen`); `Gemini 4 Neon` și `gpt-6.2-sol` preiau permanent sarcinile de boilerplate și rutină.
 
 | Tip de task | Primar | Alternativa 1 (alt pool) | Alternativa 2 (alt pool) | Revizor | Motiv |
 |---|---|---|---|---|---|
@@ -337,9 +337,9 @@ Orice modificare a unei secțiuni `A.*` (semnături, unități, repere, protocol
 | Python numeric (`vehicul, lume, arbitru, expert, C(e), dataset`) | `codex` / `gpt-6.2-sol` | `agy` / `Gemini 4 Argon` (Orch.) | `claude` / `Sonnet 5.5` | `gpt-6.2-astra` (porți) | Rapid și exact pe matematică/teste |
 | C++20, CMake, `pybind11`, `rclcpp`, launch, `colcon` | `claude` / `Sonnet 5.5` | `codex` / `gpt-6.2-astra` | `agy` / `Gemini 4 Hydrogen` (Orch.) | `gpt-6.2-astra` | Tooling C++/ROS 2 și ABI |
 | Bucle PyTorch (antrenare, rollout, distilare, rezidual) | `codex` / `gpt-6.2-sol` | `agy` / `Gemini 4 Hydrogen` (Orch.) | `claude` / `Sonnet 5.5` | `gpt-6.2-astra` (E1/E3) | Fidelitate protocol experimental |
-| Boilerplate (`YAML`, `package.xml`, `msg/srv`, config, `dod_registry`) | `codex` / `gpt-6.2-terra` | `agy` / `Gemini 4 Neon` (Orch.) | `claude` / `Sonnet 5.5` | DoD automat | Economisește cotă premium |
-| Orchestrare experimente, grafice matplotlib, rapoarte | `agy` / `Gemini 4 Argon` (Orch.) | `codex` / `gpt-6.2-terra` | `claude` / `Sonnet 5.5` | PM | Execuție multi-pas, izolat de Claude |
-| Triere log-uri, rezumate rulări, formatare documente | `agy` / `Gemini 4 Neon` (Orch.) | `codex` / `gpt-6.2-terra` | — | — | Cel mai rapid & ieftin |
+| Boilerplate (`YAML`, `package.xml`, `msg/srv`, config, `dod_registry`) | `agy` / `Gemini 4 Neon` (Orch.) | `codex` / `gpt-6.2-sol` | `claude` / `Sonnet 5.5` | DoD automat | Economisește cotă premium |
+| Orchestrare experimente, grafice matplotlib, rapoarte | `agy` / `Gemini 4 Argon` (Orch.) | `codex` / `gpt-6.2-sol` | `claude` / `Sonnet 5.5` | PM | Execuție multi-pas, izolat de Claude |
+| Triere log-uri, rezumate rulări, formatare documente | `agy` / `Gemini 4 Neon` (Orch.) | `codex` / `gpt-6.2-sol` | — | — | Cel mai rapid & ieftin |
 | Red team, audit experimental, review concurență | `codex` / `gpt-6.2-astra` | `agy` / `Gemini 4 Hydrogen` (Orch.) | `Opus 5.5` *(doar la blocker)* | Adrian | Cost 0 pe Claude |
 | Firmware STM32 (IMU v2), validare hardware banc | `claude` / `Sonnet 5.5` + Adrian | `codex` / `gpt-6.2-astra` | `agy` / `Gemini 4 Hydrogen` (Orch.) | `gpt-6.2-astra` | C/HAL + om în buclă |
 | LaTeX teză / workshop paper | `agy` / `Gemini 4 Argon` (Orch.) | `codex` / `gpt-6.2-sol` | `Opus 5.5` *(doar pass final)* | Adrian | Draft ieftin, finisaj precis |

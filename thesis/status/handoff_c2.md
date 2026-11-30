@@ -26,9 +26,9 @@
 
 | Poartă | Status | Evidență / Commit & Artefacte | Note de predare |
 |---|---|---|---|
-| `G-OBS` | **`PASS`** | Contract `obs56-v1` + `aegis_core` C++/pybind11 + calibrări `CCR-02`, `CCR-03` | Neschimbat în `C1`; candidată de extins în `C2` prin `CCR-04` (`K > 1` / `R-STEER`) |
+| `G-OBS` | **`PASS`** | Contract `obs56-v1` + `talos_core` C++/pybind11 + calibrări `CCR-02`, `CCR-03` | Neschimbat în `C1`; în `C2`, `CCR-04` evaluează mascarea post-normalizare a `(v̂_x, u_{v,t-1})` fără schimbarea schemei fizice `obs56-v1` |
 | `G-SIM` | **`PASS`** | Simulator `2D` + pod ROS 2 (`S1-19`) verificat în container (`colcon build`, `smoke.sh`) | Fixture `thesis/tests/fixtures/ep_small.npz` congelat |
-| `G-EXP` | **`PASS`** | Expert `APF + RVO2/ORCA` + `CBF/QP` (`0` coliziuni/deadlock/timeout pe `D0` și `E0`) | Respingerile de generare cresc la densitate mare (`60.40%` la `N=10` în `D0`) |
+| `G-EXP` | **`PASS`** | Expert `Pure Pursuit + GeometricPriority + NominalArbiter` (`0` coliziuni/deadlock/timeout pe `D0` și `E0`) | Respingerile de generare cresc la densitate mare (`60.40%` la `N=10` în `D0`) |
 | `G-DATA` | **`PASS`** | Dataset `D0` (`64c567a`) + `batches.py` (`28b5800`, `batch_multiset_hash` identic între regimuri) | `U = 3828`, `|L| = 1276`, `dropped_frames = 413` cu `batch_seed=42` |
 | `G-BC` | **`PASS`** | Protocol `S1-15` (`3df5fe3`), `E1` (`0876f06`), raport `G-BC` (`553f2a4`), livrabil `S1-22` (`81a50a7`) | **`DAgger: PARKED-E1`** activ; primul element tăiat în orice compresie (`AP §B.3`) |
 
@@ -54,14 +54,14 @@
 | `CCR-02` (`2026-11-23`) | Alinierea pragurilor `S1-03` (c) și (d) la geometria analitică exactă a stâlpului `0.10×0.10 m` la `(±0.75, ±0.75) m` (`≥ 2 raze`, marjă `≥ 0.048 m` față de stâlp, `≥ 0.05 m` față de pereți), fără modificarea codului sau YAML. | `thesis/BACKLOG_AND_STATUS.md` §5 |
 | `CCR-03` (`2026-11-25`) | Scalare `R_nb: 3.0 m → 6.0 m` și filtrare pe benzile de intrare în amonte de `Z1` în `select_neighbors`, păstrând `obs56-v1` (56 intrări) și `scene_4nbrs.json` bit-identic. | Commit `743acb8` |
 | Verdict `G-BC` (`2026-11-29`) | **`DAgger: PARKED-E1`** (`BC_succes / expert_succes = 0.0000 < 0.80` la `N = 5`; `0/50` pe fiecare sămânță `{0, 1, 2}` vs `50/50` expert). Rămâne primul element tăiat în orice compresie (`AP §B.3`). | `S1-17` (`553f2a4`), `milestone_2026-12-05.md` |
-| Propunere `CCR-04` (`C2`) | Card de design factorial `D1` `2×2` pentru `C2` (`K=1` vs `K=2` cadre memorie / istoric și acțiune absolută vs reziduală față de `u_nom` + calibrare `R-STEER`) pentru investigarea blocajului `100%` deadlock (`0%` succes BC în `E1`). Necesară aprobare înainte de implementarea în `C2`. | `milestone_2026-12-05.md` §5, `BACKLOG_AND_STATUS.md` §5 |
-| Notă disponibilizare model (`C1`) | `gpt-6.2-terra` a fost indisponibil în timpul execuției `C1` (necesită routing alternativ / verificare disponibilitate înainte de deschiderea `C2`). | Operațional `C1` |
+| Propunere `CCR-04` (`C2`) | Card de design factorial `D1` `2×2` pentru `C2`: **(a)** filtrare cadre `tick * dt >= start_delay` (păstrând opririle legitime în trafic, cu recalcularea normalizării pe `train`) × **(b)** mascare comună la `0` după normalizare a `(v̂_x, u_{v,t-1})` la antrenare și rollout, cu contrast primar Uniform `N = 5` pe `5` semințe `E1-full`. Necesară aprobare înainte de implementarea în `C2`. | `results/g_bc/report.md` L50–54, `milestone_2026-12-05.md` L61 |
+| Notă disponibilizare model (`C1`) | `gpt-6.2-terra` indisponibil pe contul Codex în `S1-00b`; înlocuit permanent în `AP §C` cu `Gemini 4 Neon` / `gpt-6.2-sol`. | `status/model_calibration.md`, `AP §C` |
 
 ---
 
 ## 5. Checklist de intrare în `C2` (`6 – 14 dec 2026`) și jalon UBC (`15 dec`)
 
-- [ ] **Orchestrator:** Actualizează [`../DECIZII.md`](../../DECIZII.md) cu deciziile din §4 (închidere `C1`, `CCR-02`, `CCR-03`, `DAgger: PARKED-E1`, statut `CCR-04`, routing modele fără `gpt-6.2-terra`).
-- [ ] **Aprobare `CCR-04` (Adrian + review `ASTRA`):** Decizie formală asupra experimentului `D1` `2×2` (`K=1/2` și `R-STEER` / rezidual) înainte de generarea unui nou set de date `D1` și a rulărilor `E1-full` (cu IC 95% bootstrap conform protocolului înghețat în `S1-15`).
+- [x] **Orchestrator:** Actualizat [`../DECIZII.md`](../../DECIZII.md) cu deciziile din §4 (închidere `C1`, `CCR-02`, `CCR-03`, `DAgger: PARKED-E1`, propunere reală `CCR-04`, rutare fără `gpt-6.2-terra`).
+- [ ] **Aprobare `CCR-04` (Adrian + review izolat `ASTRA`):** Audit `codex / gpt-6.2-astra` și decizie formală asupra designului factorial `D1` `2×2` — **(a)** filtrare cadre `tick * dt >= start_delay` (cu recalcularea normalizării pe `train`) × **(b)** mascare comună la `0` după normalizare a `(v̂_x, u_{v,t-1})`, cu contrast primar Uniform `N = 5` pe `5` semințe `E1-full` — inclusiv verificarea riscului arhitectural `ML-1` al mascării lui `v̂_x` față de cuplajul cu `ResidualOdomNet` (Sem. 2), înainte de generarea `D1` și rulările `E1-full`.
 - [ ] **Verificare mediu & Docker la start `C2`:** Validare sincronizare `origin/main` cu tag-ul `milestone-2026-12-05` și păstrarea artefactelor congelate (`D0`, `E0`, `E1`, `ep_small.npz`) nemodificate.
 - [ ] **Planificare tichete `C2`:** Prioritizare epică `E1-full` (`0%` → diagnosticul deadlock `D1`), `DAgger` păstrat **`PARKED-E1`** până la o eventuală depășire a pragului `G-BC`, și pregătirea raportării intermediare pentru UBC (`15 dec`).
