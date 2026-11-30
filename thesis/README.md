@@ -1,20 +1,69 @@
-# TalOS Core (`TalOS/thesis`) — Nucleul ML & Simulare Licență (ML-1 Modular)
+# TalOS Core — nucleul ML și simulatorul 2D
 
-**Regulă strictă de izolare pentru Arhitectul `Opus 5.5` (TalOS) & conversația de PM (`Sonnet` / `Argon`):**  
-Această conversație planifică și editează **exclusiv** fișiere din `TalOS/thesis/` și pachetele ROS 2 din `TalOS/workspace/src/` (împachetând logica C++20 din `../iclp/cpp_shield/` (**AEGIS**) fără a duplica sau altera proiectul ICLP).
+Sprintul 1 (`C1`) a închis toate cele cinci porți: `G-OBS`, `G-SIM`, `G-EXP`, `G-DATA` și `G-BC`. Expertul a reușit în toate cele 1.000 de episoade admise pe E0. Pe E1-baseline, toate cele trei regimuri BC au avut 0% succes la final. Verdictul porții `G-BC` este `DAgger: PARKED-E1`. [Raportul de jalon din 5 decembrie](reports/milestone_2026-12-05.md)
 
-## Decizii blocate (conform `../DECIZII.md`)
+`ML-1` separă politica `PolicyNet` (`obs56` → viteză și bracaj), estimarea odometriei și scutul de siguranță. Sprintul 1 livrează politica BC cu 15.682 de parametri, odometria nominală în ROS 2 și `safety_shield` verificat în modul `PASSTHROUGH`. Integrarea caută nucleul AEGIS prin `FindAegisCore`. Exportul ONNX `S1-21` a fost tăiat preventiv la treapta #1 din C1. [Arhitectura și planul](ARCHITECTURE_AND_PLAN.md) · [Backlog și porți](BACKLOG_AND_STATUS.md)
 
-- **Arhitectură aleasă:** **`ML-1` (Modulară / Decuplată)** — `PolicyNet` (56 intrări $\to$ `v_cmd, delta_cmd`), `ResidualOdomNet` (ferestre comenzi DAC + BNO055 `100 Hz` $\to \Delta v_x, \Delta v_y$) și `Safety Shield` (**AEGIS** — `ReservationManager` din `../iclp/cpp_shield/`).
-- **Direcție științifică (`Opțiunea C`):**
-  - *Semestrul 1:* **Data-Level Curriculum Learning (`2a`)** cu scor C(e) ∈ [0,1] și comparație la număr egal de actualizări, cu **Behavioral Cloning (`3a`)** dintr-un expert **Pure Pursuit + cedare geometrică fără cicluri** (reper asimetric în LiDAR → rang orar `1..4` + arbitru nominal sincron aliniat la linia de oprire AEGIS, v0.3.1; ORCA eliminat).
-  - *Semestrul 2:* **Privileged Distillation (`1a` + control `1b`, cu S←1a și S←1b)** către modelul compact pentru NXP i.MX95 + **Few-Shot Residual Adaptation** pe robotul fizic (ground-truth primar `E4`: odometrie LiDAR cu extrinsecă și loss pe interval de scanare; secundar: cameră overhead + AprilTag).
-- **Guvernanță & metodologie (`Q1`):** `Opus 5.5 High` generează într-o singură sesiune (după refresh-ul de cotă de joi, 19 nov) documentele `ARCHITECTURE_AND_PLAN.md` și `BACKLOG_AND_STATUS.md` (inclusiv alegerea metodologiei PM și recomandarea de model per task). Execuția e urmărită din conversația PM (`Sonnet` / `Argon`) și implementată task cu task prin CLI (`agy cli` / `codex` / `claude code cli`).
-- **Livrabil intermediar obligatoriu:** **5 decembrie 2026** (dezvoltat integral pe MacBook Pro M3 Pro, folosind contextul hardware extras din `../sa_labs/`).
+- `../workspace/src/talos_core/` conține nucleul unic C++20 pentru geometrie și `obs56`, consumat de bindingul `talos_py/` și de nodul ROS 2 `obs_builder`.
+- `sim2d/` conține simulatorul cinematic Ackermann cu o zonă de conflict, arbitrul nominal sincron și expertul Pure Pursuit cu cedare geometrică.
+- `ml/` conține generatorul `DATA-1`, planificarea minibatch-urilor `CUR-1`, `PolicyNet`, antrenarea BC și evaluatorul în buclă închisă.
+- `experiments/` conține comenzile de evaluare, iar `results/` păstrează rezultatele publicate la jalon.
 
-## Structura sub-folderelor
+## Reproducere
 
-- `ARCHITECTURE_AND_PLAN.md` & `BACKLOG_AND_STATUS.md` *(de creat de `Opus 5.5 High` joi)* — Arhitectură detaliată, metodologie PM și backlog cu modele per task.
-- `sim2d/` — Simulatorul cinematic 2D Ackermann ușor (5–10 agenți), reperul asimetric, arbitrul nominal sincron, zonele $Z_1 \dots Z_K$ și planificatorul expert Pure Pursuit.
-- `ml/` — Generare dataset, scor de dificultate $C(e)$, `DataLoader` cu curriculum `2a`, modele PyTorch (`PolicyNet`, Teacher 1a/1b, Student, `ResidualOdomNet`) și export ONNX.
-- `experiments/` — Scripturi pentru evaluările și ablațiile `E1`–`E5`, metrici și grafice reproductibile.
+Pentru jalon, pornește de la tag-ul `milestone-2026-12-05`. Pe gazdă ai nevoie de `uv`, Python 3.12, CMake și un compilator C++20. Din rădăcina `TalOS/`, pregătește mediul și compilează bindingul Python.
+
+```sh
+cd thesis
+uv sync --locked
+uv pip install --no-build-isolation ./talos_py
+```
+
+### Suita Python și C++
+
+Din `TalOS/thesis/`:
+
+```sh
+uv run pytest -q
+cmake -S ../workspace/src/talos_core -B build/talos_core -DCMAKE_BUILD_TYPE=Release
+cmake --build build/talos_core -j
+ctest --test-dir build/talos_core --output-on-failure
+```
+
+### Suita ROS 2 Humble în Docker
+
+Din `TalOS/thesis/`, cu Docker Compose pornit, construiește și testează workspace-ul. `colcon test` rulează și `src/talos_bringup/test/test_obs_parity.py`, testul e2e pentru observația ROS 2. `smoke.sh` verifică frecvența observațiilor, starea `PASSTHROUGH` și publicarea comenzii aplicate.
+
+```sh
+docker compose -f ../docker/docker-compose.yml build talos
+docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc '
+  colcon build &&
+  source install/setup.bash &&
+  colcon test &&
+  colcon test-result --verbose &&
+  bash src/talos_bringup/test/smoke.sh
+'
+```
+
+### Reproducere rapidă
+
+Din rădăcina `TalOS/`:
+
+```sh
+make -C thesis repro-smoke
+```
+
+Din `TalOS/thesis/`, comanda echivalentă este `make repro-smoke`. Ținta folosește mediul Python pregătit mai sus și scrie exclusiv sub `thesis/runs/repro_smoke/`. Generează cinci episoade expert `train` în formatul DATA-1, antrenează `Uniform` cu `seed=0` și evaluează ultimul checkpoint pe două scenarii `rollout_eval` cu `N = 2`. Produce `data/episodes.jsonl`, `data/norm.json`, `data/train/shard_000.npz`, `bc/summary.json`, checkpoint-urile și `rollout.json`. Codul 0 confirmă execuția lanțului și prezența artefactelor, indiferent de scorul politicii.
+
+### Experimentele complete E0, D0 și E1-baseline
+
+Din `TalOS/thesis/`, preferabil într-un checkout separat al tag-ului, deoarece aceste comenzi scriu la căile standard ale experimentelor (`results/e0_expert/`, `data/d0/`, `runs/e1_baseline/` și `results/e1_baseline/`).
+
+```sh
+uv run python -m experiments.e0_expert.run
+uv run python -m ml.dataset.generate --config configs/dataset_d0.yaml
+uv run python -m experiments.e1_curriculum.run
+uv run python -m experiments.e1_curriculum.plot
+```
+
+Generatorul reutilizează un D0 existent dacă trece verificarea față de configurație. E1-baseline poate relua evaluările din `runs/e1_baseline/`. O rulare de la zero a E1-baseline are un buget estimat de 30–120 de minute după pregătirea D0. [Protocolul preînregistrat](experiments/e1_curriculum/prereg.md)
