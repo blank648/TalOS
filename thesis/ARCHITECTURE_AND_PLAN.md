@@ -1,6 +1,6 @@
 # TalOS — `ARCHITECTURE_AND_PLAN.md` (contract tehnic + metodologie PM + alocare modele)
 
-**Versiune:** `AP-1.1` (`CCR-01`, `CCR-02`, `CCR-03` aplicate) · 21 nov 2026 · Autor: Arhitect Licență (`Opus 5.5 High`) + `CCR-01` (`gpt-6-astra` / Consultant) · Status: **CONTRACT ÎNGHEȚAT pentru Sprint 1** (modificări doar prin CCR, §B.5)
+**Versiune:** `AP-1.2` (`CCR-01`..`CCR-04` aplicate) · 30 nov 2026 · Autor: Arhitect Licență (`Opus 5.5 High`) + `CCR-01`/`CCR-04` (`gpt-6.2-astra` / PM, aprobate de Adrian) · Status: **CONTRACT ÎNGHEȚAT (`C1` închis; `C2` activ)** (modificări doar prin CCR, §B.5)
 **Surse normative (în ordinea priorității):** `DECIZII.md` (21 nov) › `PROPUNERE_ARHITECTURA.md` `v0.3.3` › `RED_TEAM_SCENARIO_REWARD.md` › `RED_TEAM_FOLLOWUP.md` › `RED_TEAM_CRITIQUE.md` › `iclp/PLAN_AEGIS.md` (GO formal) › `sa_labs/HARDWARE_AND_ROS2_CONTEXT.md` (Labs 1–6) › `ALTERNATIVE_ARHITECTURA.md`.
 **Constrângeri blocate (nu se redeschid aici):** `ML-1` · `1a`+`1b` cu `S←1a` și `S←1b` · `2a` pe `C(e) ∈ [0,1]` la număr egal de actualizări · `3a` BC din Pure Pursuit + reper asimetric vizibil în LiDAR (rang orar `1..4`) + arbitru nominal sincron aliniat la linia de oprire AEGIS · `4a` · GT LiDAR cu extrinsecă + loss pe interval · `obs_builder` unic · DAgger tăiat primul.
 
@@ -138,6 +138,8 @@ TF ROS 2: `map → odom → base_link → {chassis (static +L/2), laser (static,
 | 8–43 | 36 sectoare LiDAR | sectorul `k` acoperă `[10k − 5°, 10k + 5°)` în reperul `laser` (după `ψ_l`), `k = 0` înainte, CCW; valoare = **min** pe razele sectorului, în m, tăiată la `r_max` |
 | 44–55 | 3 sloturi × `(Δx, Δy, Δvx, Δvy)` | poziția `chassis` a vecinului față de ego `base_link`, în reperul ego; `Δv = Rᵀ(v_j − v_ego)`; zero-padding |
 
+**Preprocesare model (`CCR-04`, 30 nov):** `talos_core::build_obs56`, shard-urile și `/talos/obs` furnizează întotdeauna vectorul brut `obs56-v1`; masca opțională de intrare (în `CCR-04`: fixarea exclusivă a `z[..., 3] = 0` pentru `u_{v,t−1}` după normalizarea `z`-score, păstrând `z[..., 0] = v̂x` activ pentru cuplajul `ML-1` cu `ResidualOdomNet`) aparține exclusiv preprocesării `PolicyNet` / checkpoint-ului / wrapperului ONNX.
+
 **Funcții `talos_core` (API stabil, aceleași în sim și pe robot):**
 
 | Funcție | Contract |
@@ -161,7 +163,7 @@ TF ROS 2: `map → odom → base_link → {chassis (static +L/2), laser (static,
 
 **Split-uri (episoade separate înainte de eșantionarea cadrelor):** `train / val / test` pe `N ∈ {1, 2, 3, 4, 5}`; `heldout_n10` = toate episoadele cu `N = 10`, excluse din antrenare **și** din selecția modelului (E2). Țintă D0: ≥ 300 k cadre train.
 
-**Eșantionarea cadrelor:** pas 5 tick-uri (10 Hz) cu fază aleatoare per (episod, agent) ⇒ vechimea blocului geometric (0–80 ms) e reprezentată uniform, ca la rulare.
+**Eșantionarea cadrelor:** pas 5 tick-uri (10 Hz) cu fază aleatoare per (episod, agent) ⇒ vechimea blocului geometric (0–80 ms) e reprezentată uniform, ca la rulare. În datasetul derivat `D1` (`CCR-04`, construit din aceleași episoade, agenți, split-uri și faze ca `D0`), se păstrează doar rândurile cu `tick · dt ≥ start_delay[agent]` (inclusiv toate opririle legitime ulterioare în trafic) și se recalculează `n_frames`, `manifest.json` și `norm.json` pe `D1/train` (`307 128` cadre păstrate, `19 941` eliminate).
 
 | Fișier | Conținut |
 |---|---|
@@ -175,7 +177,7 @@ TF ROS 2: `map → odom → base_link → {chassis (static +L/2), laser (static,
 #### A.5.1 Protocolul de comparație curriculum (contract `CUR-1`, RQ1)
 
 1. Episoadele `train` se sortează după `C` (egalități după `ep_id`) și se taie în **treimi cu număr egal de cadre** (diferență ≤ 1 episod).
-2. În fiecare treime: amestecare cu `batch_seed`, minibatch-uri de `B = 256`, restul aruncat (contorizat, identic pentru toate regimurile) ⇒ listă fixă `L = L_ușor ⊕ L_mediu ⊕ L_greu`.
+2. În fiecare treime: amestecare cu `batch_seed`, minibatch-uri de `B = 256`, restul aruncat (contorizat, identic pentru toate regimurile) ⇒ listă fixă `L = L_ușor ⊕ L_mediu ⊕ L_greu`. Pentru comparații factoriale între dataseturi cu număr diferit de cadre eligibile (`CCR-04`: `D0` vs. `D1`), după amestecarea în fiecare treime cu `batch_seed` se aplică plafonul comun `max_third_batches = (398, 401, 400)` (`|L| = 1 199`, `U = 3 597`), păstrând compoziția pe treimi, frontiera Fazei 1 și cele `E_c = 2` treceri comune complete.
 3. Faza 1 (o trecere prin `L`): **Curriculum** = `L_ușor → L_mediu → L_greu`; **Anti** = `L_greu → L_mediu → L_ușor` (aceeași ordine internă în fiecare treime); **Uniform** = permutare globală `π_u(L)`.
 4. Faza 2 comună: aceeași permutare `π_c(L)`, repetată `E_c = 2` ori, **identică** pentru cele trei regimuri.
 5. Pe triplet `s`: același `init_seed = s`, `batch_seed = s`, `π_u`, `π_c` ⇒ **mulțimea de minibatch-uri și numărul total de actualizări `U = (1 + E_c)·|L|` identice** (verificat prin hash-uri în log).
