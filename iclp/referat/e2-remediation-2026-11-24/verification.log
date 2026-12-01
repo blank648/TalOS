@@ -1,0 +1,7 @@
+Cargo manifest: zero public features.
+The negative client matches the source used by the architect byte for byte.
+Both external probes rejected the method with E0599.
+standard: T06 physical observations match E1.
+loom: T06 physical observations match E1.
+Loom: same counts in eight bounded models, total 12119.
+After cargo fmt: production 299, tests 1146, total 1445.

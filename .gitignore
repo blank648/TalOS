@@ -1,4 +1,8 @@
-/iclp/
+/iclp/**/.build/
+/iclp/cpp_shield/.clangd
+/iclp/spec/.tlc/
+/iclp/spec/states/
+/iclp/rust_shield/target/
 /sa_labs/
 /workspace/build/
 /workspace/install/
@@ -12,3 +16,4 @@ __pycache__/
 *.pyc
 CHEATSHEET_IONESCU.html
 PROPUNERE_ARHITECTURA.html
+PRESENTATION_GUIDE_IONESCU.md

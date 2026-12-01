@@ -1,0 +1,12 @@
+rustc 0
+cargo 0
+rustfmt 0
+format 0
+production-build 0
+production-release-all-features 0
+injection-production-api 1
+injection-release-all-features-api 1
+contract 0
+release-corrected-replay 0
+expiry-control 0
+reproduction 0

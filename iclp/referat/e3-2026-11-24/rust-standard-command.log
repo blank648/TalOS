@@ -1,0 +1,22 @@
++run_stage:4> sh iclp/rust_shield/reproduce-e2.sh standard
+Build: /Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/.build/standard.bEdvL9
+Loguri: /Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/../referat/e2-standard.X6k1cu
+rustc 0
+cargo 0
+rustfmt 0
+format 0
+production-build 0
+production-release-all-features 0
+injection-production-api 1
+error[E0599]: no method named `enable_expiry_fault` found for reference `&Client` in the current scope
+injection-release-all-features-api 1
+error[E0599]: no method named `enable_expiry_fault` found for reference `&Client` in the current scope
+contract 0
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+release-corrected-replay 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+expiry-control 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test expiry_fault::t06_faulty_replay ... T06 state=6 zone=Z1 phase=FREE physical=A gen=1
+T06 state=8 zone=Z1 phase=OCCUPIED holder=B gen=2 physical=A,B
+T06 protocol FAIL (expected control): PhysicalExclusion zone=Z1 occupants=A,B count=2

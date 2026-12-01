@@ -1,0 +1,12 @@
+   Compiling aegis-shield v0.1.0 (/Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield)
+    Finished `release` profile [optimized] target(s) in 1.14s
+     Running unittests src/lib.rs (.build/review-release.I0bUPp/target/release/deps/aegis_shield-3b68892452012fe5)
+
+running 1 test
+test expiry_fault::t06_faulty_replay ... T06 state=6 zone=Z1 phase=FREE physical=A gen=1
+T06 state=8 zone=Z1 phase=OCCUPIED holder=B gen=2 physical=A,B
+T06 protocol FAIL (expected control): PhysicalExclusion zone=Z1 occupants=A,B count=2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

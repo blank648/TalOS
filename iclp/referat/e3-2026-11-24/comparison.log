@@ -1,0 +1,12 @@
+TLC states 6 and 8 confirm physical occupancy, table phase and generation.
+cpp-standard: 11 corrected cases and 33 T12 witnesses.
+cpp-tsan: 11 corrected cases and 33 T12 witnesses.
+rust-standard: 11 corrected cases and 33 T12 witnesses.
+rust-release: 11 corrected cases and 33 T12 witnesses.
+cpp-standard: T06 physical observations match the E3 TLC trace.
+cpp-tsan: T06 physical observations match the E3 TLC trace.
+rust-standard: T06 physical observations match the E3 TLC trace.
+rust-release: T06 physical observations match the E3 TLC trace.
+rust-loom: T06 physical observations match the E3 TLC trace.
+Both Rust external probes diagnose the same missing method.
+8 bounded Loom models, 12119 total executions.

@@ -1,0 +1,28 @@
+Change Dir: '/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa'
+
+Run Build Command(s): /opt/homebrew/bin/cmake -E env VERBOSE=1 /usr/bin/make -f Makefile
+/opt/homebrew/bin/cmake -S/Users/adriandiaconescu/Desktop/TalOS/iclp/referat/e3-2026-11-24/adapter-smoke -B/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa --check-build-system CMakeFiles/Makefile.cmake 0
+/opt/homebrew/bin/cmake -E cmake_progress_start /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa/CMakeFiles /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa//CMakeFiles/progress.marks
+/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/Makefile2 all
+/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/aegis_core.dir/build.make CMakeFiles/aegis_core.dir/depend
+cd /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/adriandiaconescu/Desktop/TalOS/iclp/referat/e3-2026-11-24/adapter-smoke /Users/adriandiaconescu/Desktop/TalOS/iclp/referat/e3-2026-11-24/adapter-smoke /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa/CMakeFiles/aegis_core.dir/DependInfo.cmake "--color=" aegis_core
+/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/aegis_core.dir/build.make CMakeFiles/aegis_core.dir/build
+[ 25%] Building CXX object CMakeFiles/aegis_core.dir/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/reservation_manager.cpp.o
+/usr/bin/c++  -I/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield -std=gnu++20 -MD -MT CMakeFiles/aegis_core.dir/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/reservation_manager.cpp.o -MF CMakeFiles/aegis_core.dir/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/reservation_manager.cpp.o.d -o CMakeFiles/aegis_core.dir/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/reservation_manager.cpp.o -c /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/reservation_manager.cpp
+[ 50%] Linking CXX static library libaegis_core.a
+/opt/homebrew/bin/cmake -P CMakeFiles/aegis_core.dir/cmake_clean_target.cmake
+/opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/aegis_core.dir/link.txt --verbose=1
+/usr/bin/ar qc libaegis_core.a CMakeFiles/aegis_core.dir/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/reservation_manager.cpp.o
+/usr/bin/ranlib libaegis_core.a
+[ 50%] Built target aegis_core
+/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/adapter_smoke.dir/build.make CMakeFiles/adapter_smoke.dir/depend
+cd /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/adriandiaconescu/Desktop/TalOS/iclp/referat/e3-2026-11-24/adapter-smoke /Users/adriandiaconescu/Desktop/TalOS/iclp/referat/e3-2026-11-24/adapter-smoke /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa/CMakeFiles/adapter_smoke.dir/DependInfo.cmake "--color=" adapter_smoke
+/Library/Developer/CommandLineTools/usr/bin/make  -f CMakeFiles/adapter_smoke.dir/build.make CMakeFiles/adapter_smoke.dir/build
+[ 75%] Building CXX object CMakeFiles/adapter_smoke.dir/adapter_smoke.cpp.o
+/usr/bin/c++  -I/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield -std=gnu++20 -MD -MT CMakeFiles/adapter_smoke.dir/adapter_smoke.cpp.o -MF CMakeFiles/adapter_smoke.dir/adapter_smoke.cpp.o.d -o CMakeFiles/adapter_smoke.dir/adapter_smoke.cpp.o -c /Users/adriandiaconescu/Desktop/TalOS/iclp/referat/e3-2026-11-24/adapter-smoke/adapter_smoke.cpp
+[100%] Linking CXX executable adapter_smoke
+/opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/adapter_smoke.dir/link.txt --verbose=1
+/usr/bin/c++ -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/adapter_smoke.dir/adapter_smoke.cpp.o -o adapter_smoke  libaegis_core.a
+[100%] Built target adapter_smoke
+/opt/homebrew/bin/cmake -E cmake_progress_start /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/review-adapter.vsBHCa/CMakeFiles 0
+

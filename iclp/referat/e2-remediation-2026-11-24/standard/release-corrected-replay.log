@@ -1,0 +1,11 @@
++ cargo test --offline --locked --release --all-features --test contract t07_corrected_replay -- --exact --nocapture --test-threads=1
+   Compiling aegis-shield v0.1.0 (/Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield)
+    Finished `release` profile [optimized] target(s) in 0.69s
+     Running tests/contract.rs (.build/standard.VBEifJ/target/release/deps/contract-d3c23bdccefb5a00)
+
+running 1 test
+test t07_corrected_replay ... T07 B=WAITING before exit and before delivery; B=RESERVED gen=2 after delivery; PhysicalExclusion holds
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+

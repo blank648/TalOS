@@ -1,0 +1,7 @@
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+cmake version 4.3.0
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).

@@ -1,0 +1,27 @@
++run_stage:4> sh iclp/cpp_shield/reproduce-e1.sh tsan
+Build: /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/tsan.Vqcguk
+Loguri: /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/../referat/e1-tsan.KwoIdG
+compiler 0
+production-object 0
+production-tests 0
+fault-tests 0
+injection-test-api 0
+injection-production-api 1
+fault_api.cpp:5:52: error: no member named 'TestFault' in 'aegis::ReservationManager'
+contract 0
+T01 protocol PASS
+T02 protocol PASS
+T03 protocol PASS
+T04 protocol PASS
+T05 protocol PASS
+T07 protocol PASS
+T08 protocol PASS
+T09 protocol PASS
+T10 protocol PASS
+T11 protocol PASS
+T12 protocol PASS
+expiry-control 12
+T06 state=6 zone=Z1 phase=FREE physical=A gen=1
+T06 state=8 zone=Z1 phase=OCCUPIED holder=B gen=2 physical=A,B
+T06 protocol FAIL (expected control): PhysicalExclusion zone=Z1 occupants=A,B count=2
+TSan: zero diagnostice în cele două procese instrumentate.

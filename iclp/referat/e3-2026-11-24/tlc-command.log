@@ -1,0 +1,10 @@
++zsh:2> sh iclp/spec/reproduce-e0.sh
+.tlc/tla2tools.jar: OK
+Loguri TLC: /Users/adriandiaconescu/Desktop/TalOS/iclp/spec/../referat/e0-tlc.jxz8Md
+ExpiryBug 12
+Correct 0
+Error: Invariant PhysicalExclusion is violated.
+Model checking completed. No error has been found.
+1617 states generated, 663 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+Checking 6 branches of temporal properties for the complete state space with 3978 total distinct states at (2026-11-24 16:10:59)

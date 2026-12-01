@@ -1,0 +1,10 @@
++ rustc --edition=2024 --crate-type lib --emit metadata --extern aegis_shield=/Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/.build/standard.bEdvL9/target/release/libaegis_shield.rlib --out-dir /Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/.build/standard.bEdvL9 /Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/../referat/e2-standard.X6k1cu/fault_api.rs
+error[E0599]: no method named `enable_expiry_fault` found for reference `&Client` in the current scope
+ --> /Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/../referat/e2-standard.X6k1cu/fault_api.rs:2:12
+  |
+2 |     client.enable_expiry_fault();
+  |            ^^^^^^^^^^^^^^^^^^^ method not found in `&Client`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.

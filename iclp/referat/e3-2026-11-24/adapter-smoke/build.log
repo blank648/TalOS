@@ -1,0 +1,7 @@
++step:4> cmake --build /Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/.build/adapter-e3.CbZDzL
+[ 25%] Building CXX object CMakeFiles/aegis_core.dir/Users/adriandiaconescu/Desktop/TalOS/iclp/cpp_shield/reservation_manager.cpp.o
+[ 50%] Linking CXX static library libaegis_core.a
+[ 50%] Built target aegis_core
+[ 75%] Building CXX object CMakeFiles/adapter_smoke.dir/adapter_smoke.cpp.o
+[100%] Linking CXX executable adapter_smoke
+[100%] Built target adapter_smoke

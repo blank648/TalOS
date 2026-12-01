@@ -1,0 +1,5 @@
++ ./fault-tests T06
+T06 state=6 zone=Z1 phase=FREE physical=A gen=1
+T06 state=7 zone=Z1 phase=RESERVED holder=B gen=2 physical=A
+T06 state=8 zone=Z1 phase=OCCUPIED holder=B gen=2 physical=A,B
+T06 protocol FAIL (expected control): PhysicalExclusion zone=Z1 occupants=A,B count=2

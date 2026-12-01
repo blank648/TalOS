@@ -1,0 +1,47 @@
++ env 'RUSTFLAGS=--cfg loom' cargo test --offline --locked --test loom -- --nocapture --test-threads=1
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling rustversion v1.0.23
+   Compiling find-msvc-tools v0.1.15
+   Compiling once_cell v1.21.4
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling regex-syntax v0.8.12
+   Compiling log v0.4.35
+   Compiling cfg-if v1.0.5
+   Compiling pin-project-lite v0.2.18
+   Compiling lazy_static v1.5.1
+   Compiling nu-ansi-term v0.50.3
+   Compiling smallvec v1.16.6
+   Compiling thread_local v1.1.10
+   Compiling sharded-slab v0.1.7
+   Compiling scoped-tls v1.0.1
+   Compiling cc v1.11.3
+   Compiling tracing-core v0.1.36
+   Compiling tracing v0.1.44
+   Compiling tracing-log v0.2.0
+   Compiling regex-automata v0.4.19
+   Compiling generator v0.8.12
+   Compiling matchers v0.2.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling loom v0.7.3
+   Compiling aegis-shield v0.1.0 (/Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.92s
+     Running tests/loom.rs (.build/loom.QoZ4lb/target/debug/deps/loom-75b4ca9594db63f1)
+
+running 3 tests
+test t04_cross_expiry ... T04 executions=60 max_threads=4 preemption_bound=2 max_branches=10000 permutation_cap=none time_cap=none
+T04 observed cross-first and expiry-first
+ok
+test t07_corrected_replay ... T07 executions=5 max_threads=4 preemption_bound=2 max_branches=10000 permutation_cap=none time_cap=none
+T07 B=WAITING before exit and before delivery; B=RESERVED gen=2 after delivery; PhysicalExclusion holds
+ok
+test t12_linearization ... T12 grant executions=3009 max_threads=4 preemption_bound=2 max_branches=10000 permutation_cap=none time_cap=none
+T12 cross executions=3009 max_threads=4 preemption_bound=2 max_branches=10000 permutation_cap=none time_cap=none
+T12 deliver executions=3009 max_threads=4 preemption_bound=2 max_branches=10000 permutation_cap=none time_cap=none
+T12 advance executions=3009 max_threads=4 preemption_bound=2 max_branches=10000 permutation_cap=none time_cap=none
+T12 pending response executions=13 max_threads=4 preemption_bound=2 max_branches=10000 permutation_cap=none time_cap=none
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.28s
+

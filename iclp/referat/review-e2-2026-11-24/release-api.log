@@ -1,0 +1,5 @@
++zsh:11> cargo build --offline --locked --release --all-features --lib
+   Compiling aegis-shield v0.1.0 (/Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield)
+    Finished `release` profile [optimized] target(s) in 1.39s
++zsh:12> rustc '--edition=2024' --crate-type lib --emit metadata --extern 'aegis_shield=/Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/.build/e2-review-api.681r5A/target/release/libaegis_shield.rlib' --out-dir /Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/.build/e2-review-api.681r5A /Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield/.build/e2-review-api.681r5A/fault_api.rs
+external_api_compile_exit=0
