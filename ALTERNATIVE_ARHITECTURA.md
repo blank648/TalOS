@@ -68,7 +68,7 @@
 | :--- | :--- | :--- |
 | **Descriere** | Rularea `rf2o_laser_odometry` / `slam_toolbox` pe scanările LiDAR 2D existente ale robotului pe trasee solo de calibrare lângă pereții laboratorului. | Montarea unei camere deasupra pistei + marker AprilTag pe șasiu, urmărire vizuală OpenCV pentru $(x, y, \theta, v)$ real. |
 | **Avantaje** | • Zero hardware suplimentar (folosește LiDAR-ul deja integrat în `Remus03/sa`).<br>• Nicio dependență de trepied, iluminare sau calibrare extrinsecă. | • Precizie milimetrică externă, imună la trafic dinamic în jurul robotului sau la zone fără pereți. |
-| **Dezavantaje** | • Frecvență mică (`~10 Hz`), consumă CPU și se degradează când alți roboți se mișcă în câmpul LiDAR (motivul pentru care la rulare folosim `ResidualOdomNet` pe BNO055 la `50–100 Hz`). | • Logistică de laborator (montaj sus, calibrare cameră, disponibil de confirmat cu drd. Andrei Dumitriu). |
+| **Dezavantaje** | • Frecvență mică (`~10 Hz`), consumă CPU și se degradează când alți roboți se mișcă în câmpul LiDAR (motivul pentru care la rulare folosim `ResidualOdomNet` pe BNO055 la `50–100 Hz`). | • Logistică de laborator (montaj sus, calibrare cameră, disponibil de confirmat în laboratorul de Sisteme Autonome). |
 | **Impact dacă se comută pe alternativă** | — | În E4, eticheta $v_{\text{real}}$ provine din *ground-truth* vizual în loc de *scan matching*; protocolul de antrenare `ResidualOdomNet` ($K \in \{5, 10, 20\}$) rămâne identic. |
 
 ---

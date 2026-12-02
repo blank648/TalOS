@@ -3,7 +3,7 @@
 **Coordonarea descentralizată a unei flote de roboți Ackermann: politică învățată prin curriculum, distilată pentru NXP i.MX95 și calibrată rezidual sim-to-real**
 
 **Student:** Adrian Diaconescu (CTI, anul IV, FMI UB) · **Coordonator:** Prof. dr. Radu Tudor Ionescu
-**Integrare hardware / ROS 2:** drd. Andrei Dumitriu (*Sisteme Autonome*) · **Versiune:** v0.3.3 (post-Red-Team, audit hardware & CCR-01 civil/task assignment), 21 nov 2026
+**Platformă hardware / ROS 2:** laborator *Sisteme Autonome* · **Versiune:** v0.3.3 (post-Red-Team, audit hardware & CCR-01 civil/task assignment), 21 nov 2026
 
 ---
 
