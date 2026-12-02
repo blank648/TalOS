@@ -2,6 +2,8 @@
 
 Sprintul 1 (`C1`) a închis toate cele cinci porți: `G-OBS`, `G-SIM`, `G-EXP`, `G-DATA` și `G-BC`. Expertul a reușit în toate cele 1.000 de episoade admise pe E0. Pe E1-baseline, toate cele trei regimuri BC au avut 0% succes la final. Verdictul porții `G-BC` este `DAgger: PARKED-E1`. [Raportul de jalon din 5 decembrie](reports/milestone_2026-12-05.md)
 
+Ciclul 2 (`C2`, branch `c2/ccr04-d1`, tag `ubc-2026-12-15`) a închis porțile `G-D1` și `G-E1F`: factorialul `CCR-04` (`2×2` `Uniform`, `D1` cu filtrare `pre-start_delay` × mascare exclusivă `obs56[3]`) a arătat că deblocarea pornirii expune coliziunile fără scut (`25,6% → 100,0%` la `N = 5`), iar `E1-full` (`15` rulări pe `D1` fără mască) și `E2` (`heldout_n10`, `80` scenarii) au confirmat efectul nul RQ1 în BC offline pur cu `DAgger: PARKED-E1`. [Pachetul tehnic UBC (15 dec)](reports/ubc_2026-12-15.md) · [Raportul G-D1](results/ccr04_d1/report.md) · [Raportul G-E1F](results/e1_full/report.md)
+
 `ML-1` separă politica `PolicyNet` (`obs56` → viteză și bracaj), estimarea odometriei și scutul de siguranță. Sprintul 1 livrează politica BC cu 15.682 de parametri, odometria nominală în ROS 2 și `safety_shield` verificat în modul `PASSTHROUGH`. Integrarea caută nucleul AEGIS prin `FindAegisCore`. Exportul ONNX `S1-21` a fost tăiat preventiv la treapta #1 din C1. [Arhitectura și planul](ARCHITECTURE_AND_PLAN.md) · [Backlog și porți](BACKLOG_AND_STATUS.md)
 
 - `../workspace/src/talos_core/` conține nucleul unic C++20 pentru geometrie și `obs56`, consumat de bindingul `talos_py/` și de nodul ROS 2 `obs_builder`.
@@ -67,3 +69,16 @@ uv run python -m experiments.e1_curriculum.plot
 ```
 
 Generatorul reutilizează un D0 existent dacă trece verificarea față de configurație. E1-baseline poate relua evaluările din `runs/e1_baseline/`. O rulare de la zero a E1-baseline are un buget estimat de 30–120 de minute după pregătirea D0. [Protocolul preînregistrat](experiments/e1_curriculum/prereg.md)
+
+### Experimentele C2: D1, CCR-04 (2×2) și E1-full / E2
+
+Pe branch-ul `c2/ccr04-d1` (tag `ubc-2026-12-15`), din `TalOS/thesis/`, după existența sau generarea lui D0:
+
+```sh
+uv run python -m ml.dataset.filter_d1 --config configs/dataset_d1.yaml
+uv run python -m experiments.e1_curriculum.run_ccr04
+uv run python -m experiments.e1_curriculum.run_e1_full
+uv run python -m experiments.e1_curriculum.plot_e1_full
+```
+
+Comenzile generează datasetul derivat D1 (`data/d1/`), rulează factorialul 2×2 (`results/ccr04_d1/`), reutilizează cele cinci rulări `Uniform` pentru `E1-full` și evaluează `heldout_n10` (`results/e1_full/`). [Protocolul preînregistrat C2](experiments/e1_curriculum/prereg_ccr04.md) · [Pachetul tehnic UBC](reports/ubc_2026-12-15.md)
