@@ -8,13 +8,14 @@ import pytest
 import torch
 
 from ml.eval import rollout
-from ml.models.policy import PolicyNet, denormalize_actions, normalize_obs
+from ml.models.policy import OBS_TRANSFORM_VERSION, PolicyNet, denormalize_actions, normalize_obs
 from ml.train_bc import train_bc
 from sim2d.arbiter import NominalArbiter
 from sim2d.expert import expert_command
 from sim2d.scenario import seed_for_split
-from sim2d.sim import AdmissionFailure, EpisodeResult, Status, Tick
-from sim2d.vehicle import Vehicle
+from sim2d.sim import AdmissionFailure, AgentStep, EpisodeResult, PolicyContext, Status, Tick, _Simulation
+from sim2d.vehicle import Vehicle, VehicleState
+from sim2d.world import World
 
 
 @pytest.fixture(scope="module")
@@ -167,10 +168,14 @@ def norm():
     return dict(mean=[0.25] * 56, std=[0.5] * 56, v_max=0.50, delta_max=0.4614)
 
 
-def test_model_wrapper_uses_only_normalized_obs56_in_eval_mode(monkeypatch, norm):
+@pytest.mark.parametrize("mask", [(), (3,)])
+def test_model_wrapper_uses_only_normalized_obs56_in_eval_mode(monkeypatch, norm, mask):
     obs = np.linspace(-1.0, 1.0, 56)
     obs.setflags(write=False)
     expected_input = normalize_obs(torch.tensor(obs, dtype=torch.float32), norm)
+    if mask:
+        assert expected_input[0] != 0 and expected_input[3] != 0
+        expected_input[3] = 0
     output = torch.tensor([0.8, -0.3])
 
     class CheckedPolicy(PolicyNet):
@@ -189,9 +194,48 @@ def test_model_wrapper_uses_only_normalized_obs56_in_eval_mode(monkeypatch, norm
     monkeypatch.setattr(rollout, "run_episode", run_model)
     model = CheckedPolicy()
     threads = torch.get_num_threads()
-    report = rollout.evaluate_policy(scenarios, model, norm=norm)
+    options = {"masked_obs_indices": mask} if mask else {}
+    report = rollout.evaluate_policy(scenarios, model, norm=norm, **options)
     assert report.overall.normalized_time == 1.0
     assert model.training and torch.get_num_threads() == threads
+
+
+def test_checkpoint_uses_saved_mask_and_c1_defaults_to_empty(monkeypatch, norm, tmp_path):
+    model = PolicyNet()
+    with torch.no_grad():
+        for param in model.parameters():
+            param.zero_()
+        model.layers[0].weight[0, 0] = 1.0
+        model.layers[0].weight[0, 3] = 1.0
+        model.layers[2].weight[0, 0] = 1.0
+        model.layers[4].weight[0, 0] = 1.0
+
+    c1_path, masked_path = tmp_path / "c1.pt", tmp_path / "masked.pt"
+    checkpoint = dict(model_state_dict=model.state_dict(), norm=norm, regime="Uniform", seed=0, update=1)
+    torch.save(checkpoint, c1_path)
+    torch.save(dict(checkpoint, masked_obs_indices=[3], obs_transform_version=OBS_TRANSFORM_VERSION), masked_path)
+
+    monkeypatch.setattr(rollout, "run_episode", lambda scenario, policy_fn: _episode_result(scenario))
+    scenarios = rollout.select_admitted_scenarios(2, 1)
+    obs = np.full(56, 1.0)
+    commands = []
+
+    def run_model(scenario, policy_fn):
+        commands.append(policy_fn(object(), obs, object()))
+        return _episode_result(scenario)
+
+    monkeypatch.setattr(rollout, "run_episode", run_model)
+    rollout.evaluate_policy(scenarios, c1_path)
+    rollout.evaluate_policy(scenarios, masked_path)
+    rollout.evaluate_policy(scenarios, model, norm=norm, masked_obs_indices=(3,))
+
+    with torch.no_grad():
+        z = normalize_obs(torch.tensor(obs, dtype=torch.float32), norm)
+        unmasked = tuple(denormalize_actions(model(z), norm).tolist())
+        z[3] = 0.0
+        masked = tuple(denormalize_actions(model(z), norm).tolist())
+    assert commands == [unmasked, masked, masked]
+    assert norm["v_max"] / 2 < masked[0] < unmasked[0]
 
 
 def test_model_and_training_checkpoint_match_serial_and_parallel(admitted_scenarios, norm, tmp_path):
@@ -223,3 +267,127 @@ def test_model_and_training_checkpoint_match_serial_and_parallel(admitted_scenar
     assert serial == rollout.evaluate_policy(scenarios, model, norm=norm, workers=2)
     assert serial == rollout.evaluate_policy(scenarios, checkpoint, workers=1)
     assert serial == rollout.evaluate_policy(scenarios, str(checkpoint), workers=2)
+
+
+def test_diagnostics_preserve_trajectory_observations_and_simulation_rng(admitted_scenarios, monkeypatch):
+    scenarios = (admitted_scenarios[0], admitted_scenarios[10])
+    captured = []
+    running = False
+    consults = 0
+    policy_rng = np.random.default_rng(21)
+
+    def replay_expert(state, _obs, context):
+        return expert_command(
+            Vehicle(context.world.vehicle, state, rng=policy_rng), context.route, context.world,
+            lease=context.lease, arbiter=context.arbiter, leader=context.leader,
+        )
+
+    def run_and_capture(scenario, policy_fn):
+        nonlocal running
+        simulation = _Simulation(scenario, policy_fn)
+        running = True
+        result = simulation.run(stop_on_rejection=False)
+        running = False
+        captured.append((
+            result.trajectory_sha256(),
+            tuple(step.obs56.tobytes() for frame in result.ticks for step in frame.agents),
+            simulation.scan_rng.bit_generator.state,
+            tuple(agent.vehicle._rng.bit_generator.state for agent in simulation.agents.values()),
+        ))
+        return result
+
+    def diagnostic_expert(vehicle, *args, **kwargs):
+        nonlocal consults
+        assert not running
+        consults += 1
+        vehicle._rng.random()
+        return expert_command(vehicle, *args, **kwargs)
+
+    monkeypatch.setattr(rollout, "run_episode", run_and_capture)
+    monkeypatch.setattr(rollout, "expert_command", diagnostic_expert)
+    plain = rollout.evaluate_policy(scenarios, replay_expert)
+    assert plain.diagnostics is None and consults == 0
+    diagnosed = rollout.evaluate_policy(scenarios, replay_expert, collect_diagnostics=True)
+    assert diagnosed.episodes == plain.episodes
+    assert diagnosed.by_n == plain.by_n and diagnosed.overall == plain.overall
+    assert captured[:2] == captured[2:]
+    assert consults > 0
+    assert diagnosed.diagnostics.overall.first_restart.eligible > 0
+
+
+def test_cached_expert_diagnostics_match_serial_and_parallel(admitted_scenarios):
+    scenarios = (admitted_scenarios[10], admitted_scenarios[0])
+    cached = rollout.evaluate_policy(scenarios, None)
+    serial = rollout.evaluate_policy(scenarios, None, collect_diagnostics=True)
+    assert serial.episodes == cached.episodes
+    assert serial.by_n == cached.by_n
+    assert serial == rollout.evaluate_policy(scenarios, None, collect_diagnostics=True, workers=2)
+
+
+@pytest.mark.parametrize("stop_reason", ["Z1", "leader"])
+@pytest.mark.parametrize("restarts", [True, False])
+def test_diagnostics_measure_controlled_start_and_restart(monkeypatch, stop_reason, restarts):
+    dt = 0.02
+    scenario = rollout.sample_scenario(9_000_000, 3)
+    start_delays = (0.04, 0.06, 2.0)
+    scenario = replace(scenario, agents=tuple(
+        replace(agent, start_gap=0.02, start_delay=delay)
+        for agent, delay in zip(scenario.agents, start_delays)
+    ))
+    admitted = rollout.AdmittedScenario(scenario, rollout._episode_metrics(_episode_result(scenario), dt))
+    world = World(scenario.quadrant)
+    rng = np.random.default_rng(3)
+    obs56, scan360 = np.zeros(56), np.zeros(360)
+    waiting, granted = NominalArbiter(), NominalArbiter()
+    granted.request(0, "Z1")
+    lease = granted.try_grant(0)
+    leader = VehicleState(*replace(scenario.agents[0], start_gap=-0.38).start_pose(world))
+
+    def policy(_state, _obs, context):
+        if context.agent_id == 0 and context.tick == 3:
+            return 0.25, 0.0
+        if context.agent_id == 0 and context.tick == 56 and restarts:
+            return 0.6, 0.0
+        return 0.019, 0.0
+
+    def run_controlled(scenario, policy_fn):
+        frames = []
+        for tick in range(57):
+            waiting.advance_to(tick)
+            granted.advance_to(tick)
+            has_lease = stop_reason == "leader" or tick >= 6
+            snapshot = (granted if has_lease else waiting).snapshot()
+            steps = []
+            for spec in scenario.agents:
+                state = VehicleState(*spec.start_pose(world), v_act={4: 0.04, 5: 0.01, 6: 0.005}.get(tick, 0.0))
+                vehicle = Vehicle(world.vehicle, state, rng=rng)
+                context = PolicyContext(
+                    tick, spec.agent_id, world.routes[spec.entry, spec.maneuver], world,
+                    lease if has_lease and spec.agent_id == 0 else None, snapshot,
+                    leader if stop_reason == "leader" and spec.agent_id == 0 and tick == 5 else None,
+                )
+                command = policy_fn(state, obs56, context) if tick * dt >= spec.start_delay else (0.0, 0.0)
+                vehicle.step(*command)
+                steps.append(AgentStep(spec.agent_id, state, obs56, scan360, tick, vehicle.state, Status.ACTIVE))
+            frames.append(Tick(tick, snapshot, tuple(steps)))
+        return EpisodeResult(scenario, tuple(frames), {spec.agent_id: Status.TIMEOUT for spec in scenario.agents}, None)
+
+    monkeypatch.setattr(rollout, "run_episode", run_controlled)
+    diagnostics = rollout.evaluate_policy((admitted,), policy, collect_diagnostics=True).diagnostics
+    first, blocked, delayed = diagnostics.episodes[0].agents
+    assert first.first_start.opportunity_time == 0.04
+    assert first.first_start.time_to_motion == 0.02
+    assert first.first_start.window[0] == rollout.SpeedSample(2, 0.019, 0.0, 0.0)
+    assert first.first_start.window[1] == rollout.SpeedSample(3, 0.25, 0.25, 0.0)
+    assert blocked.first_start.time_to_motion is None and blocked.first_restart is None
+    assert delayed.first_start is None and delayed.first_restart is None
+
+    restart = first.first_restart
+    assert restart.opportunity_time == 0.12
+    assert restart.time_to_motion == (1.0 if restarts else None)
+    assert restart.window[0] == rollout.SpeedSample(6, 0.019, 0.0, 0.005)
+    assert [sample.tick for sample in restart.window] == list(range(6, 57))
+    assert restart.window[-1] == rollout.SpeedSample(56, 0.6 if restarts else 0.019, 0.5 if restarts else 0.0, 0.0)
+    assert diagnostics.overall == diagnostics.by_n[3] == rollout.StartRestartMetrics(
+        rollout.MotionMetrics(2, 0.5, 1), rollout.MotionMetrics(1, float(restarts), int(not restarts)),
+    )

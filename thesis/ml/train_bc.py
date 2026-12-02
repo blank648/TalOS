@@ -1,6 +1,8 @@
 """Train one MODEL-1 policy using a fixed CUR-1 batch schedule."""
 
 import argparse
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,7 +13,15 @@ import torch
 from torch import Tensor, nn
 
 from ml.curriculum.batches import BatchPlan, build_batch_plans
-from ml.models.policy import Normalization, PolicyNet, load_norm, normalize_actions, normalize_obs
+from ml.models.policy import (
+    OBS_TRANSFORM_VERSION,
+    Normalization,
+    PolicyNet,
+    load_norm,
+    normalize_actions,
+    normalize_masked_obs_indices,
+    preprocess_obs,
+)
 
 
 REGIMES = ("Uniform", "Curriculum", "Anti")
@@ -31,30 +41,68 @@ def _load_frames(plan: BatchPlan) -> tuple[Tensor, Tensor]:
     return torch.from_numpy(obs56), torch.from_numpy(actions)
 
 
-def _fit(plan: BatchPlan, norm: Normalization, output_dir: Path, regime: str, seed: int) -> dict:
+@contextmanager
+def _deterministic_training() -> Iterator[None]:
+    # Torch's RNG, thread count and determinism flags are shared by training calls.
+    with _TORCH_TRAINING_LOCK:
+        threads = torch.get_num_threads()
+        deterministic = torch.are_deterministic_algorithms_enabled()
+        warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
+        try:
+            torch.set_num_threads(1)
+            torch.use_deterministic_algorithms(True)
+            with torch.random.fork_rng(devices=[]), torch.device("cpu"):
+                yield
+        finally:
+            torch.use_deterministic_algorithms(deterministic, warn_only=warn_only)
+            torch.set_num_threads(threads)
+
+
+def _training_updates(
+    plan: BatchPlan,
+    norm: Normalization,
+    seed: int,
+    masked_obs_indices: tuple[int, ...],
+    stop_update: int,
+) -> Iterator[tuple[int, PolicyNet, float]]:
     obs56, actions = _load_frames(plan)
-    obs56 = normalize_obs(obs56, norm)
+    obs56 = preprocess_obs(obs56, norm, masked_obs_indices)
     targets = normalize_actions(actions, norm)
-    batches = torch.from_numpy(plan.batches.copy())
+    batches = torch.from_numpy(plan.batches[:stop_update].copy())
 
     torch.manual_seed(seed)
     model = PolicyNet().float()
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     criterion = nn.MSELoss()
-    checkpoints = []
-    losses = []
-    checkpoint_updates = set(plan.checkpoint_updates)
     for update, indices in enumerate(batches, start=1):
         optimizer.zero_grad(set_to_none=True)
         loss = criterion(model(obs56[indices]), targets[indices])
         loss.backward()
         optimizer.step()
-        losses.append(loss.item())
+        yield update, model, loss.item()
+
+
+def _fit(
+    plan: BatchPlan,
+    norm: Normalization,
+    output_dir: Path,
+    regime: str,
+    seed: int,
+    masked_obs_indices: tuple[int, ...] = (),
+) -> dict:
+    checkpoints = []
+    losses = []
+    checkpoint_updates = set(plan.checkpoint_updates)
+    for update, model, loss in _training_updates(plan, norm, seed, masked_obs_indices, plan.total_updates):
+        losses.append(loss)
 
         if update in checkpoint_updates:
             filename = f"checkpoint_{update:06d}.pt"
             torch.save(
-                dict(model_state_dict=model.state_dict(), norm=norm, regime=regime, seed=seed, update=update),
+                dict(
+                    model_state_dict=model.state_dict(), norm=norm, regime=regime, seed=seed, update=update,
+                    masked_obs_indices=masked_obs_indices, obs_transform_version=OBS_TRANSFORM_VERSION,
+                ),
                 output_dir / filename,
             )
             checkpoints.append(dict(update=update, path=filename))
@@ -65,6 +113,9 @@ def _fit(plan: BatchPlan, norm: Normalization, output_dir: Path, regime: str, se
         U=plan.total_updates,
         phase1_end_update=plan.phase1_end_update,
         dropped_frames=plan.dropped_frames,
+        omitted_batches=list(plan.omitted_batches),
+        masked_obs_indices=list(masked_obs_indices),
+        obs_transform_version=OBS_TRANSFORM_VERSION,
         batch_multiset_hash=plan.batch_multiset_hash,
         batch_sequence_hash=plan.batch_sequence_hash,
         checkpoints=checkpoints,
@@ -72,32 +123,68 @@ def _fit(plan: BatchPlan, norm: Normalization, output_dir: Path, regime: str, se
     )
 
 
-def train_bc(dataset_dir: str | Path, output_dir: str | Path, *, regime: str, seed: int) -> dict:
+def replay_boundary_model(
+    plan: BatchPlan,
+    norm: Normalization,
+    seed: int,
+    *,
+    masked_obs_indices: Sequence[int] = (),
+    reference_checkpoints: Sequence[str | Path] = (),
+) -> PolicyNet:
+    """Replay through the Phase 1 boundary and verify any supplied prefix checkpoints."""
+    if not 0 < plan.phase1_end_update <= plan.total_updates:
+        raise ValueError("a boundary replay requires a nonempty Phase 1")
+    mask = normalize_masked_obs_indices(masked_obs_indices)
+    references = {}
+    for path in reference_checkpoints:
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+        update = checkpoint["update"]
+        if not 0 < update <= plan.phase1_end_update:
+            raise ValueError(f"{path}: checkpoint update {update} is outside Phase 1")
+        references.setdefault(update, []).append((path, checkpoint))
+
+    with _deterministic_training():
+        for update, model, _ in _training_updates(plan, norm, seed, mask, plan.phase1_end_update):
+            for path, checkpoint in references.get(update, ()):
+                expected = checkpoint["model_state_dict"]
+                actual = model.state_dict()
+                if (
+                    checkpoint["norm"] != norm
+                    or normalize_masked_obs_indices(checkpoint.get("masked_obs_indices", ())) != mask
+                    or checkpoint.get("obs_transform_version", OBS_TRANSFORM_VERSION) != OBS_TRANSFORM_VERSION
+                    or actual.keys() != expected.keys()
+                    or any(not torch.equal(weights, expected[name]) for name, weights in actual.items())
+                ):
+                    raise ValueError(f"boundary replay disagrees with {path} at update {update}")
+    return model
+
+
+def train_bc(
+    dataset_dir: str | Path,
+    output_dir: str | Path,
+    *,
+    regime: str,
+    seed: int,
+    masked_obs_indices: Sequence[int] = (),
+    max_third_batches: tuple[int, int, int] | None = None,
+) -> dict:
     """Train on CPU and write checkpoints and summary.json to a new or empty run directory."""
     if regime not in REGIMES:
         raise ValueError(f"unknown CUR-1 regime: {regime!r}")
+    mask = normalize_masked_obs_indices(masked_obs_indices)
     dataset_dir, output_dir = Path(dataset_dir), Path(output_dir)
     if output_dir.exists() and any(output_dir.iterdir()):
         raise FileExistsError(f"run directory already contains files: {output_dir}")
 
     norm = load_norm(dataset_dir / "norm.json")
-    plan = build_batch_plans(dataset_dir, batch_seed=seed)[regime]
+    plan_options = {} if max_third_batches is None else {"max_third_batches": max_third_batches}
+    plan = build_batch_plans(dataset_dir, batch_seed=seed, **plan_options)[regime]
     output_dir.parent.mkdir(parents=True, exist_ok=True)
-    # Torch's RNG, thread count and determinism flags are shared by training calls.
-    with _TORCH_TRAINING_LOCK, TemporaryDirectory(prefix=".train_bc-", dir=output_dir.parent) as staging:
+    with TemporaryDirectory(prefix=".train_bc-", dir=output_dir.parent) as staging:
         run_dir = Path(staging) / "run"
         run_dir.mkdir()
-        threads = torch.get_num_threads()
-        deterministic = torch.are_deterministic_algorithms_enabled()
-        warn_only = torch.is_deterministic_algorithms_warn_only_enabled()
-        try:
-            torch.set_num_threads(1)
-            torch.use_deterministic_algorithms(True)
-            with torch.random.fork_rng(devices=[]), torch.device("cpu"):
-                summary = _fit(plan, norm, run_dir, regime, seed)
-        finally:
-            torch.use_deterministic_algorithms(deterministic, warn_only=warn_only)
-            torch.set_num_threads(threads)
+        with _deterministic_training():
+            summary = _fit(plan, norm, run_dir, regime, seed, mask)
         (run_dir / "summary.json").write_text(
             json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
@@ -111,8 +198,14 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--regime", choices=REGIMES, required=True)
     parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--masked-obs-indices", type=int, nargs="*", default=())
+    parser.add_argument("--max-third-batches", type=int, nargs=3, metavar=("EASY", "MEDIUM", "HARD"))
     args = parser.parse_args()
-    train_bc(args.dataset_dir, args.output_dir, regime=args.regime, seed=args.seed)
+    train_bc(
+        args.dataset_dir, args.output_dir, regime=args.regime, seed=args.seed,
+        masked_obs_indices=args.masked_obs_indices,
+        max_third_batches=tuple(args.max_third_batches) if args.max_third_batches is not None else None,
+    )
 
 
 if __name__ == "__main__":

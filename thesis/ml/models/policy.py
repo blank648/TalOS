@@ -1,11 +1,16 @@
 """MODEL-1 policy and the transforms shared by training and inference."""
 
 import json
+from collections.abc import Sequence
+from numbers import Integral
 from pathlib import Path
 from typing import TypedDict
 
 import torch
 from torch import Tensor, nn
+
+
+OBS_TRANSFORM_VERSION = "zscore-mask-v1"
 
 
 class Normalization(TypedDict):
@@ -26,6 +31,25 @@ def normalize_obs(obs56: Tensor, norm: Normalization) -> Tensor:
     mean = obs56.new_tensor(norm["mean"])
     std = obs56.new_tensor(norm["std"])
     return (obs56 - mean) / torch.where(std == 0, 1.0, std)
+
+
+def normalize_masked_obs_indices(masked_obs_indices: Sequence[int]) -> tuple[int, ...]:
+    """Return sorted, unique obs56 indices or reject invalid coordinates."""
+    indices = set()
+    for index in masked_obs_indices:
+        if isinstance(index, bool) or not isinstance(index, Integral) or not 0 <= index < 56:
+            raise ValueError(f"masked_obs_indices must be integers in [0, 55], got {index!r}")
+        indices.add(int(index))
+    return tuple(sorted(indices))
+
+
+def preprocess_obs(obs56: Tensor, norm: Normalization, masked_obs_indices: Sequence[int] = ()) -> Tensor:
+    """Apply train z-scores and zero the selected normalized coordinates."""
+    indices = normalize_masked_obs_indices(masked_obs_indices)
+    normalized = normalize_obs(obs56, norm)
+    if indices:
+        normalized[..., indices] = 0.0
+    return normalized
 
 
 def _action_scale(actions: Tensor, norm: Normalization) -> Tensor:

@@ -11,7 +11,16 @@ from torch import nn
 
 from ml import train_bc as bc
 from ml.curriculum.batches import BATCH_SIZE, BatchPlan, build_batch_plans
-from ml.models.policy import PolicyNet, denormalize_actions, load_norm, normalize_actions, normalize_obs
+from ml.models.policy import (
+    OBS_TRANSFORM_VERSION,
+    PolicyNet,
+    denormalize_actions,
+    load_norm,
+    normalize_actions,
+    normalize_masked_obs_indices,
+    normalize_obs,
+    preprocess_obs,
+)
 
 
 D0 = Path(__file__).resolve().parents[2] / "data" / "d0"
@@ -47,6 +56,29 @@ def test_normalization():
     targets = normalize_actions(actions, norm)
     torch.testing.assert_close(targets, torch.tensor([[1.0, -1.0], [0.0, 1.0]]))
     torch.testing.assert_close(denormalize_actions(targets, norm), actions)
+
+
+def test_mask_is_exclusive_and_applied_after_zscore():
+    norm = load_norm(D0 / "norm.json")
+    norm["mean"][3] = 2.0
+    obs = torch.arange(2 * 3 * 56, dtype=torch.float64).reshape(2, 3, 56) + 1.0
+    original = obs.clone()
+    z = normalize_obs(obs, norm)
+    assert preprocess_obs(obs, norm).numpy().tobytes() == z.numpy().tobytes()
+    masked = preprocess_obs(obs, norm, [3, 3])
+    assert torch.all(masked[..., 3] == 0)
+    assert not torch.any(torch.signbit(masked[..., 3]))
+    assert torch.all(z[..., 0] != 0)
+    keep = [index for index in range(56) if index != 3]
+    assert masked[..., keep].numpy().tobytes() == z[..., keep].numpy().tobytes()
+    assert torch.equal(obs, original)
+    assert normalize_masked_obs_indices([55, np.int32(3), 0, 3]) == (0, 3, 55)
+
+
+@pytest.mark.parametrize("index", [-1, 56, 3.0, True, "3"])
+def test_mask_rejects_invalid_indices(index):
+    with pytest.raises(ValueError, match=r"integers in \[0, 55\]"):
+        normalize_masked_obs_indices([index])
 
 
 @pytest.fixture
@@ -102,6 +134,9 @@ def test_bc_reproducibility_and_artifacts(small_dataset, tmp_path, monkeypatch):
         assert summary["U"] == plan.total_updates == len(summary["loss"])
         assert summary["phase1_end_update"] == plan.phase1_end_update
         assert summary["dropped_frames"] == plan.dropped_frames
+        assert summary["masked_obs_indices"] == []
+        assert summary["obs_transform_version"] == OBS_TRANSFORM_VERSION
+        assert summary["omitted_batches"] == [0, 0, 0]
         assert summary["batch_multiset_hash"] == plan.batch_multiset_hash
         assert summary["batch_sequence_hash"] == plan.batch_sequence_hash
 
@@ -116,6 +151,8 @@ def test_bc_reproducibility_and_artifacts(small_dataset, tmp_path, monkeypatch):
             assert checkpoint["regime"] == regime
             assert checkpoint["seed"] == SEED
             assert checkpoint["norm"] == norm
+            assert checkpoint["masked_obs_indices"] == ()
+            assert checkpoint["obs_transform_version"] == OBS_TRANSFORM_VERSION
         final.append(_weight_bytes(checkpoint["model_state_dict"]))
 
     with torch.random.fork_rng(devices=[]):
@@ -126,6 +163,46 @@ def test_bc_reproducibility_and_artifacts(small_dataset, tmp_path, monkeypatch):
     assert len({tuple(state.values()) for state in (final[0], final[2], final[3])}) == 3
     for artifact in outputs[0].iterdir():
         assert artifact.read_bytes() == (outputs[1] / artifact.name).read_bytes(), artifact.name
+
+
+def test_masked_capped_training_and_boundary_replay(small_dataset, tmp_path, monkeypatch):
+    class MaskedPolicy(PolicyNet):
+        def forward(self, obs):
+            assert torch.all(obs[..., 3] == 0)
+            assert torch.any(obs[..., 0] != 0)
+            return super().forward(obs)
+
+    monkeypatch.setattr(bc, "PolicyNet", MaskedPolicy)
+    caps = (1, 2, 1)
+    plan = build_batch_plans(small_dataset, batch_seed=SEED, max_third_batches=caps)["Uniform"]
+    run_dir = tmp_path / "masked"
+    summary = bc.train_bc(
+        small_dataset, run_dir, regime="Uniform", seed=SEED, masked_obs_indices=[3, 3], max_third_batches=caps,
+    )
+    assert summary == json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
+    assert summary["masked_obs_indices"] == [3]
+    assert summary["obs_transform_version"] == OBS_TRANSFORM_VERSION
+    assert summary["omitted_batches"] == list(plan.omitted_batches)
+    assert any(summary["omitted_batches"])
+    assert summary["batch_sequence_hash"] == plan.batch_sequence_hash
+    assert (summary["phase1_end_update"], summary["U"]) == (4, 12)
+
+    references = []
+    for entry in summary["checkpoints"]:
+        path = run_dir / entry["path"]
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+        assert checkpoint["masked_obs_indices"] == (3,)
+        assert checkpoint["obs_transform_version"] == OBS_TRANSFORM_VERSION
+        if entry["update"] <= plan.phase1_end_update:
+            references.append(path)
+
+    norm = load_norm(small_dataset / "norm.json")
+    rng_before = torch.get_rng_state()
+    model = bc.replay_boundary_model(plan, norm, SEED, masked_obs_indices=(3,), reference_checkpoints=references)
+    assert torch.equal(torch.get_rng_state(), rng_before)
+    boundary = torch.load(references[-1], map_location="cpu", weights_only=True)
+    assert boundary["update"] == plan.phase1_end_update
+    assert _weight_bytes(model.state_dict()) == _weight_bytes(boundary["model_state_dict"])
 
 
 def test_bc_loss_decreases_in_200_updates_on_d0_subset(tmp_path, monkeypatch):

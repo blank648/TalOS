@@ -12,7 +12,10 @@ from ml.curriculum.batches import _episode_cuts, build_batch_plans
 
 
 D0 = Path(__file__).resolve().parents[2] / "data" / "d0"
+C1 = D0.parents[1] / "results" / "e1_baseline" / "summary.json"
 BATCH_SEED = 42
+CCR04_CAPS = (398, 401, 400)
+CCR04_CHECKPOINTS = (360, 719, 1079, 1439, 1798, 2158, 2518, 2878, 3237, 3597)
 
 
 @pytest.fixture(scope="module")
@@ -91,6 +94,53 @@ def test_d0_checkpoints_and_reproducibility(d0_plans):
         assert changed[name].batch_multiset_hash != plan.batch_multiset_hash
 
 
+def test_uncapped_d0_matches_c1():
+    runs = json.loads(C1.read_text(encoding="utf-8"))["runs"]
+    for seed in sorted({run["seed"] for run in runs}):
+        plans = build_batch_plans(D0, batch_seed=seed)
+        for run in (row for row in runs if row["seed"] == seed):
+            plan = plans[run["regime"]]
+            assert plan.omitted_batches == (0, 0, 0)
+            assert plan.dropped_frames == run["dropped_frames"]
+            assert plan.phase1_end_update == run["phase1_end_update"]
+            assert plan.total_updates == run["U"]
+            assert plan.checkpoint_updates == tuple(run["checkpoints"])
+            assert plan.batch_multiset_hash == run["batch_multiset_hash"]
+            assert plan.batch_sequence_hash == run["batch_sequence_hash"]
+
+
+def _assert_ccr04_plans(plans, uncapped):
+    counts = uncapped.third_batch_counts
+    uncapped_thirds = np.split(uncapped.batches[:uncapped.phase1_end_update], np.cumsum(counts)[:2])
+    easy, medium, hard = (third[:cap] for third, cap in zip(uncapped_thirds, CCR04_CAPS))
+    fixed = np.concatenate((easy, medium, hard))
+    reverse = np.concatenate((hard, medium, easy))
+    np.testing.assert_array_equal(plans["Curriculum"].batches[:1199], fixed)
+    np.testing.assert_array_equal(plans["Anti"].batches[:1199], reverse)
+
+    sorted_batches = sorted(row.tobytes() for row in fixed.astype("<i8"))
+    multiset_hash = sha256(b"".join(batch * 3 for batch in sorted_batches)).hexdigest()
+    common = plans["Curriculum"].batches[1199:2398].tobytes()
+    for plan in plans.values():
+        assert plan.third_batch_counts == CCR04_CAPS
+        assert plan.omitted_batches == tuple(count - cap for count, cap in zip(counts, CCR04_CAPS))
+        assert plan.dropped_frames == uncapped.dropped_frames
+        assert plan.total_updates == 3597
+        assert plan.phase1_end_update == 1199
+        assert plan.checkpoint_updates == CCR04_CHECKPOINTS
+        assert plan.batches[1199:].tobytes() == common * 2
+        assert plan.batch_multiset_hash == multiset_hash
+        assert plan.batch_sequence_hash == sha256(plan.batches.astype("<i8").tobytes()).hexdigest()
+        for epoch in np.split(plan.batches.astype("<i8"), 3):
+            assert sorted(row.tobytes() for row in epoch) == sorted_batches
+
+
+def test_ccr04_caps_on_d0(d0_plans):
+    plans = build_batch_plans(D0, batch_seed=BATCH_SEED, max_third_batches=CCR04_CAPS)
+    _assert_ccr04_plans(plans, d0_plans["Curriculum"])
+    assert all(omitted > 0 for omitted in plans["Curriculum"].omitted_batches)
+
+
 def _write_train_dataset(root, episodes, shard_cut):
     records = [dict(ep_id=ep_id, C=score, n_frames=count, split="train")
                for ep_id, score, count in episodes]
@@ -105,6 +155,23 @@ def _write_train_dataset(root, episodes, shard_cut):
     np.savez(train / "shard_001.npz", ep_id=frames[shard_cut:])
     np.savez(train / "shard_000.npz", ep_id=frames[:shard_cut])
     return frames
+
+
+def test_ccr04_caps_on_d1_fixture(tmp_path):
+    counts = [398 * 256 + 3, 401 * 256 + 100, 400 * 256 + 81]
+    _write_train_dataset(tmp_path, [(0, 0.0, counts[0]), (1, 0.5, counts[1]), (2, 1.0, counts[2])],
+                         shard_cut=150_000)
+    uncapped = build_batch_plans(tmp_path, batch_seed=0)
+    plans = build_batch_plans(tmp_path, batch_seed=0, max_third_batches=CCR04_CAPS)
+    _assert_ccr04_plans(plans, uncapped["Curriculum"])
+    for regime, plan in plans.items():
+        assert plan.shard_offsets[-1] == 307_128
+        assert plan.dropped_frames == 184
+        assert plan.omitted_batches == (0, 0, 0)
+        assert plan.batches.tobytes() == uncapped[regime].batches.tobytes()
+        assert plan.batch_sequence_hash == uncapped[regime].batch_sequence_hash
+    with pytest.raises(ValueError, match="below requested"):
+        build_batch_plans(tmp_path, batch_seed=0, max_third_batches=(399, 401, 400))
 
 
 @pytest.mark.parametrize("frame_counts", [

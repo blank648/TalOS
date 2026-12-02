@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 from itertools import accumulate
 import json
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,8 @@ class BatchPlan:
     Each row of ``batches`` is one update. Frame IDs for ``train_shards[i]``
     occupy ``[shard_offsets[i], shard_offsets[i + 1])`` in shard row order.
     Checkpoints count completed updates. Third counts are in easy, medium,
-    hard order, regardless of the plan's regime.
+    hard order. ``dropped_frames`` counts minibatch remainders and
+    ``omitted_batches`` counts whole minibatches removed by the cap.
     """
 
     train_shards: tuple[Path, ...]
@@ -35,6 +37,7 @@ class BatchPlan:
     checkpoint_updates: tuple[int, ...]
     batch_multiset_hash: str
     batch_sequence_hash: str
+    omitted_batches: tuple[int, int, int] = (0, 0, 0)
 
     @property
     def total_updates(self) -> int:
@@ -67,13 +70,26 @@ def _episode_cuts(frame_counts: list[int]) -> tuple[int, int]:
     return best[2], best[3]
 
 
-def build_batch_plans(dataset_dir: str | Path, batch_seed: int) -> dict[str, BatchPlan]:
+def build_batch_plans(
+    dataset_dir: str | Path,
+    batch_seed: int,
+    *,
+    max_third_batches: tuple[int, int, int] | None = None,
+) -> dict[str, BatchPlan]:
     """Build the ``Uniform``, ``Curriculum`` and ``Anti`` plans as one triplet.
 
     Each hash covers the full schedule. A batch is encoded as 256 little-endian
     int64 frame indices in row order. The multiset hash sorts those byte strings
     and includes every occurrence across the three passes.
     """
+    if max_third_batches is not None and (
+        len(max_third_batches) != 3 or any(
+            isinstance(cap, bool) or not isinstance(cap, Integral) or cap < 0
+            for cap in max_third_batches
+        )
+    ):
+        raise ValueError("max_third_batches requires three nonnegative integer caps")
+
     root = Path(dataset_dir)
     with (root / "episodes.jsonl").open(encoding="utf-8") as stream:
         episodes = sorted(
@@ -115,6 +131,16 @@ def build_batch_plans(dataset_dir: str | Path, batch_seed: int) -> dict[str, Bat
         rng.shuffle(indices)
         usable = len(indices) // BATCH_SIZE * BATCH_SIZE
         thirds.append(indices[:usable].reshape(-1, BATCH_SIZE))
+    dropped_frames = shard_offsets[-1] - sum(third.size for third in thirds)
+    omitted_batches = (0, 0, 0)
+    if max_third_batches is not None:
+        easy_available, medium_available, hard_available = map(len, thirds)
+        available = (easy_available, medium_available, hard_available)
+        if any(count < cap for count, cap in zip(available, max_third_batches)):
+            raise ValueError(f"CUR-1 has {available} batches per third, below requested {max_third_batches}")
+        easy_cap, medium_cap, hard_cap = map(int, max_third_batches)
+        omitted_batches = (easy_available - easy_cap, medium_available - medium_cap, hard_available - hard_cap)
+        thirds = [third[:cap] for third, cap in zip(thirds, max_third_batches)]
     easy, medium, hard = thirds
     fixed = np.concatenate(thirds, dtype=np.int64)
     phase1_end = len(fixed)
@@ -148,10 +174,11 @@ def build_batch_plans(dataset_dir: str | Path, batch_seed: int) -> dict[str, Bat
             shard_offsets=shard_offsets,
             batches=batches,
             third_batch_counts=(len(easy), len(medium), len(hard)),
-            dropped_frames=shard_offsets[-1] - phase1_end * BATCH_SIZE,
+            dropped_frames=dropped_frames,
             phase1_end_update=phase1_end,
             checkpoint_updates=checkpoints,
             batch_multiset_hash=batch_multiset_hash,
             batch_sequence_hash=sha256(batches.astype("<i8", copy=False).tobytes()).hexdigest(),
+            omitted_batches=omitted_batches,
         )
     return plans
