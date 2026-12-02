@@ -1,0 +1,1089 @@
+{
+  "dataset_id": "d1",
+  "masked_obs_indices": [],
+  "provenance": {
+    "training": {
+      "manifest_sha256": "95299f4af831575c63b1edb9a08403a678efd43bce9dfc013d017f1cf150dc16",
+      "prereg_sha256": "a6d21c6a13d04f2c03fae1950e7c41e09a703697165fd209e1011f82a4676c1c",
+      "masked_obs_indices": [],
+      "numpy": "2.5.5",
+      "torch": "2.15.0",
+      "source": "74f597d2e101160e3bec5251a25895a8fecdd0ee81c01734142e1a291558ddcb"
+    },
+    "simulation": {
+      "version": 1,
+      "source": "49d7eb91e47cd68d3e615a3dca1737e01cda76ffb76706ab3f542874c382074b",
+      "numpy": "2.5.5"
+    }
+  },
+  "split": "heldout_n10",
+  "scenarios": [
+    {
+      "n_agents": 10,
+      "seed": 4000002,
+      "expert_trajectory_sha256": "7afc42eec889572f710009a5be5c1f5b5eddca358d61cca347c542357e8592ef"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000006,
+      "expert_trajectory_sha256": "8d09c2d54a6846faf8be078d84153aad9f6c6403eea906f58ed39635e358e1fc"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000010,
+      "expert_trajectory_sha256": "6e57f74b05d4fe6b603d4336f39524d15eac78b583b9d7a95bb3d76c19512077"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000012,
+      "expert_trajectory_sha256": "d3408a7a5c4012147a03dee1e47fc022a1cd9007f611b19c3fd614e0890ce93e"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000013,
+      "expert_trajectory_sha256": "30d8c30ed47c2e8f5cf039c7e9c004bfe804465b57cb1d70e3a445badfde8a91"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000014,
+      "expert_trajectory_sha256": "9279dcc873ed60318200b2a5e9631bba8262cef13ac35cd0d67f34c4417316b1"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000015,
+      "expert_trajectory_sha256": "4ecd2aa096d094ff41accaf85cb78aee906295176fddb0a84c8be1121c9317a4"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000019,
+      "expert_trajectory_sha256": "3216bd283186da44cb3adec37f6d4a04ca04706886f3c20bbbb2cde3c0c638c4"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000020,
+      "expert_trajectory_sha256": "efc0ab1446588bb7f85f38b939453009c61d8dbc5dfaff9db7e5f2aef23a52fc"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000021,
+      "expert_trajectory_sha256": "af47f7efd82724ca43915a0125a6abb802458dd0210ca21d6141a58763ce4fcd"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000022,
+      "expert_trajectory_sha256": "9890808936e8791304eb5ddbf09a507b244f3e33c15f4fce880456faec75024d"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000024,
+      "expert_trajectory_sha256": "7182c2a531a6bb98cf568f69cd81a632a7faafdfbf5c880b77ba28b1cd33edcd"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000028,
+      "expert_trajectory_sha256": "3b7e210cd55f715ed57d1a13b0ba9ff5a84ebb968153a7d5c1817550fe419325"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000029,
+      "expert_trajectory_sha256": "8c59f02771b48e04415bf9fd6fefc83ae2703d78f8fc7506eccff27b1c843d45"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000033,
+      "expert_trajectory_sha256": "9b65ff38baeaa92658add1fb27110e6c3b726c8281eafd503374ca7c8887fd87"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000038,
+      "expert_trajectory_sha256": "fc4201d11317bbb518db1a0bc9eca6774f10b6472d4c8fbae55448f5c5f4dc9a"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000042,
+      "expert_trajectory_sha256": "3886256cb7185c473bbc52fb9dd28115543953f265e21fad13c0cd16d6a30090"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000043,
+      "expert_trajectory_sha256": "ca1d60177625731b2feb4adda7f30842296ac31edcfcf9ab990672a8d8709335"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000044,
+      "expert_trajectory_sha256": "2eccbf3bbd35a79a875d0caa48520cea5291528c1db4cece615eae0d134701cb"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000045,
+      "expert_trajectory_sha256": "c88633fcd80abbbe8c5273479b50de5a5249f1bd3ecc4d45a3076ecdd6170449"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000046,
+      "expert_trajectory_sha256": "f68314403ff11593a1ab3626ce1c2ede4f9a9020de896f5cf64b7ad1abb0c95c"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000052,
+      "expert_trajectory_sha256": "9ae45c925646966738e5e1ed9e9092a50a62a32dd54d2119e5dae9691afb6dd6"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000054,
+      "expert_trajectory_sha256": "d450949448e33d0f2b6390d9135185036e4fb6280dd039324f36ef82983e660d"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000057,
+      "expert_trajectory_sha256": "05df4e935ba725d9058208ab48c760f44494f87a82cd1aa8f350b5ac8c67439a"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000058,
+      "expert_trajectory_sha256": "85f368cd50a2ab9154a7c5b415cd8b97a1635a9cfc1af0ec13618bc59e2383c0"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000059,
+      "expert_trajectory_sha256": "fb90184512a903c6e5ab6e94fa787329641a658d32840dc52736b9fda98f0e98"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000061,
+      "expert_trajectory_sha256": "a45bfc24f08b2f6ca1ac97d69b3774f26e2241632be318372604f01aeb4a02e4"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000063,
+      "expert_trajectory_sha256": "55e6ab1e66c22d37174646973b297c4608f4b2e626cd18b2a7297a91979ccf4d"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000064,
+      "expert_trajectory_sha256": "201a5368908691b463654a07e9622eee35ba5ae4b2bb4511cd92984b47babdad"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000070,
+      "expert_trajectory_sha256": "0af76293544bec71710bee4b73bcf04387f4f91c3aa90b50aa8effaf63a89ce5"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000071,
+      "expert_trajectory_sha256": "40e6995ee3b2112956a937ead82b2ea4fea57538ef40d37b5f74d31c9590c423"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000073,
+      "expert_trajectory_sha256": "caf5187fbdefd09e5a4ee322cbaf988b3b436bd2ec9be1656457c0c4bd18bbc1"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000074,
+      "expert_trajectory_sha256": "91375c930f86daf94cd218923aad3ef8bbae9ddc74f228021ebe0676190fbc94"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000075,
+      "expert_trajectory_sha256": "b791fe8fad77ed73e1736b4799e96421f0c4032f286acb0f25874257699fd474"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000078,
+      "expert_trajectory_sha256": "fed28cb08e3ec251cd525b08fd131c5762f4da2129f691320c8cff1b6700dc09"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000080,
+      "expert_trajectory_sha256": "42300a915a905c5bc890d0c8f69abe430a58122fe378ce930f3bf7896fb6ab9b"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000087,
+      "expert_trajectory_sha256": "2bc2ce64a2d5c1910b7c746f9bac7770c6e4c8226c9f5824397b65a140a30f3a"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000089,
+      "expert_trajectory_sha256": "a0a85fb774d88ca126a1ebd36df023995cb1b47c663e24be108ce119cc17f717"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000092,
+      "expert_trajectory_sha256": "fd63777c298050c94e58438aef31851a19719b50e99da23a1f38b0fbb3f7cd05"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000093,
+      "expert_trajectory_sha256": "8b088697b6502237c2be7c0f8cc8b296e1ec66f8999a2d20862dcd1a4f27625a"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000094,
+      "expert_trajectory_sha256": "8ed10dca8da17f618290e644765dc69c3c20a1b8886cb01a3a9d67950f8ecda4"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000100,
+      "expert_trajectory_sha256": "83598adfc9c0b16de5f09bc9985a6b82f939d1757c6119500a4460d46c0d176f"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000102,
+      "expert_trajectory_sha256": "2a149383bd56f12fc9ce7c7f54668999348c18b05ee344858df1e1ac9fde4ed3"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000105,
+      "expert_trajectory_sha256": "258359e362d40414cb11f20ec5b85d1ced327ae1b9b1a829a066d5e616346b2f"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000106,
+      "expert_trajectory_sha256": "febd7a35f6aadba804abd12cb270382be8075b2985aaae1732c24f521f3fa80c"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000112,
+      "expert_trajectory_sha256": "858b8a9d63ea3cad8eb9de7b5bef8aababdd3ee8d8c5c500f2650352b92889b1"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000113,
+      "expert_trajectory_sha256": "9656c2974941e820a0487f4afe44f4a33f926e7ccc45ef0e703638228abeebdf"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000114,
+      "expert_trajectory_sha256": "70a4941f9b71b84519c4ca49f2307bd3679721c3100b96548483f4afd2393ca0"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000124,
+      "expert_trajectory_sha256": "36dd103c5191709aba112ad523377572ec88d0fe10913ad841b92135816e2094"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000126,
+      "expert_trajectory_sha256": "3faae4498abdb13fd7c5c475fcc5705e63c001426e54f34a4dbab84c81b1b563"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000129,
+      "expert_trajectory_sha256": "cf6d193c96de4bddf17a3dbeb8faa6c675c5d83f31cff3b96a2c0676b174c95f"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000130,
+      "expert_trajectory_sha256": "734e09ff717ccb08280de9ffc3dbbd9a53cb3c7928316c99bd110c186a9600d5"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000131,
+      "expert_trajectory_sha256": "624bbd429d0033a04ac1de81fdd987f0d6f44c7b0635c5896ee9b271a912b753"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000135,
+      "expert_trajectory_sha256": "2b38b674c1af500d8462878c922df9b36530f6870743938d693923fec8e6bc16"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000138,
+      "expert_trajectory_sha256": "f766efa0b8aa8c49b54e8dc329d13f00c23770c9ad3c69078feb36f60d3bdbf5"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000139,
+      "expert_trajectory_sha256": "bb39d4d99eee651ae6cd465f22eeae83dcfb103235c18d2b89ea526831578c92"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000141,
+      "expert_trajectory_sha256": "5f88bb53f3b2aa7104163d88f95e6eac0662d5a99a66e4578341af42bf13f1f1"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000142,
+      "expert_trajectory_sha256": "be7ad6718ff5f953405697a82f644ce31438990bd9585080f08e257a6e8bb64c"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000145,
+      "expert_trajectory_sha256": "6d984e711134538c57e23c5bdd3ce2340d64d4a8527a4c69bc24aa5c47fa3bf2"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000146,
+      "expert_trajectory_sha256": "7f06a6bc88385e53f6dd65ef3bf617bee60c1cf01fc07e945c9dd28b295ce1fc"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000148,
+      "expert_trajectory_sha256": "fe86a0c0bcf1bd273844406eec8189deae8e428f2c4a3823d9e66ca279b9c787"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000150,
+      "expert_trajectory_sha256": "5e863df1991ba9ccd96713862d88294e65bebbc44308133696db6245e1cf716c"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000154,
+      "expert_trajectory_sha256": "1fdcc5e35ffd16fb4922494e53e82e899171541da8dd9eab7706d2ba4f48da7f"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000159,
+      "expert_trajectory_sha256": "9fa5e937e562da3f79d74123a7d0d464d700a5690aae6dd6d5ad49dff5f18458"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000164,
+      "expert_trajectory_sha256": "dbeec6fe846b0215c114b408b7c9928f34ffd0235e255584226b3c5ac8048574"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000169,
+      "expert_trajectory_sha256": "87dd6d7316b1efb59fc67f07397a339719a662a5a2a0b58d23e9374b0950d710"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000173,
+      "expert_trajectory_sha256": "de4c5090db70bd6b59fc925d2a52adaab7ae5f3eec25e7784d77b30da4b2d20d"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000176,
+      "expert_trajectory_sha256": "f5d52de474bec99f30649319c71f9bf43495b30b1671face9fbffae55ac9affe"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000180,
+      "expert_trajectory_sha256": "2742d9899df8271a59f041381143bfdada48c5eb9c20a43babdd4a4f9dc52996"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000181,
+      "expert_trajectory_sha256": "ff6c517608ec34b0457e0c160b8de727c76b3ba4e0a2d3a6dec0091c9bdb4e31"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000184,
+      "expert_trajectory_sha256": "6d7ab786aba4e716c2e96f053078836fe4b7e6c0be3f706e8b3cfb9463e67d40"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000187,
+      "expert_trajectory_sha256": "b84bb482817bc9cb3c8f2d3be78f5bcc46b1b4de07722f66bb1b3d9d5691f9ec"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000190,
+      "expert_trajectory_sha256": "b562c4ca8b10f3b3505ff1ddd15a9327c56fff6b7b6d19f13493ca4f76121bcf"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000191,
+      "expert_trajectory_sha256": "9dc5b6bd02b8e001c3cac6af21d46fb3089df0a6c0764818650a076dc6b76bbe"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000207,
+      "expert_trajectory_sha256": "4aa56b503e59d4f1b000fb110f761995418e2ee7b2ce88a8c307ebb0db832986"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000209,
+      "expert_trajectory_sha256": "4ddb89efac0eea0cdbc649516f24c71707f28f1a3b841f796aa49b779279ef52"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000213,
+      "expert_trajectory_sha256": "8cc3f9351ae91ded282c3e5a8f7c7ddaf78ecca0e86ae9b33b81b79d47fb24cd"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000219,
+      "expert_trajectory_sha256": "1da955d5b32696d027ce5e21a3f199a81dcfaa6ff720fe98d31e72a6abca9068"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000220,
+      "expert_trajectory_sha256": "3733f52168d8baf86bb9dac421a04546d6786b6512720b23e753721b52dcaedd"
+    },
+    {
+      "n_agents": 10,
+      "seed": 4000222,
+      "expert_trajectory_sha256": "aea9691f28edac5758ab3b9e39cf180129b394a53514adcdb960eab48dfe012c"
+    }
+  ],
+  "expert": {
+    "overall": {
+      "n_episodes": 80,
+      "success": 1.0,
+      "collisions": 0.0,
+      "deadlock": 0.0,
+      "timeout": 0.0,
+      "last_arrival_time": 99.28175,
+      "normalized_time": 1.0,
+      "n_paired_success": 80
+    },
+    "by_n": {
+      "10": {
+        "n_episodes": 80,
+        "success": 1.0,
+        "collisions": 0.0,
+        "deadlock": 0.0,
+        "timeout": 0.0,
+        "last_arrival_time": 99.28175,
+        "normalized_time": 1.0,
+        "n_paired_success": 80
+      }
+    }
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "regime": "Uniform",
+      "run_dir": "runs/ccr04_d1/S10/seed_0",
+      "update": 3597,
+      "path": "runs/ccr04_d1/S10/seed_0/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.775,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.775,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 0,
+      "regime": "Curriculum",
+      "run_dir": "runs/e1_full/Curriculum/seed_0",
+      "update": 3597,
+      "path": "runs/e1_full/Curriculum/seed_0/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.2875,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.2875,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 0,
+      "regime": "Anti",
+      "run_dir": "runs/e1_full/Anti/seed_0",
+      "update": 3597,
+      "path": "runs/e1_full/Anti/seed_0/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.8,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.8,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "regime": "Uniform",
+      "run_dir": "runs/ccr04_d1/S10/seed_1",
+      "update": 3597,
+      "path": "runs/ccr04_d1/S10/seed_1/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.9125,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.9125,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "regime": "Curriculum",
+      "run_dir": "runs/e1_full/Curriculum/seed_1",
+      "update": 3597,
+      "path": "runs/e1_full/Curriculum/seed_1/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.9875,
+        "deadlock": 0.975,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.9875,
+          "deadlock": 0.975,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "regime": "Anti",
+      "run_dir": "runs/e1_full/Anti/seed_1",
+      "update": 3597,
+      "path": "runs/e1_full/Anti/seed_1/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.975,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.975,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "regime": "Uniform",
+      "run_dir": "runs/ccr04_d1/S10/seed_2",
+      "update": 3597,
+      "path": "runs/ccr04_d1/S10/seed_2/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.8375,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.8375,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "regime": "Curriculum",
+      "run_dir": "runs/e1_full/Curriculum/seed_2",
+      "update": 3597,
+      "path": "runs/e1_full/Curriculum/seed_2/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.7375,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.7375,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "regime": "Anti",
+      "run_dir": "runs/e1_full/Anti/seed_2",
+      "update": 3597,
+      "path": "runs/e1_full/Anti/seed_2/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.8375,
+        "deadlock": 0.9875,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.8375,
+          "deadlock": 0.9875,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "regime": "Uniform",
+      "run_dir": "runs/ccr04_d1/S10/seed_3",
+      "update": 3597,
+      "path": "runs/ccr04_d1/S10/seed_3/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 1.0,
+        "deadlock": 0.975,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 1.0,
+          "deadlock": 0.975,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "regime": "Curriculum",
+      "run_dir": "runs/e1_full/Curriculum/seed_3",
+      "update": 3597,
+      "path": "runs/e1_full/Curriculum/seed_3/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 1.0,
+        "deadlock": 0.975,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 1.0,
+          "deadlock": 0.975,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 3,
+      "regime": "Anti",
+      "run_dir": "runs/e1_full/Anti/seed_3",
+      "update": 3597,
+      "path": "runs/e1_full/Anti/seed_3/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.9,
+        "deadlock": 0.9875,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.9,
+          "deadlock": 0.9875,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "regime": "Uniform",
+      "run_dir": "runs/ccr04_d1/S10/seed_4",
+      "update": 3597,
+      "path": "runs/ccr04_d1/S10/seed_4/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.9875,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.9875,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "regime": "Curriculum",
+      "run_dir": "runs/e1_full/Curriculum/seed_4",
+      "update": 3597,
+      "path": "runs/e1_full/Curriculum/seed_4/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.9125,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.9125,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    },
+    {
+      "seed": 4,
+      "regime": "Anti",
+      "run_dir": "runs/e1_full/Anti/seed_4",
+      "update": 3597,
+      "path": "runs/e1_full/Anti/seed_4/checkpoint_003597.pt",
+      "overall": {
+        "n_episodes": 80,
+        "success": 0.0,
+        "collisions": 0.9,
+        "deadlock": 1.0,
+        "timeout": 0.0,
+        "last_arrival_time": null,
+        "normalized_time": null,
+        "n_paired_success": 0
+      },
+      "by_n": {
+        "10": {
+          "n_episodes": 80,
+          "success": 0.0,
+          "collisions": 0.9,
+          "deadlock": 1.0,
+          "timeout": 0.0,
+          "last_arrival_time": null,
+          "normalized_time": null,
+          "n_paired_success": 0
+        }
+      }
+    }
+  ],
+  "summary_by_regime": {
+    "Uniform": {
+      "success": {
+        "by_seed": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "n": 5,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "collisions": {
+        "by_seed": {
+          "0": 0.775,
+          "1": 0.9125,
+          "2": 0.8375,
+          "3": 1.0,
+          "4": 0.9875
+        },
+        "n": 5,
+        "mean": 0.9025000000000001,
+        "min": 0.775,
+        "max": 1.0
+      },
+      "deadlock": {
+        "by_seed": {
+          "0": 1.0,
+          "1": 1.0,
+          "2": 1.0,
+          "3": 0.975,
+          "4": 1.0
+        },
+        "n": 5,
+        "mean": 0.9949999999999999,
+        "min": 0.975,
+        "max": 1.0
+      },
+      "timeout": {
+        "by_seed": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "n": 5,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "normalized_time": {
+        "by_seed": {
+          "0": null,
+          "1": null,
+          "2": null,
+          "3": null,
+          "4": null
+        },
+        "n": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "n_paired_success": 0
+    },
+    "Curriculum": {
+      "success": {
+        "by_seed": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "n": 5,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "collisions": {
+        "by_seed": {
+          "0": 0.2875,
+          "1": 0.9875,
+          "2": 0.7375,
+          "3": 1.0,
+          "4": 0.9125
+        },
+        "n": 5,
+        "mean": 0.7849999999999999,
+        "min": 0.2875,
+        "max": 1.0
+      },
+      "deadlock": {
+        "by_seed": {
+          "0": 1.0,
+          "1": 0.975,
+          "2": 1.0,
+          "3": 0.975,
+          "4": 1.0
+        },
+        "n": 5,
+        "mean": 0.99,
+        "min": 0.975,
+        "max": 1.0
+      },
+      "timeout": {
+        "by_seed": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "n": 5,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "normalized_time": {
+        "by_seed": {
+          "0": null,
+          "1": null,
+          "2": null,
+          "3": null,
+          "4": null
+        },
+        "n": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "n_paired_success": 0
+    },
+    "Anti": {
+      "success": {
+        "by_seed": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "n": 5,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "collisions": {
+        "by_seed": {
+          "0": 0.8,
+          "1": 0.975,
+          "2": 0.8375,
+          "3": 0.9,
+          "4": 0.9
+        },
+        "n": 5,
+        "mean": 0.8825,
+        "min": 0.8,
+        "max": 0.975
+      },
+      "deadlock": {
+        "by_seed": {
+          "0": 1.0,
+          "1": 1.0,
+          "2": 0.9875,
+          "3": 0.9875,
+          "4": 1.0
+        },
+        "n": 5,
+        "mean": 0.9949999999999999,
+        "min": 0.9875,
+        "max": 1.0
+      },
+      "timeout": {
+        "by_seed": {
+          "0": 0.0,
+          "1": 0.0,
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "n": 5,
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "normalized_time": {
+        "by_seed": {
+          "0": null,
+          "1": null,
+          "2": null,
+          "3": null,
+          "4": null
+        },
+        "n": 0,
+        "mean": null,
+        "min": null,
+        "max": null
+      },
+      "n_paired_success": 0
+    }
+  }
+}
