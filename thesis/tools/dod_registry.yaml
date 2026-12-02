@@ -418,3 +418,277 @@ S1-23:
       journal = text.split("## 4. Jurnal", 1)[1].split("\n## ", 1)[0]
       assert re.search(r"(?im)^\| \d{4}-\d\d-\d\d \|.*(?:S1-23|retrospect|predare.*C2)", journal)
       PY
+
+S2-01:
+  title: "Pre-înregistrare CCR-04 și E1-full + registru DoD C2"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e1_curriculum/prereg_ccr04.md
+    - thesis/tools/dod.py
+    - thesis/tools/dod_registry.yaml
+  commands:
+    - |-
+      uv run python -B -c 'from tools.dod import check_ccr04_prereg; check_ccr04_prereg()'
+
+S2-02:
+  title: "Dataset D1 și verificarea parității"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/configs/dataset_d1.yaml
+    - thesis/ml/dataset/filter_d1.py
+    - thesis/tests/ml/test_dataset_d1.py
+    - thesis/data/d1/**
+  commands:
+    - |-
+      uv run pytest tests/ml/test_dataset_d1.py -q
+    - |-
+      uv run python -E - <<'PY'
+      import json
+      from pathlib import Path
+
+      import numpy as np
+
+      from ml.dataset.schema import SHARD_FIELDS, dataset_files, file_sha256, load_config, verify_dataset
+
+      d0, d1 = Path("data/d0"), Path("data/d1")
+      baseline = d0 / "manifest.json"
+      assert file_sha256(baseline) == "f1c462c149ddffb293aab41488a21f37c59a961b831ca44f34d167f39a3d89f1"
+      source = json.loads(baseline.read_text())
+      verify_dataset(d0, source, load_config(Path("configs/dataset_d0.yaml")))
+      derived = json.loads((d1 / "manifest.json").read_text())
+      dataset_files(d1, derived)
+      expected = dict(train=(19941, 307128), val=(1590, 29272),
+                      test=(1701, 28620), heldout_n10=(12167, 452046))
+
+      def row_keys(shard):
+          return zip(shard["ep_id"], shard["agent_id"], shard["tick"], strict=True)
+
+      for split, (removed, kept) in expected.items():
+          locations = {}
+          for path in (d0 / split).glob("shard_*.npz"):
+              with np.load(path, allow_pickle=False) as shard:
+                  for index, key in enumerate(row_keys(shard)):
+                      assert key not in locations, (path, key)
+                      locations[key] = (path, index)
+          assert len(locations) == removed + kept == source["splits"][split]["frames"], split
+          for path in (d1 / split).glob("shard_*.npz"):
+              with np.load(path, allow_pickle=False) as shard:
+                  matches = {}
+                  for index, key in enumerate(row_keys(shard)):
+                      original, old_index = locations.pop(key)
+                      src, dst = matches.setdefault(original, ([], []))
+                      src.append(old_index)
+                      dst.append(index)
+                  for original, (src, dst) in matches.items():
+                      with np.load(original, allow_pickle=False) as old:
+                          for field in SHARD_FIELDS:
+                              before, after = old[field][src], shard[field][dst]
+                              assert (before.dtype, before.shape, before.tobytes()) == (
+                                  after.dtype, after.shape, after.tobytes()
+                              ), (path, field)
+          assert len(locations) == removed and derived["splits"][split]["frames"] == kept, split
+      PY
+
+S2-03:
+  title: "Mască post-z-score, aliniere CUR-1 și diagnostice de pornire"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/models/policy.py
+    - thesis/ml/curriculum/batches.py
+    - thesis/ml/train_bc.py
+    - thesis/ml/eval/rollout.py
+    - thesis/tests/ml/test_curriculum.py
+    - thesis/tests/ml/test_train.py
+    - thesis/tests/ml/test_rollout.py
+  commands:
+    # Testele acoperă inclusiv D1 prin fixture, masca, paritatea checkpoint-urilor C1 și traiectoriile.
+    - |-
+      uv run pytest tests/ml/test_curriculum.py tests/ml/test_train.py tests/ml/test_rollout.py -q
+    - |-
+      uv run python -E - <<'PY'
+      import json
+      from pathlib import Path
+
+      from ml.curriculum.batches import build_batch_plans
+
+      baseline = json.loads(Path("results/e1_baseline/summary.json").read_text())["runs"]
+      for seed in sorted({run["seed"] for run in baseline}):
+          plans = build_batch_plans("data/d0", batch_seed=seed)
+          for run in (row for row in baseline if row["seed"] == seed):
+              plan = plans[run["regime"]]
+              assert plan.batch_multiset_hash == run["batch_multiset_hash"], run["regime"]
+              assert plan.batch_sequence_hash == run["batch_sequence_hash"], run["regime"]
+      for path in (Path("data/d0"), Path("data/d1")):
+          if path.name == "d1" and not path.exists():
+              continue
+          for seed in range(5):
+              plans = build_batch_plans(path, batch_seed=seed, max_third_batches=(398, 401, 400))
+              for regime, plan in plans.items():
+                  assert plan.third_batch_counts == (398, 401, 400), (path, seed, regime)
+                  assert (plan.phase1_end_update, plan.total_updates) == (1199, 3597), (path, seed, regime)
+      PY
+
+S2-04:
+  title: "Poarta G-D1 — factorial CCR-04 și selecția brațului D1"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e1_curriculum/run_ccr04.py
+    - thesis/results/ccr04_d1/summary.json
+    - thesis/results/ccr04_d1/report.md
+    - thesis/results/ccr04_d1/comparison_2x2.png
+    - thesis/results/ccr04_d1/comparison_2x2.pdf
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      from collections import Counter
+      from itertools import product
+      import json
+      from pathlib import Path
+
+      import numpy as np
+
+      root = Path("results/ccr04_d1")
+      summary = json.loads((root / "summary.json").read_text())
+      # Ca în E1-baseline, checkpoint_metrics[-1].by_n conține rezultatul la endpoint.
+      runs = summary["runs"]
+      cells = {(run["dataset_id"], tuple(run["masked_obs_indices"]), run["seed"]): run for run in runs}
+      assert len(runs) == 20 and cells.keys() == set(product(("d0", "d1"), ((), (3,)), range(5)))
+      scenarios = summary["scenarios"]
+      assert Counter(row["n_agents"] for row in scenarios) == {2: 50, 5: 50}
+      assert len({row["seed"] for row in scenarios}) == 100
+      success_n5 = {}
+      for key, run in cells.items():
+          assert (run["regime"], run["phase1_end_update"], run["U"]) == ("Uniform", 1199, 3597), key
+          assert run["checkpoints"] == [round(k * 3597 / 10) for k in range(1, 11)], key
+          final = run["checkpoint_metrics"][-1]
+          assert final["update"] == 3597, key
+          assert all(0 <= final["by_n"][n]["success"] <= 1 for n in ("2", "5")), key
+          success_n5[key] = final["by_n"]["5"]["success"]
+      deltas = 100 * np.array([success_n5["d1", (3,), s] - success_n5["d0", (), s] for s in range(5)])
+      indices = np.random.default_rng(0).integers(0, 5, size=(10000, 5))
+      primary = summary["primary_contrast"]
+      assert primary["by_seed"].keys() == {str(seed) for seed in range(5)}
+      np.testing.assert_allclose([primary["by_seed"][str(s)] for s in range(5)], deltas, atol=1e-8)
+      np.testing.assert_allclose(primary["ci95"], np.percentile(deltas[indices].mean(axis=1), [2.5, 97.5]),
+                                 atol=1e-8)
+      gain = np.mean([success_n5["d1", (3,), s] - success_n5["d1", (), s] for s in range(5)]) * 100
+      assert summary["selected_d1_masked_obs_indices"] == ([] if round(gain, 10) <= 5.0 else [3])
+      report = (root / "report.md").read_text().casefold()
+      for term in ("s00", "s01", "s10", "s11", "pornir", "repornir", "eligibil",
+                   "v_cmd", "u_app.v", "v_act", "deadlock", "coliziun", "timeout"):
+          assert term in report, term
+      for ext in ("png", "pdf"):
+          assert (root / f"comparison_2x2.{ext}").stat().st_size > 0
+      PY
+
+S2-05:
+  title: "Poarta G-E1F — E1-full și generalizarea heldout_n10"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e1_curriculum/run_e1_full.py
+    - thesis/experiments/e1_curriculum/plot_e1_full.py
+    - thesis/results/e1_full/summary.json
+    - thesis/results/e1_full/heldout_n10_summary.json
+    - thesis/results/e1_full/report.md
+    - thesis/results/e1_full/success_vs_updates.png
+    - thesis/results/e1_full/success_vs_updates.pdf
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      from itertools import product
+      import json
+      from pathlib import Path
+
+      import numpy as np
+
+      root = Path("results/e1_full")
+      summary = json.loads((root / "summary.json").read_text())
+      factorial = json.loads(Path("results/ccr04_d1/summary.json").read_text())
+      selected_mask = factorial["selected_d1_masked_obs_indices"]
+      uniform = {row["seed"]: row for row in factorial["runs"]
+                 if row["dataset_id"] == "d1" and row["masked_obs_indices"] == selected_mask}
+      assert uniform.keys() == set(range(5))
+      rows = summary["runs"]
+      runs = {(row["seed"], row["regime"]): row for row in rows}
+      regimes = ("Uniform", "Curriculum", "Anti")
+      assert len(rows) == 15 and runs.keys() == set(product(range(5), regimes))
+      checkpoints = [round(k * 3597 / 10) for k in range(1, 11)]
+      endpoint = {}
+      for seed in range(5):
+          reused = runs[seed, "Uniform"]
+          assert (reused["run_dir"], reused["batch_sequence_hash"]) == (
+              uniform[seed]["run_dir"], uniform[seed]["batch_sequence_hash"]
+          ), seed
+          hashes = {runs[seed, regime]["batch_multiset_hash"] for regime in regimes}
+          assert len(hashes) == 1 and all(hashes), seed
+          for regime in regimes:
+              row = runs[seed, regime]
+              assert (row["phase1_end_update"], row["U"]) == (1199, 3597), (seed, regime)
+              assert row["checkpoints"] == checkpoints, (seed, regime)
+              assert row["phase1_boundary"]["update"] == 1199, (seed, regime)
+              metrics = row["checkpoint_metrics"]
+              assert [metric["update"] for metric in metrics] in (checkpoints, checkpoints[1::2])
+              endpoint[seed, regime, 1199] = row["phase1_boundary"]
+              endpoint[seed, regime, 3597] = metrics[-1]
+
+      def success(seed, regime, update, group):
+          row = endpoint[seed, regime, update]
+          return (row["overall"] if group == "overall" else row["by_n"][group])["success"]
+
+      contrasts = summary["summary_by_regime"]["paired_differences_pp"]
+      indices = np.random.default_rng(0).integers(0, 5, size=(10000, 5))
+      for update, reference, group in product((1199, 3597), ("Uniform", "Anti"), ("2", "5", "overall")):
+          contrast = contrasts[str(update)][f"Curriculum_minus_{reference}"][group]
+          deltas = 100 * np.array([success(s, "Curriculum", update, group) -
+                                   success(s, reference, update, group) for s in range(5)])
+          np.testing.assert_allclose(contrast["ci95"], np.percentile(deltas[indices].mean(axis=1), [2.5, 97.5]),
+                                     atol=1e-8)
+
+      heldout = json.loads((root / "heldout_n10_summary.json").read_text())
+      assert len(heldout["runs"]) == 15
+      assert {(row["seed"], row["regime"]) for row in heldout["runs"]} == runs.keys()
+      assert (root / "report.md").read_text().strip()
+      for ext in ("png", "pdf"):
+          assert (root / f"success_vs_updates.{ext}").stat().st_size > 0
+      PY
+
+S2-06:
+  title: "Pachetul tehnic C2 pentru UBC și predarea către C3"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/reports/ubc_2026-12-15.md
+    - thesis/README.md
+    - thesis/BACKLOG_AND_STATUS.md
+    - thesis/status/handoff_c3.md
+  commands:
+    - |-
+      uv run python -E - <<'PY'
+      from pathlib import Path
+      import re
+      from urllib.parse import unquote, urlsplit
+      from urllib.request import urlopen
+
+      report = Path("reports/ubc_2026-12-15.md")
+      text = report.read_text()
+      links = re.findall(r"!?\[[^\]]*\]\(\s*(<[^>]+>|[^ )]+)", text)
+      links += re.findall(r"(?m)^\s*\[[^\]]+\]:\s*(<[^>]+>|[^\s]+)", text)
+      assert links, "Lipsesc link-urile din raportul UBC"
+      for link in links:
+          url = link.strip("<>")
+          target = urlsplit(url)
+          if target.scheme in {"https", "http"}:
+              with urlopen(url, timeout=20) as response:
+                  assert response.status < 400, url
+          elif target.path:
+              asset = report.parent / unquote(target.path)
+              assert asset.exists() and (asset.is_dir() or asset.stat().st_size > 0), asset
+
+      assert Path("status/handoff_c3.md").read_text().strip()
+      backlog = Path("BACKLOG_AND_STATUS.md").read_text()
+      table = backlog.split("## 2b. Ciclul C2", 1)[1].split("\n## ", 1)[0]
+      rows = dict(re.findall(r"(?m)^\| (S2-\d{2}) \|[^\n]*\| ([^|\n]+?) \|\s*$", table))
+      assert rows.keys() == {f"S2-{i:02d}" for i in range(1, 7)}, rows
+      assert all(state in {"DONE", "CUT", "CARRY"} for state in rows.values()), rows
+      PY
+    - |-
+      git rev-parse --verify --quiet refs/tags/ubc-2026-12-15
