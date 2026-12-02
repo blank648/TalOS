@@ -1,0 +1,9 @@
+dataset_id: d1
+source_dataset: d0
+filter: tick * dt >= start_delay[agent]
+frames_per_shard: 50000
+splits:
+  train: {1: 350, 2: 120, 3: 84, 4: 49, 5: 46}
+  val: {1: 24, 2: 10, 3: 8, 4: 5, 5: 5}
+  test: {1: 24, 2: 10, 3: 8, 4: 5, 5: 5}
+  heldout_n10: {10: 80}
