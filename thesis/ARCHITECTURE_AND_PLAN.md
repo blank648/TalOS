@@ -316,6 +316,19 @@ Un adaptor experimental din `thesis/experiments/task_assignment/` transformă un
 
 Orice modificare a unei secțiuni `A.*` (semnături, unități, repere, protocol E1) se deschide ca rând în *Jurnal abateri / CCR* din backlog. Review de impact: `codex` / `gpt-6.2-astra` (gratuit pentru cota Claude); aprobare: Adrian; redactare chirurgicală în acest fișier: `Opus 5.5` (sesiune scurtă) sau `gpt-6.2-astra` dacă cota Claude < 10 %. Consemnarea în `DECIZII.md`: Orchestratorul. Ajustările cerute de Prof. Ionescu urmează același flux.
 
+#### Jurnal CCR · CCR-05 (2026-12-04)
+
+Adrian (PM) a aprobat CCR-05 pe 2026-12-04, cu verdictul ASTRA **APPROVE WITH REVISIONS**. Spike-ul exploratoriu pe `val` din `639159c` motivează testarea intervenției. Referințele istorice sunt `189bc8e` (main), `81a50a7` (milestone C1) și `3203085` (UBC/C2).
+
+D2 păstrează selectorul D1 și adaugă DART pe bracaj, cu σδ = 0,08 rad în ferestre de 10 tick-uri. Politica folosește masca [3] după normalizare, cu v̂x = obs56[0] activ. Pentru acest experiment se aplică [preregistrarea CCR-05](experiments/e1_curriculum/prereg_ccr05.md).
+
+| Tichet | Livrabil |
+|---|---|
+| CCR05-01 | CCR, preregistrare, liste istorice înghețate și verificarea precedenței |
+| CCR05-02 | Colecția D2/train și auditul admiterii, etichetelor și normalizării |
+| CCR05-03 | Antrenările E1-v2 și auditul indicilor consumați în cele cinci triplete |
+| CCR05-04 | Evaluările E1-v2 și E2, contrastul RQ1 și verdictul G-BC |
+
 ---
 
 ## C. Matricea de alocare modele & tool-uri per tip de task (Multi-Pool cu Alternative)

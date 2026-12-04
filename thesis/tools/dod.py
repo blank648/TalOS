@@ -1,9 +1,11 @@
 """Run a C1 or C2 Definition of Done from the thesis directory."""
 
 import argparse
+import ast
 from collections import deque
 from datetime import datetime, timezone
 from fnmatch import fnmatchcase
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -17,13 +19,14 @@ THESIS = Path(__file__).resolve().parents[1]
 REPO = THESIS.parent
 REGISTRY = THESIS / "tools/dod_registry.yaml"
 LOG = THESIS / "status/dod_log.jsonl"
-IDS = {"S1-00b", *(f"S1-{n:02d}" for n in range(24)), *(f"S2-{n:02d}" for n in range(1, 7))}
+IDS = {"S1-00b", *(f"S1-{n:02d}" for n in range(24)), *(f"S2-{n:02d}" for n in range(1, 7)),
+       *(f"CCR05-{n:02d}" for n in range(1, 5))}
 
 
 def load_registry():
     entries = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
     if not isinstance(entries, dict) or entries.keys() != IDS:
-        raise ValueError("Registry must contain S1-00b, S1-00 through S1-23 and S2-01 through S2-06")
+        raise ValueError("Registry must contain S1-00b, S1-00 through S1-23 and S2-01 through S2-06, plus CCR05-01 through CCR05-04")
     for ticket, entry in entries.items():
         if not isinstance(entry, dict) or not isinstance(entry.get("title"), str) or not entry["title"].strip():
             raise ValueError(f"{ticket}: missing title")
@@ -121,6 +124,93 @@ def check_ccr04_prereg():
                 if artifact.is_file() and artifact.stat().st_mtime_ns <= stamp * 10**9:
                     raise ValueError(f"Artefactul {artifact.relative_to(THESIS)} nu este ulterior preînregistrării.")
     print("Precedența preînregistrării este validă în Git și pe disc.")
+
+
+CCR05_BASE = "32030855a80c65692937fd875b08bac68edff551"
+CCR05_A = "f8b8c4683dd597096e26e094660575df228bfeb9"
+CCR05_EXPERIMENT = Path("thesis/experiments/e1_curriculum")
+CCR05_INPUT = (CCR05_EXPERIMENT / "ccr05_scenarios.json").as_posix()
+CCR05_OUTPUTS = ("data/d2*", "runs/d2*", "runs/ccr05*", "runs/e1_v2*", "runs/e1-v2*",
+                 "results/d2*", "results/ccr05*", "results/e1_v2*", "results/e1-v2*")
+
+
+def check_ccr05_prereg(*, require_empty=True, run=None, evaluations=None):
+    """Call before writing D2. Return (run provenance, ordered benchmark IDs).
+
+    Downstream consumers and post-run audits use require_empty=False. The evaluator
+    takes its inputs from the returned lists. For its DoD, pass the recorded run and
+    its evaluation blocks with the actual per-episode IDs at each measurement.
+    """
+    head = git("rev-parse", "HEAD").decode().strip()
+    if head == CCR05_A or git("merge-base", CCR05_A, head).decode().strip() != CCR05_A:
+        raise ValueError("Commitul preregistrării trebuie să fie strămoș strict al execuției.")
+    prereg = (CCR05_EXPERIMENT / "prereg_ccr05.md").as_posix()
+    if (git("rev-parse", CCR05_A + "^").decode().strip() != CCR05_BASE
+            or set(changed_files(CCR05_A, CCR05_BASE)) != {prereg, CCR05_INPUT}):
+        raise ValueError("Commitul A trebuie să izoleze preregistrarea și listele CCR-05.")
+
+    # Compare disk, index and execution tree with the immutable contract commits.
+    frozen = {}
+    for path, ref in [(prereg, CCR05_A), (CCR05_INPUT, CCR05_A),
+                      (str(CCR05_EXPERIMENT / "prereg.md"), CCR05_BASE),
+                      (str(CCR05_EXPERIMENT / "prereg_ccr04.md"), CCR05_BASE)]:
+        data = (REPO / path).read_bytes()
+        if not (data == git("show", f"{ref}:{path}") == git("show", f"HEAD:{path}")
+                == git("show", f":{path}")):
+            raise ValueError(f"{path} diferă de contractul comis.")
+        frozen[path] = data
+    # The digest pins every section and every value, including boundary inequalities.
+    prereg_hash = sha256(frozen[prereg]).hexdigest()
+    lot_hash = sha256(frozen[CCR05_INPUT]).hexdigest()
+    if (prereg_hash != "6275515522e38c56ae1c93ef3d76e86b4a5edfc3840b78a486e839a80f6dc8a6"
+            or lot_hash != "b6dbc8a142124795efd7247acf91be94ab1e6a9bd53691318741b82927ac8224"
+            or lot_hash.encode() not in frozen[prereg]):
+        raise ValueError("Hash neconform pentru preregistrarea CCR-05 sau listele sale.")
+
+    paths = [f"thesis/{pattern}" for pattern in CCR05_OUTPUTS]
+    # Check ancestry rather than timestamps. Include merged side branches and deletions.
+    for commit in git("log", "--full-history", "--format=%H", head, "--", *paths).decode().split():
+        if require_empty or commit == CCR05_A or git("merge-base", commit, CCR05_A).decode().strip() != CCR05_A:
+            raise ValueError(f"Artefact oficial D2/E1-v2 preexistent în Git la {commit}.")
+    if require_empty:
+        for pattern in CCR05_OUTPUTS:
+            for path in THESIS.glob(pattern):
+                raise ValueError(f"Destinația oficială există deja: {path.relative_to(THESIS)}.")
+
+    lots = {}
+    for group in json.loads(frozen[CCR05_INPUT])["lists"]:
+        lots.setdefault(group["split"], []).extend((group["N"], seed) for seed in group["seeds"])
+    provenance = dict(execution_commit=head, prereg_commit=CCR05_A, prereg_sha256=prereg_hash,
+                      scenario_input=CCR05_INPUT, scenarios_sha256=lot_hash)
+    if run is not None:
+        execution = run["execution_commit"]
+        if (git("rev-parse", "--verify", "--end-of-options", execution + "^{commit}").decode().strip() != execution
+                or execution == CCR05_A or git("merge-base", CCR05_A, execution).decode().strip() != CCR05_A
+                or git("merge-base", execution, head).decode().strip() != execution):
+            raise ValueError("SHA de execuție invalid pentru rularea oficială.")
+        expected = dict(provenance, execution_commit=execution)
+        if any(run.get(key) != value for key, value in expected.items()):
+            raise ValueError("Proveniența rulării diferă de preregistrare.")
+    if evaluations is not None:
+        if run is None or not evaluations:
+            raise ValueError("Lipsesc proveniența sau evaluările oficiale.")
+        for block in evaluations:
+            ids = [(row["n_agents"], row["seed"]) for row in block["episodes"]]
+            if block["split"] not in lots or ids != lots[block["split"]]:
+                raise ValueError("Identificatorii evaluați diferă de intrarea istorică ordonată.")
+    return provenance, lots
+
+
+def check_ccr05_command_syntax():
+    """Parse future shell commands and embedded Python without executing them."""
+    entries = load_registry()
+    for ticket in ("CCR05-02", "CCR05-03", "CCR05-04"):
+        for command in entries[ticket]["commands"]:
+            subprocess.run(["/bin/sh", "-n"], input=command, text=True, check=True)
+            if "<<'PY'" in command:
+                body = command.split("<<'PY'\n", 1)[1].removesuffix("\nPY")
+                ast.parse(body, filename=ticket)
+    print("Sintaxă validă pentru comenzile CCR05-02…04 (shell și Python).")
 
 
 def changed_files(head, base):

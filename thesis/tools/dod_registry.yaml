@@ -692,3 +692,264 @@ S2-06:
       PY
     - |-
       git rev-parse --verify --quiet refs/tags/ubc-2026-12-15
+
+CCR05-01:
+  title: "CCR și preregistrare D2"
+  allowed_paths:
+    - thesis/experiments/e1_curriculum/prereg_ccr05.md
+    - thesis/experiments/e1_curriculum/ccr05_scenarios.json
+    - thesis/ARCHITECTURE_AND_PLAN.md
+    - thesis/tools/dod.py
+    - thesis/tools/dod_registry.yaml
+    - thesis/status/dod_log.jsonl
+  commands:
+    - |-
+      test -z "$(git status --porcelain)"
+    - |-
+      uv run python -B - <<'PY'
+      from pathlib import Path
+      from tools.dod import check_ccr05_command_syntax, check_ccr05_prereg
+
+      provenance, lots = check_ccr05_prereg()
+      print("Precedență Git validă, contracte înghețate și destinații oficiale libere.")
+      print("SHA-256 preregistrare:", provenance["prereg_sha256"])
+      print("SHA-256 loturi:", provenance["scenarios_sha256"])
+      entry = Path("ARCHITECTURE_AND_PLAN.md").read_text().split("#### Jurnal CCR · CCR-05", 1)[1].split("\n---", 1)[0]
+      for value in ("2026-12-04", "Adrian", "APPROVE WITH REVISIONS", "639159c", "exploratoriu",
+                    "189bc8e", "81a50a7", "3203085", "DART", "σδ = 0,08 rad", "masca [3]", "v̂x = obs56[0]",
+                    "CCR05-01", "CCR05-02", "CCR05-03", "CCR05-04"):
+          assert value in entry, value
+      check_ccr05_command_syntax()
+      PY
+
+CCR05-02:
+  title: "Colectarea D2/train și auditul DART"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/dataset/*d2*.py
+    - thesis/sim2d/*dart*.py
+    - thesis/configs/*d2*.yaml
+    - thesis/tests/**/*d2*.py
+    - thesis/tests/**/*dart*.py
+    - thesis/data/d2/**
+  commands:
+    - |-
+      uv run pytest -q tests/ml/test_dataset_d2.py::test_clean_labels_and_previous_applied_steering \
+        tests/ml/test_dataset_d2.py::test_fresh_expert_per_episode_and_ten_tick_windows \
+        tests/ml/test_dataset_d2.py::test_inclusive_d1_selector_aligns_all_fields \
+        tests/ml/test_dataset_d2.py::test_exhaustion_fails_and_all_rejections_are_logged \
+        tests/ml/test_dataset_d2.py::test_generator_checks_prereg_before_first_write
+    - |-
+      uv run python -B - <<'PY'
+      from collections import Counter
+      import json
+      from pathlib import Path
+      import numpy as np
+      from ml.dataset.schema import SHARD_FIELDS, file_sha256
+      from sim2d.scenario import seed_for_split
+      from tools.dod import check_ccr05_prereg
+
+      root = Path("data/d2")
+      manifest = json.loads((root / "manifest.json").read_text())
+      assert isinstance(manifest["provenance"], dict)
+      check_ccr05_prereg(require_empty=False, run=manifest["provenance"])
+      assert manifest["splits"].keys() == {"train"}
+      assert (manifest["sigma_delta_rad"], manifest["window_ticks"]) == (0.08, 10)
+      def rows(path):
+          return [json.loads(line) for line in path.read_text().splitlines()]
+      d0 = [r for r in rows(Path("data/d0/episodes.jsonl")) if r["split"] == "train"]
+      original = {r["ep_id"]: r for r in d0}
+      episodes = rows(root / "episodes.jsonl")
+      accepted = {r["ep_id"]: r for r in episodes}
+      assert len(accepted) == len(episodes) == 649
+      assert Counter(r["N"] for r in episodes) == {1:350, 2:120, 3:84, 4:49, 5:46}
+      attempts = rows(root / "attempts.jsonl")
+      seen, collected = set(), set()
+      replacement_index = 0
+      for n in range(1, 6):
+          group = [r for r in attempts if r["N"] == n]
+          initial = [r["ep_id"] for r in d0 if r["N"] == n]
+          assert [r["ep_id"] for r in group[:len(initial)]] == initial
+          for j, r in enumerate(group):
+              seed = r["ep_id"]
+              assert seed not in seen and seed == seed_for_split("train", r["split_index"])
+              if j >= len(initial):
+                  while seed_for_split("train", replacement_index) in original:
+                      replacement_index += 1
+                  assert seed == seed_for_split("train", replacement_index)
+                  replacement_index += 1
+              else:
+                  for key in ("d_min_nom", "S_prox", "S_N", "S_sigma", "C"):
+                      assert r["nominal"][key] == original[seed][key]
+              seen.add(seed)
+              nominal_ok = r["nominal"]["admitted"]
+              perturbed = r["collection"]
+              assert (perturbed is not None) == nominal_ok
+              ok = nominal_ok and perturbed["admitted"] and not perturbed["collisions"]
+              assert r["accepted"] == ok and (seed in accepted) == ok
+              if ok:
+                  assert accepted[seed]["N"] == n and accepted[seed]["C"] == r["nominal"]["C"]
+                  collected.add(seed)
+              else:
+                  assert r["reason"]
+      assert collected == accepted.keys() and len(seen) == len(attempts)
+      counts = Counter()
+      total, squares = np.zeros(56), np.zeros(56)
+      for path in sorted((root / "train").glob("shard_*.npz")):
+          with np.load(path, allow_pickle=False) as shard:
+              assert set(shard.files) == set(SHARD_FIELDS)
+              obs = shard["obs56"].astype(np.float64)
+              assert all(len(shard[k]) == len(obs) for k in SHARD_FIELDS)
+              ids = shard["ep_id"]
+              counts.update(ids.tolist())
+              for seed in np.unique(ids):
+                  assert np.all(shard["C"][ids == seed] == np.float32(accepted[seed]["C"]))
+              total += obs.sum(axis=0)
+              squares += np.square(obs).sum(axis=0)
+      assert counts == {seed: r["n_frames"] for seed, r in accepted.items()}
+      norm = json.loads((root / "norm.json").read_text())
+      mean = total / counts.total()
+      np.testing.assert_allclose(norm["mean"], mean)
+      np.testing.assert_allclose(norm["std"], np.sqrt(np.maximum(0, squares/counts.total() - mean**2)), atol=1e-8)
+      for name, digest in manifest["file_sha256"].items():
+          assert file_sha256(root / name) == digest
+      PY
+
+CCR05-03:
+  title: "E1-v2 și auditul celor 15 antrenări"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/train_bc.py
+    - thesis/ml/models/policy.py
+    - thesis/ml/curriculum/batches.py
+    - thesis/experiments/e1_curriculum/*e1_v2*.py
+    - thesis/tests/ml/*e1_v2*.py
+    - thesis/runs/e1_v2/**
+  commands:
+    - |-
+      uv run pytest -q tests/ml/test_train_e1_v2.py::test_checkpoint_and_onnx_apply_train_norm_then_mask_3 \
+        tests/ml/test_train_e1_v2.py::test_consumption_log_matches_optimizer_inputs
+    - |-
+      uv run python -B - <<'PY'
+      import json
+      from pathlib import Path
+      import numpy as np
+      from ml.curriculum.batches import build_batch_plans
+      from ml.dataset.schema import file_sha256
+      from tools.dod import check_ccr05_prereg
+
+      root = Path("runs/e1_v2")
+      rows = json.loads((root / "training.json").read_text())["runs"]
+      assert len(rows) == 15
+      manifest = file_sha256(Path("data/d2/manifest.json"))
+      for seed in range(5):
+          plans = build_batch_plans("data/d2", batch_seed=seed)
+          triplet = [r for r in rows if r["seed"] == seed]
+          assert {r["regime"] for r in triplet} == plans.keys()
+          assert len({r["initial_weights_sha256"] for r in triplet}) == 1
+          assert all(len(r["initial_weights_sha256"]) == 64 for r in triplet)
+          assert len({r["batch_multiset_hash"] for r in triplet}) == 1
+          for r in triplet:
+              assert isinstance(r["provenance"], dict)
+              check_ccr05_prereg(require_empty=False, run=r["provenance"])
+              assert r["manifest_sha256"] == manifest and r["masked_obs_indices"] == [3]
+              assert r["batch_seed"] == r["init_seed"] == seed
+              plan = plans[r["regime"]]
+              L, U = plan.phase1_end_update, plan.total_updates
+              assert (r["phase1_end_update"], r["U"]) == (L, U) and U == 3*L
+              assert r["checkpoints"] == [round(k*U/10) for k in range(1, 11)]
+              consumed = np.load(root / r["consumed_indices"], allow_pickle=False)
+              assert consumed.shape == (U, 256) and consumed.size == 256*U
+              assert np.issubdtype(consumed.dtype, np.integer)
+              assert np.unique(consumed[:L]).size == 256*L
+              np.testing.assert_array_equal(consumed[L:2*L], consumed[2*L:])
+              np.testing.assert_array_equal(consumed, plan.batches)
+              assert r["batch_multiset_hash"] == plan.batch_multiset_hash
+      PY
+
+CCR05-04:
+  title: "Rollout E1-v2 și E2, RQ1 și G-BC"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/ml/eval/rollout.py
+    - thesis/sim2d/collision.py
+    - thesis/sim2d/sim.py
+    - thesis/experiments/e1_curriculum/*e1_v2*.py
+    - thesis/tests/ml/*e1_v2*.py
+    - thesis/runs/e1_v2/**
+    - thesis/results/e1_v2/**
+  commands:
+    # Integration test at the official entry point: inject ordered sentinel IDs at the loader,
+    # forbid selection, and observe the IDs reaching the expert and policy rollout calls.
+    - |-
+      uv run pytest -q tests/ml/test_eval_e1_v2.py::test_official_runner_consumes_loader_ids_without_selection
+    - |-
+      uv run python -B - <<'PY'
+      import json
+      from pathlib import Path
+      import numpy as np
+      from tools.dod import check_ccr05_prereg
+
+      summary = json.loads(Path("results/e1_v2/summary.json").read_text())
+      runs = json.loads(Path("runs/e1_v2/training.json").read_text())["runs"]
+      trained = {(r["regime"], r["seed"]): r for r in runs}
+      policies = {(r, s) for r in ("Curriculum", "Uniform", "Anti") for s in range(5)}
+      assert trained.keys() == policies and len(runs) == 15
+      L = runs[0]["phase1_end_update"]
+      U = 3*L
+      assert all((r["phase1_end_update"], r["U"]) == (L, U) for r in runs)
+      curves = {}
+      blocks = summary["evaluations"]
+      check_ccr05_prereg(require_empty=False, run=summary["provenance"], evaluations=blocks)
+      expected = {("expert", None, split, None) for split in ("rollout_eval", "heldout_n10")}
+      for regime, seed in policies:
+          expected.add((regime, seed, "heldout_n10", U))
+          expected.update((regime, seed, "rollout_eval", u) for u in {L, *(round(k*U/10) for k in range(1,11))})
+      by_key = {(b["regime"], b["policy_seed"], b["split"], b["update"]): b for b in blocks}
+      assert by_key.keys() == expected and len(blocks) == len(expected)
+      for (regime, seed, split, u), block in by_key.items():
+          for n in ((2, 5) if split == "rollout_eval" else (10,)):
+              expert = by_key["expert", None, split, None]["episodes"]
+              pairs = [(r, e) for r, e in zip(block["episodes"], expert, strict=True) if r["n_agents"] == n]
+              size = len(pairs)
+              assert size == (80 if n == 10 else 50)
+              metrics = block["by_n"][str(n)]
+              assert metrics["episodes"] == size
+              def rate(predicate):
+                  return sum(predicate(row) for row, _ in pairs) / size
+              for field in ("physical_success", "admissibility_violation", "deadlock", "timeout"):
+                  assert all(type(row[field]) is bool for row, _ in pairs)
+                  np.testing.assert_allclose(metrics[field], rate(lambda row: row[field]))
+              np.testing.assert_allclose(metrics["success_and_admissible"],
+                  rate(lambda r: r["physical_success"] and not r["admissibility_violation"]))
+              contacts = ("wall", "robot_robot", "simultaneous")
+              assert all(r["first_contact"] in (*contacts, None) for r, _ in pairs)
+              for kind in contacts:
+                  np.testing.assert_allclose(metrics["first_contact"][kind], rate(lambda r: r["first_contact"] == kind))
+              times = [r["finish_time"]/e["finish_time"] for r,e in pairs if r["physical_success"] and e["physical_success"]]
+              assert metrics["eligible_pairs"] == len(times)
+              if times:
+                  np.testing.assert_allclose(metrics["normalized_time"], np.mean(times))
+              else:
+                  assert metrics["normalized_time"] is None
+              curves[regime, seed, split, u, n] = metrics["physical_success"]
+
+      def success(regime, seed, update):
+          return curves[regime, seed, "rollout_eval", update, 5]
+      delta = np.array([100*(success("Curriculum", s, L) - success("Uniform", s, L)) for s in range(5)])
+      samples = np.random.default_rng(0).integers(0, 5, size=(10000, 5))
+      lo, hi = np.percentile(delta[samples].mean(axis=1), [2.5, 97.5])
+      primary = summary["primary_contrast"]
+      np.testing.assert_allclose(primary["by_seed_pp"], delta)
+      np.testing.assert_allclose(primary["mean_pp"], delta.mean())
+      np.testing.assert_allclose(primary["ci95_pp"], [lo, hi])
+      assert primary["verdict"] == ("avantaj" if lo > 0 else "dezavantaj" if hi < 0 else "neconcludent")
+      expert = success("expert", None, None)
+      gate = summary["G-BC"]
+      if expert:
+          ratio = np.mean([success("Uniform", s, U) for s in range(5)]) / expert
+          np.testing.assert_allclose(gate["ratio"], ratio)
+          assert gate["verdict"] == ("DAgger: CUT" if ratio >= 0.80 else "PARKED-E1")
+      else:
+          assert gate["ratio"] is None and gate["verdict"] == "neevaluabilă"
+      PY
