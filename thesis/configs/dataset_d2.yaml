@@ -1,0 +1,6 @@
+dataset_id: d2
+sigma_delta_rad: 0.08
+window_ticks: 10
+frames_per_shard: 50000
+splits:
+  train: {1: 350, 2: 120, 3: 84, 4: 49, 5: 46}
