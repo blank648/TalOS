@@ -82,3 +82,38 @@ class PolicyNet(nn.Module):
     def forward(self, obs56: Tensor) -> Tensor:
         logits = self.layers(obs56)
         return torch.stack((logits[..., 0].sigmoid(), logits[..., 1].tanh()), dim=-1)
+
+
+class RawObsPolicy(nn.Module):
+    """Map raw obs56 to physical actions using the training transform."""
+
+    def __init__(
+        self, model: PolicyNet, norm: Normalization, masked_obs_indices: Sequence[int] = (),
+    ) -> None:
+        super().__init__()
+        self.model = model
+        self.norm = norm
+        self.masked_obs_indices = normalize_masked_obs_indices(masked_obs_indices)
+
+    def forward(self, obs56: Tensor) -> Tensor:
+        obs = preprocess_obs(obs56, self.norm, self.masked_obs_indices)
+        return denormalize_actions(self.model(obs), self.norm)
+
+    @classmethod
+    def from_checkpoint(cls, path: str | Path) -> "RawObsPolicy":
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+        if checkpoint.get("obs_transform_version", OBS_TRANSFORM_VERSION) != OBS_TRANSFORM_VERSION:
+            raise ValueError(f"{path}: unsupported observation transform")
+        model = PolicyNet().float()
+        model.load_state_dict(checkpoint["model_state_dict"])
+        return cls(model, checkpoint["norm"], checkpoint.get("masked_obs_indices", ())).eval()
+
+    def export_onnx(self, path: str | Path) -> None:
+        """Export the raw-observation policy with a dynamic batch dimension."""
+        parameter = next(self.model.parameters())
+        torch.onnx.export(
+            self, parameter.new_zeros((1, 56)), str(path),
+            input_names=["obs56"], output_names=["actions"],
+            dynamic_axes={"obs56": {0: "batch"}, "actions": {0: "batch"}},
+            opset_version=17, dynamo=False,
+        )

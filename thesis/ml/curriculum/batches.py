@@ -38,6 +38,7 @@ class BatchPlan:
     batch_multiset_hash: str
     batch_sequence_hash: str
     omitted_batches: tuple[int, int, int] = (0, 0, 0)
+    third_dropped_frames: tuple[int, ...] = ()
 
     @property
     def total_updates(self) -> int:
@@ -124,6 +125,7 @@ def build_batch_plans(
 
     rng = np.random.Generator(np.random.PCG64(batch_seed))
     thirds = []
+    remainders = []
     for group in (
         episode_ids[:easy_end], episode_ids[easy_end:medium_end], episode_ids[medium_end:]
     ):
@@ -131,7 +133,8 @@ def build_batch_plans(
         rng.shuffle(indices)
         usable = len(indices) // BATCH_SIZE * BATCH_SIZE
         thirds.append(indices[:usable].reshape(-1, BATCH_SIZE))
-    dropped_frames = shard_offsets[-1] - sum(third.size for third in thirds)
+        remainders.append(len(indices) - usable)
+    dropped_frames = sum(remainders)
     omitted_batches = (0, 0, 0)
     if max_third_batches is not None:
         easy_available, medium_available, hard_available = map(len, thirds)
@@ -180,5 +183,6 @@ def build_batch_plans(
             batch_multiset_hash=batch_multiset_hash,
             batch_sequence_hash=sha256(batches.astype("<i8", copy=False).tobytes()).hexdigest(),
             omitted_batches=omitted_batches,
+            third_dropped_frames=tuple(remainders),
         )
     return plans

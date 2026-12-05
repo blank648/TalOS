@@ -3,12 +3,14 @@
 import argparse
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Lock
 
 import numpy as np
+from numpy.typing import NDArray
 import torch
 from torch import Tensor, nn
 
@@ -61,17 +63,16 @@ def _deterministic_training() -> Iterator[None]:
 def _training_updates(
     plan: BatchPlan,
     norm: Normalization,
-    seed: int,
+    model: PolicyNet,
     masked_obs_indices: tuple[int, ...],
     stop_update: int,
-) -> Iterator[tuple[int, PolicyNet, float]]:
+    consumed_indices: NDArray[np.int64] | None = None,
+) -> Iterator[tuple[int, float]]:
     obs56, actions = _load_frames(plan)
     obs56 = preprocess_obs(obs56, norm, masked_obs_indices)
     targets = normalize_actions(actions, norm)
     batches = torch.from_numpy(plan.batches[:stop_update].copy())
 
-    torch.manual_seed(seed)
-    model = PolicyNet().float()
     optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     criterion = nn.MSELoss()
     for update, indices in enumerate(batches, start=1):
@@ -79,7 +80,9 @@ def _training_updates(
         loss = criterion(model(obs56[indices]), targets[indices])
         loss.backward()
         optimizer.step()
-        yield update, model, loss.item()
+        if consumed_indices is not None:
+            consumed_indices[update - 1] = indices.numpy()
+        yield update, loss.item()
 
 
 def _fit(
@@ -89,11 +92,35 @@ def _fit(
     regime: str,
     seed: int,
     masked_obs_indices: tuple[int, ...] = (),
+    *,
+    record_audit: bool = False,
 ) -> dict:
     checkpoints = []
     losses = []
     checkpoint_updates = set(plan.checkpoint_updates)
-    for update, model, loss in _training_updates(plan, norm, seed, masked_obs_indices, plan.total_updates):
+    torch.manual_seed(seed)
+    model = PolicyNet().float()
+    audit = {}
+    consumed_indices = None
+    if record_audit:
+        if not 0 < plan.phase1_end_update <= plan.total_updates:
+            raise ValueError("the training audit requires a nonempty Phase 1")
+        checkpoint_updates.add(plan.phase1_end_update)
+        weights = sha256()
+        for value in model.state_dict().values():
+            weights.update(value.detach().numpy().astype("<f4", copy=False).tobytes())
+        consumed_indices = np.empty_like(plan.batches, dtype=np.int64)
+        audit = dict(
+            init_seed=seed,
+            batch_seed=seed,
+            initial_weights_sha256=weights.hexdigest(),
+            consumed_indices="consumed_indices.npy",
+            third_dropped_frames=list(plan.third_dropped_frames),
+            third_batch_counts=list(plan.third_batch_counts),
+        )
+    for update, loss in _training_updates(
+        plan, norm, model, masked_obs_indices, plan.total_updates, consumed_indices,
+    ):
         losses.append(loss)
 
         if update in checkpoint_updates:
@@ -107,6 +134,8 @@ def _fit(
             )
             checkpoints.append(dict(update=update, path=filename))
 
+    if consumed_indices is not None:
+        np.save(output_dir / audit["consumed_indices"], consumed_indices, allow_pickle=False)
     return dict(
         regime=regime,
         seed=seed,
@@ -120,6 +149,7 @@ def _fit(
         batch_sequence_hash=plan.batch_sequence_hash,
         checkpoints=checkpoints,
         loss=losses,
+        **audit,
     )
 
 
@@ -144,7 +174,9 @@ def replay_boundary_model(
         references.setdefault(update, []).append((path, checkpoint))
 
     with _deterministic_training():
-        for update, model, _ in _training_updates(plan, norm, seed, mask, plan.phase1_end_update):
+        torch.manual_seed(seed)
+        model = PolicyNet().float()
+        for update, _ in _training_updates(plan, norm, model, mask, plan.phase1_end_update):
             for path, checkpoint in references.get(update, ()):
                 expected = checkpoint["model_state_dict"]
                 actual = model.state_dict()
@@ -167,8 +199,9 @@ def train_bc(
     seed: int,
     masked_obs_indices: Sequence[int] = (),
     max_third_batches: tuple[int, int, int] | None = None,
+    record_audit: bool = False,
 ) -> dict:
-    """Train on CPU and write checkpoints and summary.json to a new or empty run directory."""
+    """Train on CPU, optionally recording consumed rows and the Phase 1 checkpoint."""
     if regime not in REGIMES:
         raise ValueError(f"unknown CUR-1 regime: {regime!r}")
     mask = normalize_masked_obs_indices(masked_obs_indices)
@@ -184,7 +217,7 @@ def train_bc(
         run_dir = Path(staging) / "run"
         run_dir.mkdir()
         with _deterministic_training():
-            summary = _fit(plan, norm, run_dir, regime, seed, mask)
+            summary = _fit(plan, norm, run_dir, regime, seed, mask, record_audit=record_audit)
         (run_dir / "summary.json").write_text(
             json.dumps(summary, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
