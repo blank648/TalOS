@@ -6,6 +6,7 @@ from enum import StrEnum
 from hashlib import sha256
 from itertools import combinations, pairwise
 from struct import pack
+from typing import Literal
 
 import numpy as np
 from numpy.random import SeedSequence, default_rng
@@ -47,6 +48,7 @@ class PolicyContext:
 
 
 PolicyFn = Callable[[VehicleState, NDArray[np.float64], PolicyContext], tuple[float, float]]
+ContactKind = Literal["wall", "robot_robot", "simultaneous"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +88,7 @@ class EpisodeResult:
     outcomes: dict[int, Status]
     admission_failure: AdmissionFailure | None
     rejections: int = 0
+    first_contact: ContactKind | None = None
 
     @property
     def admitted(self) -> bool:
@@ -323,14 +326,17 @@ class _Simulation:
         context = PolicyContext(tick, agent.agent_id, agent.route, self.world, lease, snapshot, leader)
         return self.policy_fn(agent.vehicle.state, obs, context)
 
-    def _finish_tick(self, active: list[_Agent], traffic: list[_Agent]) -> None:
+    def _finish_tick(self, active: list[_Agent], traffic: list[_Agent]) -> ContactKind | None:
         boxes = _footprints(traffic, self.world)
         collided = {agent.agent_id for agent in active
                     if any(obb_intersects_segment(boxes[agent.agent_id], segment)
                            for segment in self.world.static_segments)}
+        wall_contact = bool(collided)
+        robot_contact = False
         for (first, box_a), (second, box_b) in combinations(boxes.items(), 2):
             if obb_intersects_obb(box_a, box_b):
                 collided.update((first, second))
+                robot_contact = True
 
         for agent in active:
             if agent.agent_id in collided:
@@ -340,9 +346,14 @@ class _Simulation:
             elif _crossed_exit_line(agent, self.world):
                 agent.status = Status.SUCCESS
 
+        if wall_contact:
+            return "simultaneous" if robot_contact else "wall"
+        return "robot_robot" if robot_contact else None
+
     def run(self, *, stop_on_rejection: bool) -> EpisodeResult:
         frames = []
         failure = None
+        first_contact = None
         stationary_ticks = 0
         for tick in range(self.max_ticks):
             traffic = [agent for agent in self.agents.values() if agent.status != Status.SUCCESS]
@@ -369,7 +380,9 @@ class _Simulation:
             for agent in active:
                 agent.previous_pose = agent.pose
                 agent.vehicle.step(*commands[agent.agent_id])
-            self._finish_tick(active, traffic)
+            contact = self._finish_tick(active, traffic)
+            if first_contact is None:
+                first_contact = contact
 
             remaining = [agent for agent in active if agent.status == Status.ACTIVE]
             if remaining and all(agent.vehicle.state.v_act < self.world.vehicle.v_eps for agent in remaining):
@@ -392,7 +405,8 @@ class _Simulation:
                 break
 
         return EpisodeResult(self.scenario, tuple(frames),
-                             {agent.agent_id: agent.status for agent in self.agents.values()}, failure)
+                             {agent.agent_id: agent.status for agent in self.agents.values()}, failure,
+                             first_contact=first_contact)
 
 
 def run_episode(scenario: Scenario, policy_fn: PolicyFn | None = None) -> EpisodeResult:

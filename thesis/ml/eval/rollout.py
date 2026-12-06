@@ -2,9 +2,11 @@
 
 from collections import defaultdict
 from collections.abc import Sequence
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import Executor, ProcessPoolExecutor
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import lru_cache
+from itertools import repeat
 from math import isclose
 from multiprocessing import get_context
 from numbers import Integral
@@ -27,7 +29,7 @@ from ml.models.policy import (
 from sim2d.expert import expert_command
 from sim2d.params import load_vehicle_params
 from sim2d.scenario import Scenario, sample_scenario, seed_ranges
-from sim2d.sim import EpisodeResult, PolicyContext, PolicyFn, Status, run_episode
+from sim2d.sim import ContactKind, EpisodeResult, PolicyContext, PolicyFn, Status, run_episode
 from sim2d.vehicle import Command, Vehicle, VehicleState
 
 
@@ -53,6 +55,18 @@ class EpisodeMetrics:
 class AdmittedScenario:
     scenario: Scenario
     expert: EpisodeMetrics
+
+
+@dataclass(frozen=True, slots=True)
+class FixedEpisodeMetrics:
+    n_agents: int
+    seed: int
+    physical_success: bool
+    admissibility_violation: bool
+    deadlock: bool
+    timeout: bool
+    first_contact: ContactKind | None
+    finish_time: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,9 +150,13 @@ def _allowed_seeds(split: str, allow_heldout_n10: bool) -> range:
     return seed_ranges()[split]
 
 
-def _episode_metrics(result: EpisodeResult, dt: float, expert: EpisodeMetrics | None = None) -> EpisodeMetrics:
+def _finish_time(result: EpisodeResult, dt: float) -> float | None:
     # SIM-1 reports a crossing after integrating the zero-based arrival tick.
-    last_arrival = (result.ticks[-1].tick + 1) * dt if result.success else None
+    return (result.ticks[-1].tick + 1) * dt if result.success else None
+
+
+def _episode_metrics(result: EpisodeResult, dt: float, expert: EpisodeMetrics | None = None) -> EpisodeMetrics:
+    last_arrival = _finish_time(result, dt)
     expert_time = last_arrival if expert is None else expert.last_arrival_time
     ratio = last_arrival / expert_time if last_arrival is not None and expert_time is not None else None
     return EpisodeMetrics(
@@ -209,6 +227,56 @@ class _ModelPolicy:
         actions = self.model(preprocess_obs(obs, self.norm, self.masked_obs_indices))
         v_cmd, delta_cmd = denormalize_actions(actions, self.norm).tolist()
         return v_cmd, delta_cmd
+
+
+def _checkpoint_policy(path: str | Path) -> _ModelPolicy:
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    with torch.device("meta"):
+        model = PolicyNet()
+    model.load_state_dict(checkpoint["model_state_dict"], assign=True)
+    return _ModelPolicy(model, checkpoint["norm"], checkpoint.get("masked_obs_indices", ()))
+
+
+@lru_cache(maxsize=1)
+def _fixed_policy(checkpoint: Path, checkpoint_sha256: str) -> _ModelPolicy:
+    # Key the worker's most recent model by path and content identity.
+    return _checkpoint_policy(checkpoint)
+
+
+def _evaluate_fixed_episode(
+    scenario_id: tuple[int, int], checkpoint: Path | None, checkpoint_sha256: str | None,
+) -> FixedEpisodeMetrics:
+    n_agents, seed = scenario_id
+    policy = None if checkpoint is None else _fixed_policy(checkpoint, checkpoint_sha256)
+    result = run_episode(sample_scenario(seed, n_agents), policy_fn=policy)
+    return FixedEpisodeMetrics(
+        n_agents=len(result.scenario.agents), seed=result.scenario.episode_seed,
+        physical_success=result.success, admissibility_violation=not result.admitted,
+        deadlock=result.deadlock, timeout=Status.TIMEOUT in result.outcomes.values(),
+        first_contact=result.first_contact, finish_time=_finish_time(result, load_vehicle_params().dt),
+    )
+
+
+def evaluate_fixed_lot(
+    scenario_ids: Sequence[tuple[int, int]], checkpoint: Path | None, *,
+    split: str, checkpoint_sha256: str | None, executor: Executor,
+) -> tuple[FixedEpisodeMetrics, ...]:
+    """Replay every supplied (N, seed) exactly once, in order, without admission filtering.
+
+    Use a process executor with one Torch thread per worker. Pass no checkpoint
+    for an expert replay. SIM-1 records admission violations and continues.
+    """
+    seeds = _allowed_seeds(split, allow_heldout_n10=True)
+    if not scenario_ids:
+        raise ValueError("Fixed-lot evaluation requires scenario IDs")
+    if (checkpoint is None) != (checkpoint_sha256 is None):
+        raise ValueError("A checkpoint and its digest must be supplied together")
+    for n_agents, seed in scenario_ids:
+        if not isinstance(seed, Integral) or seed not in seeds:
+            raise ValueError(f"seed {seed!r} is outside {split}")
+        if split == "heldout_n10" and n_agents != 10:
+            raise ValueError("heldout_n10 requires N=10")
+    return tuple(executor.map(_evaluate_fixed_episode, scenario_ids, repeat(checkpoint), repeat(checkpoint_sha256)))
 
 
 def _expert_on_state(state: VehicleState, context: PolicyContext, rng: Generator) -> Command:
@@ -386,11 +454,7 @@ def evaluate_policy(
             raise ValueError("an in-memory PolicyNet requires norm")
         policy = _ModelPolicy(deepcopy(policy), norm, masked_obs_indices)
     elif isinstance(policy, (str, Path)):
-        checkpoint = torch.load(policy, map_location="cpu", weights_only=True)
-        with torch.device("meta"):
-            model = PolicyNet()
-        model.load_state_dict(checkpoint["model_state_dict"], assign=True)
-        policy = _ModelPolicy(model, checkpoint["norm"], checkpoint.get("masked_obs_indices", ()))
+        policy = _checkpoint_policy(policy)
 
     diagnostics = None
     if policy is None and not collect_diagnostics:
