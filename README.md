@@ -1,25 +1,53 @@
-# TalOS & AEGIS — Workspace Licență & Proiect ICLP (Adrian Diaconescu)
+# TalOS — Navigație multi-robot cu Behavior Cloning și scut de siguranță
 
-Structură organizată conform **Variantei W1** și alocării de modele **Q1** (confirmate 15 nov 2026): **TalOS** desemnează sistemul autonom de licență (`thesis/` + `workspace/`), iar **AEGIS** desemnează modulul formal de siguranță și proiectul opțional ICLP (`iclp/`).
+Lucrare de licență: **Adrian Diaconescu**  
+Coordonator: **Prof. dr. Radu Tudor Ionescu**
 
-## Harta spațiului
+**TalOS** studiază navigarea autonomă a unei flote de roboți cu cinematică Ackermann într-o zonă comună de conflict, combinând antrenarea prin *Behavior Cloning* (BC) cu un curriculum bazat pe dificultatea scenariilor (`CUR-1`), colectare perturbată DART și un scut determinist de siguranță în ROS 2 (`AEGIS`). Obiectivul este separarea curată între politica neuronală de control, estimarea odometriei și garanțiile de siguranță în buclă închisă.
 
-| Cale | Rol & Conținut | Cine are drept de editare |
-| :--- | :--- | :--- |
-| `DECIZII.md` | Jurnalul unic al deciziilor luate și milestone-urilor | Consultant Strategic (`Orchestrator` / împreună cu Adrian) |
-| `PROPUNERE_ARHITECTURA.md` / `.html` | Propunerea tehnică & ML (`ML-1`, v0.3.1) pentru Prof. Ionescu | Consultant Strategic |
-| `ALTERNATIVE_ARHITECTURA.md` | Alternativele evaluate și impactul lor pe experimentele `E1`–`E5` | Consultant Strategic |
-| `GHID_SPIKE_MEDIU.md` | Protocol setup Docker/OrbStack ROS 2 Humble pe Mac M3 Pro | Consultant Strategic |
-| `RED_TEAM_CRITIQUE.md`, `RED_TEAM_FOLLOWUP.md` | Rapoartele adversariale generate de Codex (`gpt-6-astra`) | Codex (`gpt-6-astra` — Red Team) |
-| `iclp/` (**AEGIS**) | Sub-workspace izolat pentru proiectul opțional ICLP (PlusCal/TLA+, C++20, Rust/Loom, referat) | **Codex (`gpt-6-astra` Arhitect + `gpt-6.1-sol` Executant)** *(doar în `iclp/`)* |
-| `thesis/` (**TalOS Core**) | Sub-workspace izolat pentru simulatorul 2D Ackermann, PyTorch (`ML-1`) și scripturi `E1`–`E5` | **Opus 5.5 — Arhitect Licență** + PM (`Sonnet`/`Argon`) + CLI *(doar în `thesis/` și `workspace/src/`)* |
-| `workspace/` | Workspace `colcon` ROS 2 Humble montat în containerul din `docker/` (`safety_shield` împachetează `iclp/cpp_shield/`) | **Opus 5.5 — Arhitect Licență** + CLI |
-| `sa_labs/` *(sync săptămânal ROG → GitHub → Mac)* | Laboratoarele *Sisteme Autonome* organizate curat (fără `Remus03/sa`) + `HARDWARE_AND_ROS2_CONTEXT.md` | Sync de pe ROG Strix (read-only pentru `TalOS`) |
-| `docker/` | `Dockerfile` și `docker-compose.yml` pentru mediul ROS 2 Humble pe `arm64` | Consultant / Arhitect Licență |
+---
 
-## Fluxul de lucru între agenți (`Q1`)
+## Stadiu curent (`C2+`, decembrie 2026)
 
-1. **Consultant Strategic (această conversație):** arbitrează deciziile, menține `DECIZII.md` și filtrează recomandările între agenți.
-2. **Codex Red Team (`gpt-6-astra` în `TalOS/`):** a livrat `RED_TEAM_CRITIQUE.md` și `RED_TEAM_FOLLOWUP.md` înainte de predarea către Arhitecți.
-3. **AEGIS / ICLP (`iclp/`) — 100% Codex (`gpt-6-astra` Arhitect + `gpt-6.1-sol` Executant):** rulează independent din 15 nov pentru go/no-go pe 20 nov (economisind 100% din quota Antigravity Claude).
-4. **TalOS / Licență (`thesis/` + `workspace/`) — `Opus 5.5 High` Arhitect $\to$ PM (`Sonnet` / `Argon`) $\to$ CLI Executors (`agy cli` / `codex` / `claude code cli`):** arhitectura și metodologia PM se stabilesc după refresh-ul de cotă de joi (19 nov), cu contextul din `sa_labs/`.
+După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), intervenția **`D2` (`DART` cu $\sigma_\delta = 0{,}08\text{ rad}$ + mască `[3]` pe comanda anterioară de viteză, cu `v̂x` activ)** a fost evaluată complet în protocolul preregistrat **`CCR-05`** (`15` rulări: `3` regimuri × `5` semințe) pe benchmark-ul istoric înghețat (`50` scenarii `N=2` + `50` scenarii `N=5`):
+
+- **Succes fizic la final (`N=5`, `u=3603`):** **84,00%** (`Curriculum`), **88,00%** (`Uniform`), **85,20%** (`Anti`), față de **100,00%** expert (`N=2`: `97,60–98,80%`).
+- **Poarta `G-BC` (`DAgger: CUT`):** raportul `Uniform / expert` la `N=5, u=3603` este **`0,88 ≥ 0,80`**.
+- **Contrastul primar `RQ1` (`Curriculum − Uniform`, `N=5, u=1201`):** medie **`+8,40 pp`**, IC 95% bootstrap pereche **`[−14,00, +35,20] pp`** (diferențe pe semințe `+22, −2, +56, −20, −14 pp`) → **neconcludent** statistic pe cele 5 semințe.
+- **Limitări identificate:**
+  - La `N=5, u=3603`, **`17,60–21,60%`** dintre episoade au încălcare de admisibilitate (`succes ∧ admisibil` = `64,00–69,20%`).
+  - La generalizarea *zero-shot* pe `N=10` (`80` scenarii `heldout_n10`), succesul fizic este **`21,25–29,25%`**, dominat de prime contacte **robot–robot** (`67,50–73,75%`).
+
+### Progresie experimentală (`N=5` pe `PolicyNet`)
+
+| Etapă | Set de date & mască | Succes fizic (`N=5`) | Diagnostic principal |
+|---|---|---:|---|
+| `C1` · Baseline | `D0`, `[]` | `0,0%` | `98,8%` deadlock (inerție cauzală la pornire din cadre `pre-start_delay` + `obs[3]`) |
+| `C2` · `CCR-04` | `D1`, `[3]` | `0,0%` | Pornire deblocată (`61,8%`), dar `100%` coliziuni cu peretele (*covariate shift*) |
+| **`C2+` · `CCR-05`** | **`D2` (`DART 0,08`) + `[3]`** | **`84,00–88,00%`** | Coliziuni cu peretele reduse la `0,8–1,2%`; eșecul rămas devine **robot–robot** (`10,8–15,2%`) |
+
+![Curbe de învățare E1-v2](thesis/results/e1_v2/success_vs_updates.png)
+
+**Documente principale:**
+- [Raportul complet `CCR05-04` (`E1-v2` și `E2`)](thesis/results/e1_v2/report.md)
+- [Protocolul preînregistrat `CCR-05`](thesis/experiments/e1_curriculum/prereg_ccr05.md)
+- [Rapoartele de etapă (`thesis/reports/`)](thesis/reports/)
+
+---
+
+## Structura repository-ului
+
+| Director | Rol |
+|---|---|
+| [`thesis/`](thesis/) | Simulator 2D Ackermann (`sim2d/`), pipeline `DATA-1` / `CUR-1` / `PolicyNet` (`ml/`), experimente `E0`–`E2` și verificări `DoD` |
+| [`workspace/`](workspace/) | Workspace ROS 2 Humble (`talos_core` C++20, `obs_builder`, `safety_shield`, `talos_bringup`) |
+| [`iclp/`](iclp/) | Nucleul formal de siguranță **AEGIS** (specificație PlusCal/TLA+ și implementare C++20) |
+| [`docker/`](docker/) | Mediu reproductibil ROS 2 Humble (`Dockerfile`, `docker-compose.yml`) |
+
+---
+
+## Următorii pași
+
+1. **Diagnostic admisibilitate (`C3`):** clasificarea exactă a celor `~17,6–21,6%` încălcări de admisibilitate la `N=5`.
+2. **`E3` · `Teacher-1a`:** politică cu atenție pe vecini pentru reducerea conflictelor robot–robot la `N=5` și `N=10`.
+3. **Integrare `AEGIS` în ROS 2 + `ONNX` (`E5`):** conectarea politicii exportate din `D2` cu scutul de siguranță `AEGIS` în buclă închisă.
