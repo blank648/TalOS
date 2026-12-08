@@ -1,0 +1,4476 @@
+{
+  "split": "rollout_eval",
+  "n_agents": 5,
+  "update": 3603,
+  "masked_obs_indices": [
+    3
+  ],
+  "dart_noise": false,
+  "horizon_ticks": 3750,
+  "horizon_seconds": 75.0,
+  "reference_sha256": "e2672eb2fbbd32f4651259e5b9fbc8d6830dc199046b8938a7dedb8e51606b6f",
+  "norm_sha256": "5f0cefaf9305a4ba6004b9bfe1113ea17d4c4e9471f04feb7f6e7be233966fcb",
+  "scenarios_sha256": "b6dbc8a142124795efd7247acf91be94ab1e6a9bd53691318741b82927ac8224",
+  "by_regime": {
+    "Uniform": {
+      "episodes": 250,
+      "successes": 220,
+      "violations": 54,
+      "causes": {
+        "landmark_not_visible_only": 46,
+        "missing_neighbors_only": 8
+      },
+      "contact": {
+        "none": 51,
+        "after": 3
+      },
+      "no_contact_successes": 51,
+      "ticks_min_median_max": [
+        409,
+        595.5,
+        1668
+      ],
+      "horizon_thirds": {
+        "0": 49,
+        "1": 5
+      },
+      "ego_in_z1": 0,
+      "missing_counts": {
+        "0": 46,
+        "1": 8
+      },
+      "missing_heads": 8,
+      "blocked": 0,
+      "outside_range": 0
+    },
+    "Curriculum": {
+      "episodes": 250,
+      "successes": 210,
+      "violations": 52,
+      "causes": {
+        "landmark_not_visible_only": 43,
+        "missing_neighbors_only": 9
+      },
+      "contact": {
+        "none": 50,
+        "before": 1,
+        "after": 1
+      },
+      "no_contact_successes": 50,
+      "ticks_min_median_max": [
+        407,
+        542.5,
+        2160
+      ],
+      "horizon_thirds": {
+        "0": 47,
+        "1": 5
+      },
+      "ego_in_z1": 0,
+      "missing_counts": {
+        "0": 43,
+        "1": 9
+      },
+      "missing_heads": 9,
+      "blocked": 0,
+      "outside_range": 0
+    }
+  },
+  "total": {
+    "episodes": 500,
+    "successes": 430,
+    "violations": 106,
+    "causes": {
+      "landmark_not_visible_only": 89,
+      "missing_neighbors_only": 17
+    },
+    "contact": {
+      "none": 101,
+      "after": 4,
+      "before": 1
+    },
+    "no_contact_successes": 101,
+    "ticks_min_median_max": [
+      407,
+      547.5,
+      2160
+    ],
+    "horizon_thirds": {
+      "0": 96,
+      "1": 10
+    },
+    "ego_in_z1": 0,
+    "missing_counts": {
+      "0": 89,
+      "1": 17
+    },
+    "missing_heads": 17,
+    "blocked": 0,
+    "outside_range": 0
+  },
+  "policies": [
+    {
+      "regime": "Uniform",
+      "policy_seed": 0,
+      "checkpoint": "runs/e1_v2/policies/uniform_0/checkpoint_003603.pt",
+      "checkpoint_sha256": "b329613239f24a64a17f51a86a27ab3df1e92b680536723534970cf1677fedaf",
+      "verified_rates": {
+        "physical_success": 0.94,
+        "admissibility_violation": 0.2
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1201,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.32026666666666664,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1200,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 424,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.11306666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 420,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.7802938027332593,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 542,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.14453333333333335,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 540,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1007,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.26853333333333335,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1005,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1109,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.29573333333333335,
+            "first_contact": "robot_robot",
+            "contact_tick": 1899,
+            "contact_relative_to_failure": "after",
+            "scan_tick": 1105,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000065,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 529,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.14106666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 525,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.856783137117451,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 539,
+            "agent_id": 4,
+            "landmark_visible": true,
+            "missing_heads": [
+              2
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.14373333333333332,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 535,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 2,
+                "distance_m": 3.7827125843298144,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000073,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 957,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2552,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 955,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 448,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11946666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 445,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 419,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11173333333333334,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 415,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": false
+        }
+      ]
+    },
+    {
+      "regime": "Uniform",
+      "policy_seed": 1,
+      "checkpoint": "runs/e1_v2/policies/uniform_1/checkpoint_003603.pt",
+      "checkpoint_sha256": "bfdc6bb65f157cb7ffdbfc7f97bbc1425e4eca8b84b3553c51d2da3f1d0e0684",
+      "verified_rates": {
+        "physical_success": 0.78,
+        "admissibility_violation": 0.26
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 409,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.10906666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 405,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.775136804933613,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 453,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1208,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 450,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1065,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.284,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1065,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 994,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2650666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 990,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000023,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1050,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.28,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1050,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 546,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1456,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 545,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": false,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1408,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.37546666666666667,
+            "first_contact": "wall",
+            "contact_tick": 1970,
+            "contact_relative_to_failure": "after",
+            "scan_tick": 1405,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 947,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.25253333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 945,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000069,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 513,
+            "agent_id": 4,
+            "landmark_visible": true,
+            "missing_heads": [
+              2
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.1368,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 510,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 2,
+                "distance_m": 3.7817174790020807,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000073,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 427,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.11386666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 425,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.7773951263228764,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 479,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12773333333333334,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 475,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 874,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.23306666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 870,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 422,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11253333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 420,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": false
+        }
+      ]
+    },
+    {
+      "regime": "Uniform",
+      "policy_seed": 2,
+      "checkpoint": "runs/e1_v2/policies/uniform_2/checkpoint_003603.pt",
+      "checkpoint_sha256": "29f510dffb014b41adc5f3e552f67893739ae51df7a181b9fb5f77b174239a8d",
+      "verified_rates": {
+        "physical_success": 0.84,
+        "admissibility_violation": 0.18
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000003,
+          "physical_success": false,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 429,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.1144,
+            "first_contact": "robot_robot",
+            "contact_tick": 831,
+            "contact_relative_to_failure": "after",
+            "scan_tick": 425,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.7052713369900134,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1473,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.3928,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1470,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1062,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2832,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1060,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1037,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.27653333333333335,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1035,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 549,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1464,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 545,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1027,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.27386666666666665,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1025,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 506,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.13493333333333332,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 505,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000073,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 480,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.128,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 480,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 422,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11253333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 420,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": false
+        }
+      ]
+    },
+    {
+      "regime": "Uniform",
+      "policy_seed": 3,
+      "checkpoint": "runs/e1_v2/policies/uniform_3/checkpoint_003603.pt",
+      "checkpoint_sha256": "f9898c328e1f209cc083184976792ff979de7c28bfbaa662b0b368a8c94e0cd5",
+      "verified_rates": {
+        "physical_success": 0.9,
+        "admissibility_violation": 0.24
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1609,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.42906666666666665,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1605,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 459,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1224,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 455,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1061,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2829333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1060,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1076,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2869333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1075,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 552,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1472,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 550,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1668,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.4448,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1665,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000041,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 970,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.25866666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 970,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 891,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2376,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 890,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000073,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 721,
+            "agent_id": 1,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.19226666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 720,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.692930909688911,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 454,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12106666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 450,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1369,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.36506666666666665,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1365,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 428,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11413333333333334,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 425,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": false
+        }
+      ]
+    },
+    {
+      "regime": "Uniform",
+      "policy_seed": 4,
+      "checkpoint": "runs/e1_v2/policies/uniform_4/checkpoint_003603.pt",
+      "checkpoint_sha256": "be0f16c2e013d77f8b46e5dcab7d62c4bcafe4077b26d97ed232ed1d56eaf765",
+      "verified_rates": {
+        "physical_success": 0.94,
+        "admissibility_violation": 0.2
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 458,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12213333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 455,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 541,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.14426666666666665,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 540,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 639,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1704,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 635,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000041,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 997,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.26586666666666664,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 995,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 514,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.13706666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 510,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000073,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 938,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2501333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 935,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000081,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 996,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2656,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 995,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 450,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 450,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 429,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1144,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 425,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 781,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.20826666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 780,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        }
+      ]
+    },
+    {
+      "regime": "Curriculum",
+      "policy_seed": 0,
+      "checkpoint": "runs/e1_v2/policies/curriculum_0/checkpoint_003603.pt",
+      "checkpoint_sha256": "d5986fb76fc3a1b30d4aa0ebb9a6a6051f500b7705a331c9396b9224bb5a411a",
+      "verified_rates": {
+        "physical_success": 0.82,
+        "admissibility_violation": 0.24
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 529,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.14106666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 525,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 418,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.11146666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 415,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.7684103934042237,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1007,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.26853333333333335,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1005,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 977,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.26053333333333334,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 975,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 861,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2296,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 860,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000023,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1010,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2693333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1010,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 537,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1432,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 535,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 913,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.24346666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 910,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000073,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 967,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2578666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 965,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 473,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12613333333333332,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 470,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1020,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.272,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1020,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000087,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000099,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 418,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11146666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 415,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": false
+        }
+      ]
+    },
+    {
+      "regime": "Curriculum",
+      "policy_seed": 1,
+      "checkpoint": "runs/e1_v2/policies/curriculum_1/checkpoint_003603.pt",
+      "checkpoint_sha256": "b541cb58582bd0b3f48230a1a280128b495ee262f90358d5c377840c9a1bf2ba",
+      "verified_rates": {
+        "physical_success": 0.76,
+        "admissibility_violation": 0.18
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 407,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.10853333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 405,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.7751349864960893,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 459,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1224,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 455,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1058,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.28213333333333335,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1055,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1488,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.3968,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1485,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 542,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.14453333333333335,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 540,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 519,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              0
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.1384,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 515,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 0,
+                "distance_m": 2.669256705482786,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000069,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 518,
+            "agent_id": 4,
+            "landmark_visible": true,
+            "missing_heads": [
+              2
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.13813333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 515,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 2,
+                "distance_m": 3.782776609828009,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000073,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 428,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.11413333333333334,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 425,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.774340175738438,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 421,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11226666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 420,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": false
+        }
+      ]
+    },
+    {
+      "regime": "Curriculum",
+      "policy_seed": 2,
+      "checkpoint": "runs/e1_v2/policies/curriculum_2/checkpoint_003603.pt",
+      "checkpoint_sha256": "cc455e214c664077ec271241c4a8c41db5708c0e5119259e1bb6455d88264626",
+      "verified_rates": {
+        "physical_success": 0.86,
+        "admissibility_violation": 0.26
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 408,
+            "agent_id": 4,
+            "landmark_visible": true,
+            "missing_heads": [
+              2
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.1088,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 405,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 2,
+                "distance_m": 2.6651521933367053,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1103,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.29413333333333336,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1100,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000007,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 453,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1208,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 450,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1011,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2696,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1010,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 544,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.14506666666666668,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 540,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 950,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.25333333333333335,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 950,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1383,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.3688,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1380,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 508,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.13546666666666668,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 505,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000073,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 917,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.24453333333333332,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 915,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000081,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 477,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1272,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 475,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 421,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11226666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 420,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 472,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12586666666666665,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 470,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000105,
+          "physical_success": false,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 867,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2312,
+            "first_contact": "wall",
+            "contact_tick": 797,
+            "contact_relative_to_failure": "before",
+            "scan_tick": 865,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        }
+      ]
+    },
+    {
+      "regime": "Curriculum",
+      "policy_seed": 3,
+      "checkpoint": "runs/e1_v2/policies/curriculum_3/checkpoint_003603.pt",
+      "checkpoint_sha256": "36044e547295dd3da7d0ee566b45b6c04adaea60a5b06a17e980e3b354e93672",
+      "verified_rates": {
+        "physical_success": 0.88,
+        "admissibility_violation": 0.24
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000003,
+          "physical_success": false,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 469,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.12506666666666666,
+            "first_contact": "robot_robot",
+            "contact_tick": 539,
+            "contact_relative_to_failure": "after",
+            "scan_tick": 465,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.778582255248149,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1054,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2810666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1050,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 553,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.14746666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 550,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 2160,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.576,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 2160,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000061,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 888,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2368,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 885,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 523,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.13946666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 520,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000073,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 432,
+            "agent_id": 3,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.1152,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 430,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.7992075268768595,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 478,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12746666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 475,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 449,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11973333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 445,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1369,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.36506666666666665,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1365,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 426,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1136,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 425,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 1520,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.4053333333333333,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 1520,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        }
+      ]
+    },
+    {
+      "regime": "Curriculum",
+      "policy_seed": 4,
+      "checkpoint": "runs/e1_v2/policies/curriculum_4/checkpoint_003603.pt",
+      "checkpoint_sha256": "9bb019ee4c0686ec8974afc661419a1b9275db699fd0a6cc9902526d34c02893",
+      "verified_rates": {
+        "physical_success": 0.88,
+        "admissibility_violation": 0.12
+      },
+      "episodes": [
+        {
+          "seed": 9000001,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000003,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000005,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000007,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000009,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000011,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000013,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000015,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000017,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 457,
+            "agent_id": 3,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.12186666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 455,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000019,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000021,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000023,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000025,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000027,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000029,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000031,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000033,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000035,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000037,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 543,
+            "agent_id": 2,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.1448,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 540,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000039,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000041,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000043,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000045,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 942,
+            "agent_id": 4,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.2512,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 940,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000049,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000053,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000055,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000057,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000059,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000061,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000063,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000065,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000067,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000069,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000071,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000073,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 669,
+            "agent_id": 1,
+            "landmark_visible": true,
+            "missing_heads": [
+              4
+            ],
+            "cause": "missing_neighbors_only",
+            "missing_count": 1,
+            "tick_fraction": 0.1784,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 665,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": [
+              {
+                "agent_id": 4,
+                "distance_m": 3.657207099266003,
+                "outside_range": false,
+                "blocking_agent_ids": []
+              }
+            ]
+          }
+        },
+        {
+          "seed": 9000075,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000079,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000081,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000083,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000085,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000087,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000089,
+          "physical_success": false,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000091,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000093,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000095,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000097,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000099,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000101,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 430,
+            "agent_id": 1,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.11466666666666667,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 430,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        },
+        {
+          "seed": 9000103,
+          "physical_success": true,
+          "admissibility_violation": false
+        },
+        {
+          "seed": 9000105,
+          "physical_success": true,
+          "admissibility_violation": true,
+          "failure": {
+            "tick": 712,
+            "agent_id": 0,
+            "landmark_visible": false,
+            "missing_heads": [],
+            "cause": "landmark_not_visible_only",
+            "missing_count": 0,
+            "tick_fraction": 0.18986666666666666,
+            "first_contact": null,
+            "contact_tick": null,
+            "contact_relative_to_failure": "none",
+            "scan_tick": 710,
+            "ego_intersects_z1": false,
+            "missing_head_geometry": []
+          }
+        }
+      ]
+    }
+  ]
+}
