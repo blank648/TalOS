@@ -15,7 +15,7 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 - **Poarta `G-BC` (`DAgger: CUT`):** raportul `Uniform / expert` la `N=5, u=3603` este **`0,88 ≥ 0,80`**.
 - **Contrastul primar `RQ1` (`Curriculum − Uniform`, `N=5, u=1201`):** medie **`+8,40 pp`**, IC 95% bootstrap pereche **`[−14,00, +35,20] pp`** (diferențe pe semințe `+22, −2, +56, −20, −14 pp`) → **neconcludent** statistic pe cele 5 semințe.
 - **Limitări identificate:**
-  - La `N=5, u=3603`, **`17,60–21,60%`** dintre episoade au încălcare de admisibilitate (`succes ∧ admisibil` = `64,00–69,20%`).
+  - **Abateri de observabilitate la `N=5` (`admissibility_violation`, `20,8–21,6%` la `u=3603`):** diagnosticul [C3-01](thesis/results/c3_admissibility/report.md) (`500` episoade rerulate, identice cu `E1-v2`) arată că `84%` (`89/106`) sunt pierderi temporare ale vizibilității reperului, timpurii (mediana `14,6%` din orizont) și întotdeauna în afara zonei de conflict `Z1`; `101/106` episoade se încheie cu succes fizic fără contact. Impact: nu asupra siguranței, ci asupra localizării pe robotul real (odometria reziduală folosește reperul).
   - La generalizarea *zero-shot* pe `N=10` (`80` scenarii `heldout_n10`), succesul fizic este **`21,25–29,25%`**, dominat de prime contacte **robot–robot** (`67,50–73,75%`).
 
 ### Progresie experimentală (`N=5` pe `PolicyNet`)
@@ -48,6 +48,6 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 
 ## Următorii pași
 
-1. **Diagnostic admisibilitate (`C3`):** clasificarea exactă a celor `~17,6–21,6%` încălcări de admisibilitate la `N=5`.
+1. **Diagnostic admisibilitate (`C3-01` — finalizat):** [raport](thesis/results/c3_admissibility/report.md) — `84%` (`89/106`) sunt pierderi timpurii ale vizibilității reperului în afara `Z1`; `101/106` episoade se încheie cu succes fizic fără contact. Urmează studierea robusteții localizării la abateri de la distribuția expertului (Sem. 2).
 2. **`E3` · `Teacher-1a`:** politică cu atenție pe vecini pentru reducerea conflictelor robot–robot la `N=5` și `N=10`.
 3. **Integrare `AEGIS` în ROS 2 + `ONNX` (`E5`):** conectarea politicii exportate din `D2` cu scutul de siguranță `AEGIS` în buclă închisă.
