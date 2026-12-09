@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
 project(talos_core VERSION 0.1.0 LANGUAGES CXX)
 
-add_library(talos_core STATIC src/geometry.cpp src/obs.cpp)
+add_library(talos_core STATIC src/geometry.cpp src/obs.cpp src/geometric_priority.cpp)
 target_compile_features(talos_core PUBLIC cxx_std_20)
 set_target_properties(talos_core PROPERTIES POSITION_INDEPENDENT_CODE ON CXX_EXTENSIONS OFF)
 target_include_directories(talos_core PUBLIC
@@ -21,6 +21,9 @@ if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
         add_executable(test_geometry test/test_geometry.cpp)
         target_link_libraries(test_geometry PRIVATE talos_core)
         add_test(NAME geometry COMMAND test_geometry)
+        add_executable(test_geometric_priority test/test_geometric_priority.cpp)
+        target_link_libraries(test_geometric_priority PRIVATE talos_core)
+        add_test(NAME geometric_priority COMMAND test_geometric_priority)
         add_executable(geometry_reference test/geometry_reference.cpp)
         target_link_libraries(geometry_reference PRIVATE talos_core)
         # Decode the shared JSON fixture with CMake's standard JSON reader.
