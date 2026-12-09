@@ -25,11 +25,13 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 | `C1` · Baseline | `D0`, `[]` | `0,0%` | `98,8%` deadlock (inerție cauzală la pornire din cadre `pre-start_delay` + `obs[3]`) |
 | `C2` · `CCR-04` | `D1`, `[3]` | `0,0%` | Pornire deblocată (`61,8%`), dar `100%` coliziuni cu peretele (*covariate shift*) |
 | **`C2+` · `CCR-05`** | **`D2` (`DART 0,08`) + `[3]`** | **`84,00–88,00%`** | Coliziuni cu peretele reduse la `0,8–1,2%`; eșecul rămas devine **robot–robot** (`10,8–15,2%`) |
+| **`C3` · `C3-02`** | **`D2 + [3] + AEGIS-Z1 + Follow`** | **`98,80–99,20%`** | **`0,00%` robot–robot** la `N=5` (`3,9–4,3%` veto/tick); **`84,75–88,50%`** la `N=10` (`10,7–11,6%` veto/tick) |
 
 ![Curbe de învățare E1-v2](thesis/results/e1_v2/success_vs_updates.png)
 
 **Documente principale:**
 - [Raportul complet `CCR05-04` (`E1-v2` și `E2`)](thesis/results/e1_v2/report.md)
+- [Raportul `C3-02` (`PolicyNet D2 + AEGIS-Z1/Follow`)](thesis/results/c3_shield_sim2d/report.md)
 - [Protocolul preînregistrat `CCR-05`](thesis/experiments/e1_curriculum/prereg_ccr05.md)
 - [Rapoartele de etapă (`thesis/reports/`)](thesis/reports/)
 
@@ -50,4 +52,4 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 
 1. **Diagnostic admisibilitate (`C3-01` — finalizat):** [raport](thesis/results/c3_admissibility/report.md) — `84%` (`89/106`) sunt pierderi timpurii ale vizibilității reperului în afara `Z1`; `101/106` episoade se încheie cu succes fizic fără contact. Urmează studierea robusteții localizării la abateri de la distribuția expertului (Sem. 2).
 2. **`E3` · `Teacher-1a`:** politică cu atenție pe vecini pentru reducerea conflictelor robot–robot la `N=5` și `N=10`.
-3. **Integrare `AEGIS` în ROS 2 + `ONNX` (`E5`):** conectarea politicii exportate din `D2` cu scutul de siguranță `AEGIS` în buclă închisă.
+3. **Integrare `AEGIS` în ROS 2 + `ONNX` (`E5`):** conectarea politicii exportate din `D2` cu scutul `safety_shield` combinând rezervarea `AEGIS-Z1` cu anvelopa longitudinală `Follow` validată în `C3-02`.
