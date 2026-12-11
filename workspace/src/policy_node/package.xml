@@ -2,12 +2,15 @@
 <package format="3">
   <name>policy_node</name>
   <version>0.1.0</version>
-  <description>TalOS policy node (Sprint 1 stub publishing a zero command).</description>
+  <description>TalOS PolicyNet inference via ONNX Runtime, with a zero-command stub mode.</description>
   <maintainer email="adrian@todo.todo">Adrian Diaconescu</maintainer>
   <license>Unspecified</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>rclcpp</depend>
   <depend>ackermann_msgs</depend>
   <depend>talos_msgs</depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>ament_index_python</test_depend>
+  <test_depend>rclpy</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>
