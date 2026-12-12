@@ -29,6 +29,11 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 
 ![Curbe de învățare E1-v2](thesis/results/e1_v2/success_vs_updates.png)
 
+### Stiva ROS 2 live (`C3-03`–`C3-06`, decembrie 2026)
+
+- **Inferență & scut în Docker ROS 2 Humble:** `policy_node` (`ONNX Runtime 1.23.2`, model `D2`) rulează în **`0,050 ms` (`50 μs`)** mediană pe `arm64` cu paritate **`4,28 × 10⁻⁸`** față de PyTorch; `safety_shield` integrează `aegis::ReservationManager` (`iclp/cpp_shield`), `GeometricPriority` (`talos_core`) și anvelopa `AEGIS-Z1 + Follow` (paritate **`2,22 × 10⁻¹⁶`** față de `expert.py`).
+- **Validare end-to-end:** **`36/36`** teste `colcon` trecute, `smoke.sh` **`PASS` (~50 Hz)** și test în buclă închisă live `N=2` (`1.232` pași / `24,64 s`, `306/306` veto-uri active când `peer` ocupă `Z1`, **`0` coliziuni**, eliberare efectivă `Z1` gen 3).
+
 **Documente principale:**
 - [Raportul complet `CCR05-04` (`E1-v2` și `E2`)](thesis/results/e1_v2/report.md)
 - [Raportul `C3-02` (`PolicyNet D2 + AEGIS-Z1/Follow`)](thesis/results/c3_shield_sim2d/report.md)
@@ -50,6 +55,6 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 
 ## Următorii pași
 
-1. **Diagnostic admisibilitate (`C3-01` — finalizat):** [raport](thesis/results/c3_admissibility/report.md) — `84%` (`89/106`) sunt pierderi timpurii ale vizibilității reperului în afara `Z1`; `101/106` episoade se încheie cu succes fizic fără contact. Urmează studierea robusteții localizării la abateri de la distribuția expertului (Sem. 2).
-2. **`E3` · `Teacher-1a`:** politică cu atenție pe vecini pentru reducerea conflictelor robot–robot la `N=5` și `N=10`.
-3. **Integrare `AEGIS` în ROS 2 + `ONNX` (`E5`):** conectarea politicii exportate din `D2` cu scutul `safety_shield` combinând rezervarea `AEGIS-Z1` cu anvelopa longitudinală `Follow` validată în `C3-02`.
+1. **`E3` · `Teacher-1a / 1b` + distilare (în pregătire `CCR-06`):** politică cu atenție pe vecini pentru reducerea conflictelor robot–robot la `N=5` și `N=10` (audit `ASTRA` + preregistrare înainte de antrenare).
+2. **Diagnostic admisibilitate (`C3-01` — finalizat):** [raport](thesis/results/c3_admissibility/report.md) — `84%` (`89/106`) sunt pierderi timpurii ale vizibilității reperului în afara `Z1`; `101/106` episoade se încheie cu succes fizic fără contact. Urmează studierea robusteții localizării la abateri de la distribuția expertului (`E4`, Sem. 2).
+3. **Integrare `AEGIS` în ROS 2 + `ONNX`:** validată complet în simulare/Docker (**`C3-03`–`C3-06`**, `36/36` teste, buclă închisă live); urmează rularea hardware și Mixed Reality pe robotul fizic (`E5`, Sem. 2).
