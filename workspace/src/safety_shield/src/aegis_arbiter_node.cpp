@@ -10,8 +10,10 @@
 #include <talos_msgs/srv/lease_request.hpp>
 #include <talos_msgs/srv/try_cross.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <map>
+#include <utility>
 #include <vector>
 #endif
 
@@ -33,16 +35,18 @@ public:
         exit_ = create_subscription<talos_msgs::msg::ExitAck>(
             "/aegis/exit_confirm", event_qos(), [this](const talos_msgs::msg::ExitAck& msg) {
                 if (traversal_ && msg.zone == safety_shield::zone_name &&
-                    msg.agent == traversal_->agent && msg.gen == traversal_->gen) {
+                    msg.agent == traversal_->lease.agent && msg.gen == traversal_->lease.gen) {
                     // The robot and arbiter may receive the exit pose in either order.
                     exit_confirmation_ = aegis::ExitAck{msg.agent, zone_id, msg.gen};
-                    deliver_exit();
+                    record_exit(std::nullopt);
                 }
             });
         pose_ = create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
             "/talos/pose", 10, [this](const geometry_msgs::msg::PoseWithCovarianceStamped& msg) {
                 ego_pose_ = safety_shield::map_pose(msg);
-                observe_traversal();
+                if (traversal_ && traversal_->lease.agent == ego_id_) {
+                    observe_traversal(ego_pose_);
+                }
             });
         v2v_ = create_subscription<talos_msgs::msg::V2VStateArray>(
             "/talos/v2v", 10, [this](const talos_msgs::msg::V2VStateArray& msg) {
@@ -56,7 +60,9 @@ public:
                         peer_poses_.insert_or_assign(peer.agent_id, pose);
                     }
                 }
-                observe_traversal();
+                if (traversal_ && traversal_->lease.agent != ego_id_) {
+                    observe_traversal(pose_for(traversal_->lease.agent));
+                }
             });
         request_ = create_service<LeaseRequest>(
             "/aegis/request", [this](const std::shared_ptr<LeaseRequest::Request> request,
@@ -80,8 +86,9 @@ public:
                 const aegis::Lease lease{msg.agent, zone_id, msg.gen};
                 response->ok = msg.zone == safety_shield::zone_name && manager_.try_cross(lease, tick_);
                 if (response->ok) {
-                    traversal_ = lease;
-                    observe_traversal();
+                    const auto& approach = *granted_approach_;
+                    traversal_ = Traversal{lease, approach.arm, approach.pose};
+                    observe_traversal(pose_for(lease.agent));
                 }
             });
         timer_ = create_wall_timer(std::chrono::milliseconds(20), [this] { tick(); });
@@ -96,6 +103,14 @@ private:
     using LeaseRequest = talos_msgs::srv::LeaseRequest;
     using TryCross = talos_msgs::srv::TryCross;
     static constexpr aegis::ZoneId zone_id = 1;
+
+    struct Traversal {
+        aegis::Lease lease;
+        talos_core::Arm entry_arm;
+        talos_core::Pose2D pose;
+        bool seen_inside = false;
+        bool exit_observed = false;
+    };
 
     aegis::Tick declare_ttl() {
         const auto ttl = declare_parameter<std::int64_t>("ttl_ticks", 150);
@@ -132,17 +147,30 @@ private:
         return std::nullopt;
     }
 
-    void observe_traversal() {
-        if (!traversal_) {
-            return;
-        }
-        const auto pose = pose_for(traversal_->agent);
+    void observe_traversal(std::optional<talos_core::Pose2D> pose) {
         if (!pose) {
             return;
         }
+        const auto previous = std::exchange(traversal_->pose, *pose);
         if (safety_shield::intersects_z1(*pose)) {
-            manager_.observe_entry(*traversal_);
-        } else if (manager_.observe_exit(*traversal_)) {
+            // try_cross already holds Z1. Defer both manager observations
+            // until the current footprint is fully clear.
+            traversal_->seen_inside = true;
+            return;
+        }
+        record_exit(previous);
+    }
+
+    void record_exit(std::optional<talos_core::Pose2D> previous) {
+        auto& tr = *traversal_;
+        if (!safety_shield::traversal_cleared_z1(
+                tr.entry_arm, previous, tr.pose, tr.seen_inside, exit_confirmation_.has_value())) {
+            return;
+        }
+        if (!tr.exit_observed && manager_.observe_entry(tr.lease)) {
+            tr.exit_observed = manager_.observe_exit(tr.lease).has_value();
+        }
+        if (tr.exit_observed) {
             deliver_exit();
         }
     }
@@ -190,6 +218,9 @@ private:
 
         if (const auto winner = priority_.select(traffic, pending, safety_shield::zone_name)) {
             if (const auto lease = manager_.try_grant(*winner, ttl_ticks_)) {
+                // Retain the entry arm and a pose even if the agent disappears
+                // from V2V between the grant and try_cross.
+                granted_approach_ = *std::ranges::find(traffic, *winner, &talos_core::LaneAgent::agent);
                 grants_->publish(to_msg(*lease));
             }
         }
@@ -202,7 +233,8 @@ private:
     aegis::Tick tick_ = 0;
     std::optional<talos_core::Pose2D> ego_pose_;
     std::map<aegis::AgentId, talos_core::Pose2D> peer_poses_;
-    std::optional<aegis::Lease> traversal_;
+    std::optional<talos_core::LaneAgent> granted_approach_;
+    std::optional<Traversal> traversal_;
     std::optional<aegis::ExitAck> exit_confirmation_;
     rclcpp::Publisher<talos_msgs::msg::Lease>::SharedPtr grants_;
     rclcpp::Subscription<talos_msgs::msg::ExitAck>::SharedPtr exit_;

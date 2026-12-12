@@ -4,6 +4,7 @@ import time
 import pytest
 import rclpy
 from geometry_msgs.msg import PoseWithCovarianceStamped
+from nav_msgs.msg import Odometry
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from talos_msgs.msg import ExitAck, Lease, V2VState, V2VStateArray
 from talos_msgs.srv import LeaseRequest, TryCross
@@ -21,6 +22,7 @@ class Arena:
         self.pose = shield.create_publisher(PoseWithCovarianceStamped, "/talos/pose", 10)
         self.arbiter_pose = shield.create_publisher(PoseWithCovarianceStamped, "/arbiter/pose", 10)
         self.v2v = shield.create_publisher(V2VStateArray, "/talos/v2v", 10)
+        self.odom = shield.create_publisher(Odometry, "/talos/odom_est", 10)
         self.exit = shield.create_publisher(ExitAck, "/aegis/exit_confirm", event_qos())
         shield.create_subscription(Lease, "/aegis/grants", self.grants.append, event_qos())
         shield.create_subscription(
@@ -58,13 +60,22 @@ class Arena:
         if arbiter:
             self.arbiter_pose.publish(msg)
 
-    def place_peers(self, *peers):
+    def place_peers(self, *peers, speed=0.0, frame="map"):
         msg = V2VStateArray()
-        msg.header.frame_id = "map"
+        msg.header.frame_id = frame
         msg.header.stamp = self.shield.get_clock().now().to_msg()
         for agent, x, y, theta in peers:
-            msg.states.append(V2VState(agent_id=agent, stamp=msg.header.stamp, x=x, y=y, theta=theta))
+            msg.states.append(
+                V2VState(agent_id=agent, stamp=msg.header.stamp, x=x, y=y, theta=theta, v=speed))
         self.v2v.publish(msg)
+
+    def set_speed(self, speed):
+        msg = Odometry()
+        msg.header.frame_id = "map"
+        msg.child_frame_id = "base_link"
+        msg.header.stamp = self.shield.get_clock().now().to_msg()
+        msg.twist.twist.linear.x = speed
+        self.odom.publish(msg)
 
     def request_z1(self, agent):
         future = self.request.call_async(LeaseRequest.Request(agent=agent, zone="Z1"))
@@ -172,3 +183,89 @@ def test_reserved_lease_expires_and_cannot_authorize_crossing(shield):
     assert (old.agent, current.agent, current.gen) == (5, 1, old.gen + 1)
     assert not arena.try_cross(old)
     assert arena.try_cross(current)
+
+
+def test_follow_limits_the_nearest_inbound_leader_and_preserves_steering(shield):
+    arena = Arena(shield)
+    arena.start_adapter()
+    shield.wait(lambda: arena.v2v.get_subscription_count() == 1
+                and arena.odom.get_subscription_count() == 1, "Follow input subscribers missing")
+    shield.send_command(steering=-0.31)
+    arena.place_ego(-3.2, arbiter=False)
+    shield.sample(mode="AEGIS", veto=False, speed=0.4, steering=-0.31)
+
+    arena.place_peers((0, -3.1, -0.25, 0.0), (2, -2.0, -0.25, 0.0), (1, -2.57, -0.25, 0.0))
+    shield.sample(mode="AEGIS", veto=True, speed=0.27794532113948117, steering=-0.31)
+    arena.set_speed(0.2)
+    arena.place_peers((1, -2.57, -0.25, 0.0), speed=0.15)
+    shield.sample(mode="AEGIS", veto=True, speed=0.14940321853217706, steering=-0.31)
+
+    arena.place_peers((1, -1.6, -0.25, 0.0), frame="odom")
+    arena.hold(0.10)
+    shield.sample(mode="AEGIS", veto=True, speed=0.14940321853217706, steering=-0.31)
+    arena.place_peers((1, -1.6, -0.25, 0.0))
+    shield.sample(mode="AEGIS", veto=False, speed=0.4, steering=-0.31)
+    arena.place_peers((1, -2.57, -0.25, 0.0))
+    shield.sample(mode="AEGIS", veto=True, speed=0.14940321853217706, steering=-0.31)
+    arena.place_peers((1, 0.25, -2.0, math.pi / 2),
+                      (2, -2.57, 0.25, math.pi), (3, -3.4, -0.25, 0.0))
+    shield.sample(mode="AEGIS", veto=False, speed=0.4, steering=-0.31)
+
+
+def test_brake_envelope_uses_odometry_and_reduces_speed_toward_the_line(shield):
+    arena = Arena(shield)
+    arena.start_adapter("-p", "enable_brake_envelope:=true", "-p", "enable_follow:=false")
+    shield.wait(lambda: arena.odom.get_subscription_count() == 1, "brake odometry subscriber missing")
+    shield.send_command(steering=0.37)
+    arena.place_ego(-2.165, arbiter=False)  # 0.30 m from the line.
+    shield.sample(mode="AEGIS", veto=False, speed=0.4, steering=0.37)
+
+    arena.set_speed(0.3)
+    shield.sample(mode="AEGIS", veto=True, speed=0.2999760820568215, steering=0.37)
+    arena.place_ego(-2.065, arbiter=False)
+    shield.sample(mode="AEGIS", veto=True, speed=0.16167776012012025, steering=0.37)
+    arena.place_ego(-2.015, arbiter=False)
+    shield.sample(mode="AEGIS", veto=True, speed=0.0, steering=0.37)
+    assert arena.grants == []
+
+
+def test_missed_ego_crossing_holds_on_entry_arm_even_with_valid_ack(shield):
+    arena = Arena(shield)
+    arena.start_arbiter([0, 1])
+    arena.place_ego(-1.9, adapter=False)
+    assert not arena.request_z1(0).granted
+    arena.wait_grants(1)
+    lease = arena.grants[0]
+    assert arena.try_cross(lease)
+
+    arena.place_peers((1, 2.0, 0.25, math.pi))
+    assert not arena.request_z1(1).granted
+    arena.exit.publish(ExitAck(agent=lease.agent, zone=lease.zone, gen=lease.gen))
+    arena.hold(0.15)
+    assert arena.grants == [lease]
+
+    arena.place_ego(1.50, adapter=False)  # No pose received from inside Z1.
+    arena.wait_grants(2)
+    assert (arena.grants[1].agent, arena.grants[1].zone, arena.grants[1].gen) == (1, "Z1", lease.gen + 1)
+
+
+def test_missed_peer_turn_releases_only_with_matching_ack(shield):
+    arena = Arena(shield)
+    arena.start_arbiter([1, 2])
+    arena.place_peers((1, -2.95, -0.25, 0.0))
+    assert not arena.request_z1(1).granted
+    arena.wait_grants(1)
+    lease = arena.grants[0]
+    assert arena.try_cross(lease)
+
+    successor = (2, 2.0, 0.25, math.pi)
+    arena.place_peers(successor)  # Peer 1 disappears for the entire crossing.
+    assert not arena.request_z1(2).granted
+    arena.place_peers((1, -0.25, -4.25, -math.pi / 2), successor)
+    arena.exit.publish(ExitAck(agent=lease.agent, zone=lease.zone, gen=lease.gen + 1))
+    arena.hold(0.15)
+    assert arena.grants == [lease]
+
+    arena.exit.publish(ExitAck(agent=lease.agent, zone=lease.zone, gen=lease.gen))
+    arena.wait_grants(2)
+    assert (arena.grants[1].agent, arena.grants[1].zone, arena.grants[1].gen) == (2, "Z1", lease.gen + 1)

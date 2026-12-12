@@ -4,14 +4,19 @@
 #include <talos_msgs/msg/shield_status.hpp>
 
 #ifdef TALOS_AEGIS_CORE_AVAILABLE
+#include "longitudinal_envelope.hpp"
+
+#include <nav_msgs/msg/odometry.hpp>
 #include <talos_msgs/msg/exit_ack.hpp>
 #include <talos_msgs/msg/lease.hpp>
+#include <talos_msgs/msg/v2_v_state_array.hpp>
 #include <talos_msgs/srv/lease_request.hpp>
 #include <talos_msgs/srv/try_cross.hpp>
 #endif
 
 #include <chrono>
 #include <optional>
+#include <utility>
 
 class ShieldAdapterNode : public rclcpp::Node {
 public:
@@ -28,6 +33,8 @@ public:
         if (!std::isfinite(rate) || rate <= 0) {
             throw std::invalid_argument("rate_hz must be finite and positive");
         }
+        enable_follow_ = declare_parameter("enable_follow", true);
+        enable_brake_envelope_ = declare_parameter("enable_brake_envelope", false);
 #ifdef TALOS_AEGIS_CORE_AVAILABLE
         if (mode == "aegis") {
             init_aegis(margin);
@@ -52,34 +59,25 @@ private:
         talos_msgs::msg::ShieldStatus st;
         st.header.stamp = now();
         st.mode = "PASSTHROUGH";
+        const double policy_speed = last_ ? last_->drive.speed : 0.0;
+        double speed = policy_speed;
 #ifdef TALOS_AEGIS_CORE_AVAILABLE
         if (aegis_mode_) {
             st.mode = "AEGIS";
             if (occupied_ && lease_) {
                 st.lease = *lease_;
             }
-            if (!occupied_ && !exited_) {
-                const auto stop_distance_m = pose_
-                    ? std::optional{talos_core::IntersectionGeometry::front_to_stop_line(entry_arm_, *pose_)}
-                    : std::nullopt;
-                st.veto = !stop_distance_m || *stop_distance_m <= stop_veto_margin_m_;
-                if (stop_distance_m) {
-                    if (lease_ && st.veto && last_ && last_->drive.speed > 0) {
-                        try_cross();
-                    } else if (!lease_ && *stop_distance_m <= talos_core::IntersectionGeometry::d_app + 1e-12) {
-                        request_lease();
-                    }
-                }
-            }
+            const double coast = safety_shield::coast_distance(v_act_);
+            speed = std::min(policy_speed, leader_limit(coast));
+            apply_stop(coast, policy_speed, speed, st.veto);
+            st.veto = st.veto || speed < policy_speed - 1e-6;
         }
 #endif
         pub_status_->publish(st);
         if (!last_) return;
         auto out = *last_;
         out.header.stamp = st.header.stamp;
-        if (st.veto) {
-            out.drive.speed = 0.0;
-        }
+        out.drive.speed = speed;
         pub_cmd_->publish(out);
     }
 
@@ -87,6 +85,9 @@ private:
     using Lease = talos_msgs::msg::Lease;
     using LeaseRequest = talos_msgs::srv::LeaseRequest;
     using TryCross = talos_msgs::srv::TryCross;
+    using V2V = talos_msgs::msg::V2VStateArray;
+    using Odometry = nav_msgs::msg::Odometry;
+    using World = talos_core::IntersectionGeometry;
 
     void init_aegis(double margin) {
         aegis_mode_ = true;
@@ -103,6 +104,83 @@ private:
                 pose_ = safety_shield::map_pose(msg);
                 observe_traversal();
             });
+        if (enable_follow_) {
+            v2v_sub_ = create_subscription<V2V>(
+                "/talos/v2v", 10, [this](V2V::ConstSharedPtr msg) {
+                    if (msg->header.frame_id == "map") {
+                        peers_ = std::move(msg);
+                    }
+                });
+        }
+        if (enable_follow_ || enable_brake_envelope_) {
+            odom_sub_ = create_subscription<Odometry>(
+                "/talos/odom_est", 10, [this](const Odometry& msg) {
+                    const double v = msg.twist.twist.linear.x;
+                    if (std::isfinite(v)) {
+                        v_act_ = v;
+                    }
+                });
+        }
+    }
+
+    double leader_limit(double coast) const {
+        double nearest = std::numeric_limits<double>::infinity();
+        if (!peers_ || !pose_ || World::inbound_arm(*pose_) != entry_arm_) {
+            return nearest;
+        }
+        const double heading = safety_shield::inbound_heading(entry_arm_);
+        const double along_x = std::round(std::cos(heading));
+        const double along_y = std::round(std::sin(heading));
+        const talos_msgs::msg::V2VState* leader = nullptr;
+        for (const auto& peer : peers_->states) {
+            const talos_core::Pose2D peer_pose{peer.x, peer.y, peer.theta};
+            if (peer.agent_id == ego_id_ || !safety_shield::finite_pose(peer_pose) ||
+                !std::isfinite(peer.v) || World::inbound_arm(peer_pose) != entry_arm_) {
+                continue;
+            }
+            // Use the cardinal lane axis to keep equal-progress peers out of
+            // the leader search even when their lateral positions differ.
+            const double separation = (peer.x - pose_->x) * along_x + (peer.y - pose_->y) * along_y;
+            if (separation > 0.0 && separation < nearest) {
+                nearest = separation;
+                leader = &peer;
+            }
+        }
+        return leader ? safety_shield::follow_limit(*pose_, {leader->x, leader->y, leader->theta},
+                                                   heading, coast, leader->v)
+                      : std::numeric_limits<double>::infinity();
+    }
+
+    void apply_stop(double coast, double policy_speed, double& speed, bool& veto) {
+        if (occupied_ || exited_) {
+            return;
+        }
+        if (!pose_) {
+            speed = 0.0;
+            veto = true;
+            return;
+        }
+
+        const double distance = World::front_to_stop_line(entry_arm_, *pose_);
+        const bool at_margin = distance <= stop_veto_margin_m_;
+        bool stopped = at_margin;
+        if (enable_brake_envelope_) {
+            const double limit = safety_shield::stop_limit(distance, coast);
+            speed = distance < 0.0 ? 0.0 : std::min(speed, limit);
+            stopped = limit == 0.0;
+            veto = !lease_ && stopped && speed == 0.0;
+        } else if (at_margin) {
+            speed = 0.0;
+            veto = true;
+        }
+
+        // Request crossing at the existing margin, or when the envelope would
+        // leave no forward command before that margin.
+        if (lease_ && (at_margin || stopped) && policy_speed > 0.0) {
+            try_cross();
+        } else if (!lease_ && distance <= World::d_app + 1e-12) {
+            request_lease();
+        }
     }
 
     void accept_grant(const Lease& msg) {
@@ -184,13 +262,19 @@ private:
     std::chrono::steady_clock::time_point next_request_{};
     std::optional<talos_core::Pose2D> pose_;
     std::optional<Lease> lease_;
+    double v_act_ = 0.0;
+    V2V::ConstSharedPtr peers_;
     rclcpp::Client<LeaseRequest>::SharedPtr request_;
     rclcpp::Client<TryCross>::SharedPtr cross_;
     rclcpp::Subscription<Lease>::SharedPtr grants_;
     rclcpp::Publisher<talos_msgs::msg::ExitAck>::SharedPtr exit_;
     rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr pose_sub_;
+    rclcpp::Subscription<V2V>::SharedPtr v2v_sub_;
+    rclcpp::Subscription<Odometry>::SharedPtr odom_sub_;
 #endif
 
+    bool enable_follow_ = true;
+    bool enable_brake_envelope_ = false;
     std::optional<ackermann_msgs::msg::AckermannDriveStamped> last_;
     rclcpp::Publisher<ackermann_msgs::msg::AckermannDriveStamped>::SharedPtr pub_cmd_;
     rclcpp::Publisher<talos_msgs::msg::ShieldStatus>::SharedPtr pub_status_;

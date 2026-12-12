@@ -1,11 +1,10 @@
 #pragma once
 
-#include "talos_core/geometric_priority.hpp"
+#include "traversal_geometry.hpp"
 
 #include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-#include <array>
 #include <cmath>
 #include <limits>
 #include <optional>
@@ -63,27 +62,6 @@ inline std::optional<talos_core::Pose2D> map_pose(const geometry_msgs::msg::Pose
                                   squared_norm - 2 * (q.y * q.y + q.z * q.z));
     const talos_core::Pose2D pose{position.x, position.y, yaw};
     return finite_pose(pose) ? std::optional{pose} : std::nullopt;
-}
-
-inline bool intersects_z1(talos_core::Pose2D pose) {
-    using World = talos_core::IntersectionGeometry;
-    using Vector = std::array<double, 2>;
-    const Vector forward{std::cos(pose.theta), std::sin(pose.theta)};
-    const Vector side{-forward[1], forward[0]};
-    const Vector center{pose.x + World::chassis_offset * forward[0],
-                        pose.y + World::chassis_offset * forward[1]};
-    // Test the separating axes of the plaza square and the oriented footprint.
-    const std::array<Vector, 4> axes{{{1, 0}, {0, 1}, forward, side}};
-    const auto dot = [](Vector a, Vector b) { return a[0] * b[0] + a[1] * b[1]; };
-    for (const auto axis : axes) {
-        const double plaza_extent = World::b * (std::abs(axis[0]) + std::abs(axis[1]));
-        const double footprint_extent = (World::footprint_length * std::abs(dot(axis, forward)) +
-                                         World::footprint_width * std::abs(dot(axis, side))) / 2;
-        if (std::abs(dot(center, axis)) > plaza_extent + footprint_extent + 1e-12) {
-            return false;
-        }
-    }
-    return true;
 }
 
 }  // namespace safety_shield

@@ -8,6 +8,7 @@ find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(ackermann_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(talos_msgs REQUIRED)
 find_package(talos_core REQUIRED)
 
@@ -31,6 +32,8 @@ foreach(node aegis_arbiter_node shield_adapter_node)
   install(TARGETS ${node} DESTINATION lib/${PROJECT_NAME})
 endforeach()
 
+ament_target_dependencies(shield_adapter_node nav_msgs)
+
 if(AegisCore_FOUND)
   target_sources(aegis_arbiter_node PRIVATE "${AEGIS_CORE_SOURCE}")
   target_include_directories(aegis_arbiter_node PRIVATE
@@ -38,7 +41,11 @@ if(AegisCore_FOUND)
 endif()
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_cmake_pytest REQUIRED)
+  ament_add_gtest(test_shield_geometry test/test_shield_geometry.cpp)
+  target_include_directories(test_shield_geometry PRIVATE src)
+  target_link_libraries(test_shield_geometry talos_core::talos_core)
   if(AegisCore_FOUND)
     ament_add_pytest_test(test_aegis_integration test/test_aegis_integration.py TIMEOUT 90)
   endif()
