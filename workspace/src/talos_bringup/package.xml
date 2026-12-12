@@ -13,8 +13,12 @@
   <exec_depend>obs_builder</exec_depend>
   <exec_depend>policy_node</exec_depend>
   <exec_depend>safety_shield</exec_depend>
+  <test_depend>ackermann_msgs</test_depend>
   <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>geometry_msgs</test_depend>
   <test_depend>rclpy</test_depend>
   <test_depend>python3-numpy</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+  <test_depend>talos_msgs</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>
