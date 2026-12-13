@@ -6,7 +6,7 @@ from enum import StrEnum
 from hashlib import sha256
 from itertools import combinations, pairwise
 from struct import pack
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 from numpy.random import SeedSequence, default_rng
@@ -22,6 +22,9 @@ from .priority import GeometricPriority, LaneAgent
 from .scenario import AgentScenario, Scenario, sample_scenario, seed_for_split, seed_ranges
 from .vehicle import Command, Vehicle, VehicleState
 from .world import OUTWARD, Pose, Route, World
+
+if TYPE_CHECKING:
+    from .e3_adapter import _E3Adapter
 
 
 _ZONE = "Z1"
@@ -190,8 +193,11 @@ def _crossed_exit_line(agent: _Agent, world: World) -> bool:
 
 
 class _Simulation:
-    def __init__(self, scenario: Scenario, policy_fn: PolicyFn | None) -> None:
+    def __init__(
+        self, scenario: Scenario, policy_fn: PolicyFn | None, *, e3_adapter: "_E3Adapter | None" = None,
+    ) -> None:
         self.scenario, self.policy_fn = scenario, policy_fn
+        self._e3_adapter = e3_adapter
         self.world = World(scenario.quadrant)
         self.arbiter = NominalArbiter()
         self.priority = GeometricPriority(self.world)
@@ -303,6 +309,13 @@ class _Simulation:
             obs[5:] = agent.scan.geometry
             obs.setflags(write=False)
             observations[agent.agent_id] = obs
+        if scan_due and self._e3_adapter is not None:
+            self._e3_adapter.capture_scans(
+                {agent.agent_id: agent.scan.clean for agent in active},
+                {agent.agent_id: agent.vehicle.state for agent in traffic},
+                {agent.agent_id: self.world.rank(agent.spec.entry) for agent in traffic},
+                self.world,
+            )
         return observations
 
     def _check_admission(self, tick: int, candidates: tuple[int, ...]) -> AdmissionFailure | None:
