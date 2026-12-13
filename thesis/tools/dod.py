@@ -1,4 +1,4 @@
-"""Run a C1 or C2 Definition of Done from the thesis directory."""
+"""Run a Definition of Done from the thesis directory."""
 
 import argparse
 import ast
@@ -20,13 +20,14 @@ REPO = THESIS.parent
 REGISTRY = THESIS / "tools/dod_registry.yaml"
 LOG = THESIS / "status/dod_log.jsonl"
 IDS = {"S1-00b", *(f"S1-{n:02d}" for n in range(24)), *(f"S2-{n:02d}" for n in range(1, 7)),
-       *(f"CCR05-{n:02d}" for n in range(1, 5))}
+       *(f"CCR05-{n:02d}" for n in range(1, 5)), *(f"CCR06-{n:02d}" for n in range(1, 5))}
 
 
 def load_registry():
     entries = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
     if not isinstance(entries, dict) or entries.keys() != IDS:
-        raise ValueError("Registry must contain S1-00b, S1-00 through S1-23 and S2-01 through S2-06, plus CCR05-01 through CCR05-04")
+        raise ValueError("Registry must contain S1-00b, S1-00 through S1-23, S2-01 through S2-06, "
+                         "CCR05-01 through CCR05-04 and CCR06-01 through CCR06-04")
     for ticket, entry in entries.items():
         if not isinstance(entry, dict) or not isinstance(entry.get("title"), str) or not entry["title"].strip():
             raise ValueError(f"{ticket}: missing title")
@@ -201,16 +202,116 @@ def check_ccr05_prereg(*, require_empty=True, run=None, evaluations=None):
     return provenance, lots
 
 
-def check_ccr05_command_syntax():
-    """Parse future shell commands and embedded Python without executing them."""
+def _check_command_syntax(tickets):
     entries = load_registry()
-    for ticket in ("CCR05-02", "CCR05-03", "CCR05-04"):
+    for ticket in tickets:
         for command in entries[ticket]["commands"]:
             subprocess.run(["/bin/sh", "-n"], input=command, text=True, check=True)
             if "<<'PY'" in command:
                 body = command.split("<<'PY'\n", 1)[1].removesuffix("\nPY")
                 ast.parse(body, filename=ticket)
+
+
+def check_ccr05_command_syntax():
+    """Parse future shell commands and embedded Python without executing them."""
+    _check_command_syntax(("CCR05-02", "CCR05-03", "CCR05-04"))
     print("Sintaxă validă pentru comenzile CCR05-02…04 (shell și Python).")
+
+
+CCR06_BASE = "b87974e3d92efbc561f379d023897098d23c6630"
+CCR06_A = "a1e2e4b235a02dda06e8b313de92f997f6aa1752"
+CCR06_PREREG = "thesis/experiments/e3_distillation/prereg_ccr06.md"
+CCR06_PREREG_SHA256 = "e50b87656ea18e47a714ccc87c9667066e51ba89b96ffd7fae80ca84e4b4848e"
+CCR06_OUTPUTS = ("runs/e3*", "results/e3*")
+CCR06_D2_INPUTS = {
+    "thesis/data/d2/manifest.json": "11578673d90598c8b18c1722577cf6d9bb0453f3f9b9e9aa3551189c7951ce16",
+    "thesis/data/d2/norm.json": "5f0cefaf9305a4ba6004b9bfe1113ea17d4c4e9471f04feb7f6e7be233966fcb",
+}
+
+
+def check_ccr06_prereg(require_empty=True, run=None, evaluations=None):
+    """Return (provenance, ordered IDs by (split, N)).
+
+    Check empty destinations before the first official write. Later consumers
+    pass require_empty=False and audit the recorded run and its episode rows.
+    """
+    head = git("rev-parse", "HEAD").decode().strip()
+    if head == CCR06_A or git("merge-base", CCR06_A, head).decode().strip() != CCR06_A:
+        raise ValueError("Commitul preregistrării CCR-06 trebuie să fie strămoș strict al execuției.")
+    if (git("rev-list", "--parents", "-n", "1", CCR06_A).decode().split() != [CCR06_A, CCR06_BASE]
+            or changed_files(CCR06_A, CCR06_BASE) != [CCR06_PREREG]):
+        raise ValueError("Commitul A trebuie să izoleze preregistrarea CCR-06.")
+
+    execution = head
+    if run is not None:
+        execution = run.get("execution_commit")
+        if (not isinstance(execution, str)
+                or git("rev-parse", "--verify", "--end-of-options", execution + "^{commit}").decode().strip() != execution
+                or execution == CCR06_A or git("merge-base", CCR06_A, execution).decode().strip() != CCR06_A
+                or git("merge-base", execution, head).decode().strip() != execution):
+            raise ValueError("SHA de execuție invalid pentru rularea oficială CCR-06.")
+
+    prior_preregs = [(CCR05_EXPERIMENT / name).as_posix()
+                     for name in ("prereg.md", "prereg_ccr04.md", "prereg_ccr05.md")]
+    frozen = {}
+    for path in (CCR06_PREREG, *prior_preregs, CCR05_INPUT):
+        ref = CCR06_A if path == CCR06_PREREG else CCR06_BASE
+        data = (REPO / path).read_bytes()
+        if not (data == git("show", f"{ref}:{path}") == git("show", f"HEAD:{path}")
+                == git("show", f":{path}")):
+            raise ValueError(f"{path} diferă de contractul comis.")
+        if execution != head and data != git("show", f"{execution}:{path}"):
+            raise ValueError(f"{path} diferă la commitul de execuție.")
+        frozen[path] = data
+    prereg_hash = sha256(frozen[CCR06_PREREG]).hexdigest()
+    ccr05_hash = sha256(frozen[prior_preregs[-1]]).hexdigest()
+    lot_hash = sha256(frozen[CCR05_INPUT]).hexdigest()
+    if (prereg_hash != CCR06_PREREG_SHA256
+            or ccr05_hash != "6275515522e38c56ae1c93ef3d76e86b4a5edfc3840b78a486e839a80f6dc8a6"
+            or lot_hash != "b6dbc8a142124795efd7247acf91be94ab1e6a9bd53691318741b82927ac8224"):
+        raise ValueError("Hash neconform pentru preregistrările CCR-06 / CCR-05 sau loturile CCR-05.")
+    for path, digest in CCR06_D2_INPUTS.items():
+        if sha256((REPO / path).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Hash neconform pentru intrarea D2 înghețată {path}.")
+
+    paths = [f"thesis/{pattern}" for pattern in CCR06_OUTPUTS]
+    for commit in git("log", "--full-history", "--format=%H", head, "--", *paths).decode().split():
+        if require_empty or commit == CCR06_A or git("merge-base", commit, CCR06_A).decode().strip() != CCR06_A:
+            raise ValueError(f"Artefact oficial E3 preexistent în Git la {commit}.")
+    if require_empty:
+        if git("ls-files", "-z", "--", *paths):
+            raise ValueError("Indexul Git conține artefacte oficiale E3.")
+        for pattern in CCR06_OUTPUTS:
+            for path in THESIS.glob(pattern):
+                raise ValueError(f"Destinația oficială există deja: {path.relative_to(THESIS)}.")
+
+    lots = {(group["split"], group["N"]): [(group["N"], seed) for seed in group["seeds"]]
+            for group in json.loads(frozen[CCR05_INPUT])["lists"]}
+    provenance = dict(
+        execution_commit=head, prereg_commit=CCR06_A, prereg_sha256=prereg_hash,
+        ccr05_prereg_sha256=ccr05_hash, scenario_input=CCR05_INPUT, scenarios_sha256=lot_hash,
+        manifest_sha256=CCR06_D2_INPUTS["thesis/data/d2/manifest.json"],
+        norm_sha256=CCR06_D2_INPUTS["thesis/data/d2/norm.json"],
+    )
+    if run is not None:
+        expected = dict(provenance, execution_commit=execution)
+        if any(run.get(key) != value for key, value in expected.items()):
+            raise ValueError("Proveniența rulării diferă de preregistrarea CCR-06.")
+    if evaluations is not None:
+        if run is None or not evaluations:
+            raise ValueError("Lipsesc proveniența sau evaluările oficiale E3.")
+        for block in evaluations:
+            lot = block["split"], block["n_agents"]
+            ids = [(row["n_agents"], row["seed"]) for row in block["episodes"]]
+            if lot not in lots or ids != lots[lot]:
+                raise ValueError("Identificatorii evaluați diferă de intrarea CCR-05 ordonată.")
+    return provenance, lots
+
+
+def check_ccr06_command_syntax():
+    """Parse future shell commands and embedded Python without executing them."""
+    _check_command_syntax(("CCR06-02", "CCR06-03", "CCR06-04"))
+    print("Sintaxă validă pentru comenzile CCR06-02…04 (shell și Python).")
 
 
 def changed_files(head, base):

@@ -329,6 +329,19 @@ D2 păstrează selectorul D1 și adaugă DART pe bracaj, cu σδ = 0,08 rad în 
 | CCR05-03 | Antrenările E1-v2 și auditul indicilor consumați în cele cinci triplete |
 | CCR05-04 | Evaluările E1-v2 și E2, contrastul RQ1 și verdictul G-BC |
 
+#### Jurnal CCR · CCR-06 (2026-12-13)
+
+Adrian a aprobat CCR-06 pe 2026-12-13, cu verdictul ASTRA **APPROVE WITH REVISIONS**. Referințele istorice sunt `b87974e` (baza CCR-06), `3203085` (UBC/C2), `81a50a7` (milestone C1) și `189bc8e` (main la CCR-05).
+
+[Preregistrarea CCR-06](experiments/e3_distillation/prereg_ccr06.md) fixează **E3-SIM pe D2 înghețat**, arhitecturile `MODEL-1`, distilarea online și evaluarea `SIM-1` pe loturile CCR-05. Validarea hardware `R-STEER` / `i.MX95` se tratează separat în Sem. 2.
+
+| Tichet | Livrabil |
+|---|---|
+| CCR06-01 | CCR, preregistrare izolată și auditul precedenței și al intrărilor înghețate |
+| CCR06-02 | Normalizare privilegiată, modele și adaptorul privat SIM-1, cu teste negative |
+| CCR06-03 | Cele 20 de antrenări, auditul distilării și exportul ONNX al celor 10 modele Student |
+| CCR06-04 | Cele 9.000 de episoade, paritatea BC și contrastul primar RQ2, cu auditul metricilor |
+
 ---
 
 ## C. Matricea de alocare modele & tool-uri per tip de task (Multi-Pool cu Alternative)

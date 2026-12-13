@@ -953,3 +953,324 @@ CCR05-04:
       else:
           assert gate["ratio"] is None and gate["verdict"] == "neevaluabilă"
       PY
+
+CCR06-01:
+  title: "CCR, preregistrare E3-SIM și auditul precedenței"
+  allowed_paths:
+    - thesis/experiments/e3_distillation/prereg_ccr06.md
+    - thesis/ARCHITECTURE_AND_PLAN.md
+    - thesis/tools/dod.py
+    - thesis/tools/dod_registry.yaml
+    - thesis/status/dod_log.jsonl
+  commands:
+    - |-
+      test -z "$(git status --porcelain)"
+    - |-
+      uv run python -B - <<'PY'
+      from pathlib import Path
+      from tools.dod import check_ccr06_command_syntax, check_ccr06_prereg
+
+      provenance, lots = check_ccr06_prereg()
+      assert {key: len(rows) for key, rows in lots.items()} == {
+          ("rollout_eval", 2): 50, ("rollout_eval", 5): 50, ("heldout_n10", 10): 80,
+      }
+      print("Precedență Git validă, intrări înghețate și destinații oficiale libere.")
+      print("SHA-256 preregistrare:", provenance["prereg_sha256"])
+      print("SHA-256 D2/manifest.json:", provenance["manifest_sha256"])
+      print("SHA-256 D2/norm.json:", provenance["norm_sha256"])
+      print("SHA-256 loturi CCR-05:", provenance["scenarios_sha256"])
+      entry = Path("ARCHITECTURE_AND_PLAN.md").read_text(encoding="utf-8").split(
+          "#### Jurnal CCR · CCR-06 (2026-12-13)", 1)[1].split("\n---", 1)[0]
+      for value in ("2026-12-13", "Adrian", "APPROVE WITH REVISIONS", "E3-SIM", "D2 înghețat",
+                    "b87974e", "3203085", "81a50a7", "189bc8e", "R-STEER", "i.MX95", "Sem. 2",
+                    "CCR06-01", "CCR06-02", "CCR06-03", "CCR06-04"):
+          assert value in entry, value
+      check_ccr06_command_syntax()
+      PY
+
+CCR06-02:
+  title: "Intrări privilegiate, MODEL-1 și adaptor SIM-1 privat"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e3_distillation/*.py
+    - thesis/ml/models/*e3*.py
+    - thesis/sim2d/sim.py
+    - thesis/sim2d/*e3*.py
+    - thesis/tests/**/*e3*.py
+    - thesis/runs/e3/norm_privileged.json
+  commands:
+    - |-
+      uv run pytest -q \
+        tests/ml/test_e3_inputs.py::test_official_writer_checks_prereg_before_any_output \
+        tests/ml/test_e3_inputs.py::test_rejects_modified_frozen_input_or_occupied_destination \
+        tests/ml/test_e3_inputs.py::test_scan_float32_meters_saturation_channels_and_front_alignment \
+        tests/ml/test_e3_inputs.py::test_neighbors_rank_validity_one_hot_relevant_and_zero_padding \
+        tests/ml/test_e3_inputs.py::test_rejects_mismatched_privileged_norm_sha256 \
+        tests/ml/test_e3_models.py::test_frozen_teacher_architectures_and_exact_parameter_counts \
+        tests/ml/test_e3_models.py::test_transformer_padding_isolation_permutation_and_always_valid_ego \
+        tests/ml/test_e3_models.py::test_all_four_models_mask_only_3_after_zscore \
+        tests/sim2d/test_e3_adapter.py::test_private_optional_adapter_matches_data1_and_preserves_public_api \
+        tests/sim2d/test_e3_adapter.py::test_scan_zoh_per_tick_ego_and_collision_exit_membership \
+        tests/sim2d/test_e3_adapter.py::test_no_extra_rng_and_no_access_to_lease_arbiter_future_or_labels
+    - |-
+      uv run python -B - <<'PY'
+      import json
+      from pathlib import Path
+      import numpy as np
+      from ml.dataset.schema import file_sha256
+      from tools.dod import check_ccr06_prereg
+
+      dataset = Path("data/d2")
+      manifest = json.loads((dataset / "manifest.json").read_text())
+      for name, digest in manifest["file_sha256"].items():
+          assert file_sha256(dataset / name) == digest, name
+      norm = json.loads(Path("runs/e3/norm_privileged.json").read_text())
+      check_ccr06_prereg(require_empty=False, run=norm["provenance"])
+      scan_n = nbr_n = 0
+      scan_sum = scan_squares = 0.0
+      nbr_sum, nbr_squares = np.zeros(4), np.zeros(4)
+      for path in sorted((dataset / "train").glob("shard_*.npz")):
+          with np.load(path, allow_pickle=False) as shard:
+              mm = shard["scan360"]
+              scan = mm[mm < 6000].astype(np.float64) / 1000
+              nbrs = shard["nbrs_all"]
+              valid = (nbrs[..., 4] >= 1) & (nbrs[..., 4] <= 4)
+              features = nbrs[valid, :4].astype(np.float64)
+              scan_n += scan.size
+              scan_sum += scan.sum()
+              scan_squares += np.square(scan).sum()
+              nbr_n += len(features)
+              nbr_sum += features.sum(axis=0)
+              nbr_squares += np.square(features).sum(axis=0)
+      assert scan_n > 0 and nbr_n > 0
+      for key, n, total, squares in (("scan360", scan_n, scan_sum, scan_squares),
+                                     ("nbrs_all", nbr_n, nbr_sum, nbr_squares)):
+          mean = total / n
+          std = np.sqrt(np.maximum(0, squares / n - mean**2))
+          assert norm[key]["count"] == n
+          np.testing.assert_allclose(norm[key]["mean"], mean, rtol=1e-8, atol=1e-8)
+          np.testing.assert_allclose(norm[key]["std"], std, rtol=1e-8, atol=1e-8)
+      np.testing.assert_allclose([norm["scan360"]["mean"], norm["scan360"]["std"]],
+                                 [1.333228, 1.089221], rtol=0, atol=5e-7)
+      print("SHA-256 norm_privileged.json:", file_sha256(Path("runs/e3/norm_privileged.json")))
+      PY
+
+CCR06-03:
+  title: "Antrenare, distilare online și exportul ONNX al celor 10 modele Student"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e3_distillation/*.py
+    - thesis/ml/*e3*.py
+    - thesis/tests/ml/*e3*.py
+    - thesis/runs/e3/**
+  commands:
+    - |-
+      uv run pytest -q \
+        tests/ml/test_e3_training.py::test_official_runner_trains_all_20_even_without_teacher_advantage \
+        tests/ml/test_e3_training.py::test_deterministic_cpu_fp32_adamw_and_actual_uniform_consumption \
+        tests/ml/test_e3_training.py::test_online_final_teacher_is_frozen_and_distillation_loss_is_equal_weight \
+        tests/ml/test_e3_training.py::test_student_reseeds_immediately_and_matches_bc_initial_weights \
+        tests/ml/test_e3_training.py::test_rejects_wrong_teacher_seed_update_or_changed_checkpoint \
+        tests/ml/test_e3_training.py::test_rejects_changed_uniform_batch_order_or_student_initialization \
+        tests/ml/test_e3_onnx.py::test_official_export_audits_all_ten_raw_obs_policies \
+        tests/ml/test_e3_onnx.py::test_rejects_onnx_parity_error_or_fixed_batch
+    - |-
+      uv run python -B - <<'PY'
+      import json
+      from pathlib import Path
+      import numpy as np
+      import onnx
+      from ml.dataset.schema import file_sha256
+      from tools.dod import check_ccr06_prereg
+
+      root = Path("runs/e3")
+      bc_root = Path("runs/e1_v2")
+      norm_digest = file_sha256(root / "norm_privileged.json")
+      rows = json.loads((root / "training.json").read_text())["runs"]
+      historical = json.loads((bc_root / "training.json").read_text())["runs"]
+      bc = {r["seed"]: r for r in historical if r["regime"] == "Uniform"}
+      models = {"T1a": 551202, "T1b": 550338, "S←1a": 15682, "S←1b": 15682}
+      teachers = {"S←1a": "T1a", "S←1b": "T1b"}
+      by_key = {(r["model"], r["seed"]): r for r in rows}
+      assert len(rows) == 20 and by_key.keys() == {(m, s) for m in models for s in range(5)}
+      assert bc.keys() == set(range(5))
+      assert abs(models["T1a"] - models["T1b"]) / models["T1a"] < 0.20
+      exports = set()
+      checkpoints = set()
+      for (model, seed), row in by_key.items():
+          provenance, _ = check_ccr06_prereg(require_empty=False, run=row["provenance"])
+          assert row["manifest_sha256"] == provenance["manifest_sha256"] == bc[seed]["manifest_sha256"]
+          assert row["norm_sha256"] == provenance["norm_sha256"]
+          assert row["masked_obs_indices"] == [3] and row["parameter_count"] == models[model]
+          if model in ("T1a", "S←1a"):
+              assert row["norm_privileged_sha256"] == norm_digest
+          assert row["device"] == "cpu" and row["dtype"] == "float32" and row["deterministic"] is True
+          assert row["optimizer"] == {"name": "AdamW", "lr": 1e-3, "weight_decay": 1e-4}
+          assert row["action_scale"] == {"v_max": 0.50, "delta_max": 0.4614}
+          assert row["batch_seed"] == row["init_seed"] == seed
+          assert (row["regime"], row["B"], row["phase1_end_update"], row["U"], row["update"]) == (
+              "Uniform", 256, 1201, 3603, 3603,
+          )
+          for field in ("batch_multiset_hash", "batch_sequence_hash"):
+              assert row[field] == bc[seed][field]
+          consumed = np.load(root / row["consumed_indices"], allow_pickle=False)
+          reference = np.load(bc_root / bc[seed]["consumed_indices"], allow_pickle=False)
+          assert consumed.shape == (3603, 256) and np.issubdtype(consumed.dtype, np.integer)
+          np.testing.assert_array_equal(consumed, reference)
+          checkpoint = (root / row["checkpoint"]).resolve()
+          assert checkpoint.is_relative_to(root.resolve()) and checkpoint not in checkpoints
+          checkpoints.add(checkpoint)
+          assert file_sha256(checkpoint) == row["checkpoint_sha256"]
+          if model in teachers:
+              teacher = by_key[teachers[model], seed]
+              assert row["teacher_model"] == teachers[model] and row["teacher_update"] == 3603
+              assert row["teacher_seed"] == seed and row["alpha"] == 0.5
+              assert row["teacher_sha256_before"] == row["teacher_sha256_after"] == teacher["checkpoint_sha256"]
+              assert row["initial_weights_sha256"] == bc[seed]["initial_weights_sha256"]
+              export = row["onnx"]
+              path = (root / export["path"]).resolve()
+              assert path.is_relative_to(root.resolve()) and path not in exports
+              exports.add(path)
+              assert file_sha256(path) == export["sha256"]
+              graph = onnx.load(path)
+              onnx.checker.check_model(graph)
+              assert {i.version for i in graph.opset_import if i.domain in ("", "ai.onnx")} == {17}
+              dimensions = graph.graph.input[0].type.tensor_type.shape.dim
+              assert len(dimensions) == 2 and dimensions[0].dim_param and dimensions[1].dim_value == 56
+              for field in ("max_abs_err_batch_1", "max_abs_err_dynamic"):
+                  assert 0 <= export[field] <= 1e-5
+      assert len(exports) == 10
+      assert exports == {path.resolve() for path in root.rglob("*.onnx")}
+      PY
+
+CCR06-04:
+  title: "Rollout E3-SIM, paritate BC și contrastul primar RQ2"
+  allowed_paths:
+    - thesis/status/dod_log.jsonl
+    - thesis/experiments/e3_distillation/*.py
+    - thesis/ml/eval/*e3*.py
+    - thesis/tests/**/*e3*.py
+    - thesis/results/e3/**
+  commands:
+    - |-
+      uv run pytest -q \
+        tests/ml/test_e3_eval.py::test_official_runner_uses_ordered_loader_ids_without_selection \
+        tests/ml/test_e3_eval.py::test_rejects_missing_reordered_or_substituted_scenarios \
+        tests/ml/test_e3_eval.py::test_rejects_wrong_provenance_checkpoint_mode_or_missing_cell \
+        tests/ml/test_e3_eval.py::test_rejects_single_episode_bc_parity_mismatch \
+        tests/ml/test_e3_eval.py::test_metrics_keep_inadmissible_episodes_and_classify_first_contact \
+        tests/ml/test_e3_eval.py::test_time_requires_success_pair_and_veto_counts_active_agent_ticks \
+        tests/ml/test_e3_eval.py::test_rq2_uses_only_paired_n5_passthrough_students \
+        tests/ml/test_e3_eval.py::test_negative_and_inconclusive_rq2_pass_but_invalid_audit_fails
+    - |-
+      uv run python -B - <<'PY'
+      from itertools import product
+      import json
+      from pathlib import Path
+      import numpy as np
+      from ml.dataset.schema import file_sha256
+      from tools.dod import check_ccr06_prereg
+
+      def read(path):
+          return json.loads(Path(path).read_text())
+
+      root = Path("results/e3")
+      summary = read(root / "summary.json")
+      assert (root / "report.md").read_text().strip()
+      blocks = summary["evaluations"]
+      _, lots = check_ccr06_prereg(require_empty=False, run=summary["provenance"], evaluations=blocks)
+      ccr05 = read("results/e1_v2/summary.json")
+      c3 = read("results/c3_shield_sim2d/summary.json")
+      training = read("runs/e3/training.json")["runs"]
+      trained = {(r["model"], r["seed"]): r for r in training}
+      historical = read("runs/e1_v2/training.json")["runs"]
+      bc = {r["seed"]: r for r in historical if r["regime"] == "Uniform"}
+      models = ("BC", "T1a", "T1b", "S←1a", "S←1b")
+      modes = ("passthrough", "aegis_z1_follow")
+      expected = set(product(models, range(5), modes, lots))
+      by_key = {(b["model"], b["policy_seed"], b["mode"], (b["split"], b["n_agents"])): b for b in blocks}
+      assert by_key.keys() == expected and len(blocks) == len(expected)
+      assert sum(len(b["episodes"]) for b in blocks) == 9000
+      assert len(training) == 20 and trained.keys() == set(product(models[1:], range(5)))
+      assert bc.keys() == set(range(5))
+
+      def ccr05_rows(regime, policy_seed, update, split, n):
+          block, = [b for b in ccr05["evaluations"]
+                    if (b["regime"], b["policy_seed"], b["update"], b["split"])
+                    == (regime, policy_seed, update, split)]
+          return [r for r in block["episodes"] if r["n_agents"] == n]
+
+      def compare(actual, reference, fields):
+          for row, frozen in zip(actual, reference, strict=True):
+              assert all(row[field] == frozen[field] for field in fields)
+          return len(actual)
+
+      flags = ("physical_success", "admissibility_violation", "deadlock", "timeout")
+      contacts = ("wall", "robot_robot", "simultaneous")
+      parity_fields = ("n_agents", "seed", *flags, "first_contact")
+      experts = {lot: ccr05_rows("expert", None, None, *lot) for lot in lots}
+      c3_bc = {(b["split"], b["n_agents"], b["mode"]): b["by_seed"]
+               for b in c3["evaluations"] if b["regime"] == "Uniform"}
+      bc_sha = {s: file_sha256(Path("runs/e1_v2") / r["checkpoint_paths"]["3603"]) for s, r in bc.items()}
+      matched_ccr05 = matched_c3 = 0
+      for (model, seed, mode, (split, n)), block in by_key.items():
+          assert block["update"] == 3603
+          episodes = block["episodes"]
+          if model == "BC":
+              assert block["checkpoint_sha256"] == bc_sha[seed]
+              if mode == "passthrough":
+                  matched_ccr05 += compare(episodes, ccr05_rows("Uniform", seed, 3603, split, n), parity_fields)
+              if n in (5, 10):
+                  reference = c3_bc[split, n, mode][str(seed)]["episodes"]
+                  matched_c3 += compare(episodes, reference, (*parity_fields, "active_ticks", "veto_ticks"))
+          else:
+              assert block["checkpoint_sha256"] == trained[model, seed]["checkpoint_sha256"]
+          expert = experts[split, n]
+          assert [(row["n_agents"], row["seed"]) for row in expert] == lots[split, n]
+          metrics = block["metrics"]
+          size = len(episodes)
+          assert metrics["episodes"] == size
+          for field in flags:
+              assert all(type(row[field]) is bool for row in episodes)
+              np.testing.assert_allclose(metrics[field], sum(row[field] for row in episodes) / size)
+          successes = sum(r["physical_success"] and not r["admissibility_violation"] for r in episodes)
+          np.testing.assert_allclose(metrics["success_and_admissible"], successes / size)
+          assert all(r["first_contact"] in (*contacts, None) for r in episodes)
+          for kind in contacts:
+              rate = sum(r["first_contact"] == kind for r in episodes) / size
+              np.testing.assert_allclose(metrics["first_contact"][kind], rate)
+          times = [r["finish_time"] / e["finish_time"] for r, e in zip(episodes, expert, strict=True)
+                   if r["physical_success"] and e["physical_success"]]
+          assert metrics["eligible_pairs"] == len(times)
+          if times:
+              np.testing.assert_allclose(metrics["normalized_time"], np.mean(times))
+          else:
+              assert metrics["normalized_time"] is None
+          assert all(type(r["veto_ticks"]) is type(r["active_ticks"]) is int
+                     and 0 <= r["veto_ticks"] <= r["active_ticks"] for r in episodes)
+          veto_ticks = sum(r["veto_ticks"] for r in episodes)
+          active_ticks = sum(r["active_ticks"] for r in episodes)
+          assert active_ticks > 0 and (mode != "passthrough" or veto_ticks == 0)
+          assert metrics["veto_ticks"] == veto_ticks and metrics["active_ticks"] == active_ticks
+          np.testing.assert_allclose(metrics["veto_tick_rate"], veto_ticks / active_ticks)
+          np.testing.assert_allclose(metrics["veto_episode_rate"], sum(r["veto_ticks"] > 0 for r in episodes) / size)
+      assert matched_ccr05 == 900 and matched_c3 == 1300
+      assert summary["bc_parity"] == {"ccr05_matched": matched_ccr05, "c3_02_matched": matched_c3, "mismatches": 0}
+
+      def successes(model, seed):
+          block = by_key[model, seed, "passthrough", ("rollout_eval", 5)]
+          return sum(row["physical_success"] for row in block["episodes"])
+
+      delta = np.array([100 * (successes("S←1a", s) - successes("S←1b", s)) / 50 for s in range(5)])
+      samples = np.random.default_rng(0).integers(0, 5, size=(10000, 5))
+      lo, hi = np.percentile(delta[samples].mean(axis=1), [2.5, 97.5])
+      primary = summary["primary_contrast"]
+      assert (primary["rq"], primary["n_agents"], primary["mode"], primary["update"]) == (
+          "RQ2", 5, "passthrough", 3603,
+      )
+      assert primary["by_seed_order"] == list(range(5))
+      np.testing.assert_allclose(primary["by_seed_pp"], delta)
+      np.testing.assert_allclose(primary["mean_pp"], delta.mean())
+      np.testing.assert_allclose(primary["ci95_pp"], [lo, hi])
+      assert primary["verdict"] == ("avantaj" if lo > 0 else "dezavantaj" if hi < 0 else "neconcludent")
+      PY
