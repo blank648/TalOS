@@ -26,6 +26,7 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 | `C2` · `CCR-04` | `D1`, `[3]` | `0,0%` | Pornire deblocată (`61,8%`), dar `100%` coliziuni cu peretele (*covariate shift*) |
 | **`C2+` · `CCR-05`** | **`D2` (`DART 0,08`) + `[3]`** | **`84,00–88,00%`** | Coliziuni cu peretele reduse la `0,8–1,2%`; eșecul rămas devine **robot–robot** (`10,8–15,2%`) |
 | **`C3` · `C3-02`** | **`D2 + [3] + AEGIS-Z1 + Follow`** | **`98,80–99,20%`** | **`0,00%` robot–robot** la `N=5` (`3,9–4,3%` veto/tick); **`84,75–88,50%`** la `N=10` (`10,7–11,6%` veto/tick) |
+| **`C3` · `CCR-06` (`E3-SIM`)** | `T1a/1b` (`551k`), `S←1a/1b` (`15,7k`), `D2+[3]` | `S←1a 82,80%` / `S←1b 79,20%` (`T1a 48,80%`) | `RQ2` `+3,60 pp` `[−4,0; +13,2]` neconcludent; `T1a` (`0%` wall) intră în *deadlock* simetric (`48%` `N=5`, `77,25%` `N=10`), validând **`PolicyNet BC + AEGIS`** |
 
 ![Curbe de învățare E1-v2](thesis/results/e1_v2/success_vs_updates.png)
 
@@ -37,7 +38,9 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 **Documente principale:**
 - [Raportul complet `CCR05-04` (`E1-v2` și `E2`)](thesis/results/e1_v2/report.md)
 - [Raportul `C3-02` (`PolicyNet D2 + AEGIS-Z1/Follow`)](thesis/results/c3_shield_sim2d/report.md)
+- [Raportul `E3-SIM` (`CCR-06` · `RQ2`, `9.000` episoade)](thesis/results/e3/report.md)
 - [Protocolul preînregistrat `CCR-05`](thesis/experiments/e1_curriculum/prereg_ccr05.md)
+- [Protocolul preînregistrat `CCR-06`](thesis/experiments/e3_distillation/prereg_ccr06.md)
 - [Rapoartele de etapă (`thesis/reports/`)](thesis/reports/)
 
 ---
@@ -55,6 +58,6 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 
 ## Următorii pași
 
-1. **`E3` · `Teacher-1a / 1b` + distilare (în pregătire `CCR-06`):** politică cu atenție pe vecini pentru reducerea conflictelor robot–robot la `N=5` și `N=10` (audit `ASTRA` + preregistrare înainte de antrenare).
-2. **Diagnostic admisibilitate (`C3-01` — finalizat):** [raport](thesis/results/c3_admissibility/report.md) — `84%` (`89/106`) sunt pierderi timpurii ale vizibilității reperului în afara `Z1`; `101/106` episoade se încheie cu succes fizic fără contact. Urmează studierea robusteții localizării la abateri de la distribuția expertului (`E4`, Sem. 2).
-3. **Integrare `AEGIS` în ROS 2 + `ONNX`:** validată complet în simulare/Docker (**`C3-03`–`C3-06`**, `36/36` teste, buclă închisă live); urmează rularea hardware și Mixed Reality pe robotul fizic (`E5`, Sem. 2).
+1. **`E3-SIM` (`CCR-06` — finalizat pe `D2` înghețat):** [raport](thesis/results/e3/report.md) (`9.000` episoade) — `RQ2` neconcludent (`+3,60 pp`), iar profesorul privilegiat `T1a` (`551k`) suferă de *deadlock* simetric (`48%` `N=5`, `77,25%` `N=10`), confirmând **`PolicyNet BC + AEGIS-Z1/Follow`**. Validarea hardware (`R-STEER`, `i.MX95`) rămâne separată în Sem. 2.
+2. **Diagnostic admisibilitate (`C3-01` — finalizat) & `E4` (Sem. 2):** [raport](thesis/results/c3_admissibility/report.md) — `84%` (`89/106`) sunt pierderi timpurii ale vizibilității reperului în afara `Z1`; urmează **`E4`** (`ResidualOdomNet` vs `Ridge`, `IMU-2` `100 Hz`, calibrare `ψ_l = π` și `steer_gain`).
+3. **Integrare `AEGIS` în ROS 2 + `ONNX` (`E5`, Sem. 2):** validată complet în simulare/Docker (**`C3-03`–`C3-06`**, `36/36` teste, buclă închisă live); urmează evaluarea pe robotul fizic și Mixed Reality.
