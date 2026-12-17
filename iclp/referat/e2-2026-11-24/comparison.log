@@ -1,6 +1,0 @@
-Same corrected cases passed: T01 T02 T03 T04 T05 T07 T08 T09 T10 T11 T12
-Same E1, Rust and Loom observation: T06 state=6 zone=Z1 phase=FREE physical=A gen=1
-Same E1, Rust and Loom observation: T06 state=8 zone=Z1 phase=OCCUPIED holder=B gen=2 physical=A,B
-Same E1, Rust and Loom observation: T06 protocol FAIL (expected control): PhysicalExclusion zone=Z1 occupants=A,B count=2
-Same T12 history count: 33 legal witnesses in each standard run.
-Loom total modeled executions: 12119

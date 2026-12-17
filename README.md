@@ -49,7 +49,7 @@ După izolarea cauzală a eșecurilor inițiale (`0%` succes pe `D0`), interven�
 
 | Director | Rol |
 |---|---|
-| [`thesis/`](thesis/) | Simulator 2D Ackermann (`sim2d/`), pipeline `DATA-1` / `CUR-1` / `PolicyNet` (`ml/`), experimente `E0`–`E2` și verificări `DoD` |
+| [`thesis/`](thesis/) | Simulator 2D Ackermann (`sim2d/`), pipeline `DATA-1` / `CUR-1` / `PolicyNet` (`ml/`), experimente `E0`–`E3` și verificări `DoD` |
 | [`workspace/`](workspace/) | Workspace ROS 2 Humble (`talos_core` C++20, `obs_builder`, `safety_shield`, `talos_bringup`) |
 | [`iclp/`](iclp/) | Nucleul formal de siguranță **AEGIS** (specificație PlusCal/TLA+ și implementare C++20) |
 | [`docker/`](docker/) | Mediu reproductibil ROS 2 Humble (`Dockerfile`, `docker-compose.yml`) |

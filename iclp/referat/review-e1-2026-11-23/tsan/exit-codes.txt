@@ -1,8 +1,0 @@
-compiler 0
-production-object 0
-production-tests 0
-fault-tests 0
-injection-test-api 0
-injection-production-api 1
-contract 0
-expiry-control 12

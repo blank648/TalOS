@@ -1,6 +1,0 @@
-+ cargo build --offline --locked --lib
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-    Blocking waiting for file lock on package cache
-   Compiling aegis-shield v0.1.0 (/Users/adriandiaconescu/Desktop/TalOS/iclp/rust_shield)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.91s
