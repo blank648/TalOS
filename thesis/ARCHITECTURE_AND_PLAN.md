@@ -342,6 +342,19 @@ Adrian a aprobat CCR-06 pe 2026-12-13, cu verdictul ASTRA **APPROVE WITH REVISIO
 | CCR06-03 | Cele 20 de antrenări, auditul distilării și exportul ONNX al celor 10 modele Student |
 | CCR06-04 | Cele 9.000 de episoade, paritatea BC și contrastul primar RQ2, cu auditul metricilor |
 
+#### CCR Log · CCR-07 (2026-12-22)
+
+Prof. dr. Radu Tudor Ionescu, the sole thesis supervisor, issued the GO-AHEAD on 2026-12-21. ASTRA issued **APPROVE WITH REVISIONS** on 2026-12-22. The English CCR-07 preregistration binds revisions R1–R10 on `c3/ccr07-topo` at audited base `14e9bba86aa8193d8276719cba6c3b3f13870248` from `main` at `dfa2803`. [CCR-07 preregistration](experiments/e2_topo/prereg_ccr07.md)
+
+E2-topo evaluates 15 frozen E1-v2 checkpoints zero-shot on a 3-way T-junction and a 5-way star. The experiment requires an independent E0-topo expert feasibility gate, preserves the frozen 4-way reference, and uses a binding decision rule with zero re-training in this cycle. Isolate `WORLD-1`, `obs56-v1`, `talos_core`, `D0`–`D2`, the frozen `E1-v2` checkpoints, prior preregistrations, and the existing C1–C3 tests.
+
+| Ticket | Deliverable |
+|---|---|
+| CCR07-01 | Isolated English preregistration and expansion of the DoD registry from 39 to 43 tickets |
+| CCR07-02 | Isolated topology adapters, independent E0-topo gate, and frozen E2-topo benchmark |
+| CCR07-03 | Zero-shot E2-topo evaluation with ordered replay and frozen-input provenance |
+| CCR07-04 | English report, plots, 16 paired contrasts, and the audited re-training verdict |
+
 ---
 
 ## C. Matricea de alocare modele & tool-uri per tip de task (Multi-Pool cu Alternative)

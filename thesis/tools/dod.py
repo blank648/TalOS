@@ -5,10 +5,13 @@ import ast
 from collections import deque
 from datetime import datetime, timezone
 from fnmatch import fnmatchcase
-from hashlib import sha256
+from hashlib import file_digest, sha256
+from importlib.machinery import EXTENSION_SUFFIXES
+from itertools import product
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -20,14 +23,15 @@ REPO = THESIS.parent
 REGISTRY = THESIS / "tools/dod_registry.yaml"
 LOG = THESIS / "status/dod_log.jsonl"
 IDS = {"S1-00b", *(f"S1-{n:02d}" for n in range(24)), *(f"S2-{n:02d}" for n in range(1, 7)),
-       *(f"CCR05-{n:02d}" for n in range(1, 5)), *(f"CCR06-{n:02d}" for n in range(1, 5))}
+       *(f"CCR05-{n:02d}" for n in range(1, 5)), *(f"CCR06-{n:02d}" for n in range(1, 5)),
+       *(f"CCR07-{n:02d}" for n in range(1, 5))}
 
 
 def load_registry():
     entries = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
     if not isinstance(entries, dict) or entries.keys() != IDS:
         raise ValueError("Registry must contain S1-00b, S1-00 through S1-23, S2-01 through S2-06, "
-                         "CCR05-01 through CCR05-04 and CCR06-01 through CCR06-04")
+                         "and CCR05-01 through CCR07-04 across CCR-05, CCR-06, and CCR-07")
     for ticket, entry in entries.items():
         if not isinstance(entry, dict) or not isinstance(entry.get("title"), str) or not entry["title"].strip():
             raise ValueError(f"{ticket}: missing title")
@@ -314,6 +318,420 @@ def check_ccr06_command_syntax():
     print("Sintaxă validă pentru comenzile CCR06-02…04 (shell și Python).")
 
 
+CCR07_BASE = "14e9bba86aa8193d8276719cba6c3b3f13870248"
+CCR07_A = "905889ab4a7f3a4c2a8ce6a4022394d5cf45764c"
+CCR07_PREREG = "thesis/experiments/e2_topo/prereg_ccr07.md"
+CCR07_PREREG_SHA256 = "048a7594bd025657670686c64ef5295fa22318cabed9b2e22dcc2336028935f5"
+CCR07_OUTPUTS = ("runs/e2_topo*", "results/e2_topo*", "results/e0_topo*")
+CCR07_FILE_LOCKS = {
+    "thesis/data/d2/manifest.json": "11578673d90598c8b18c1722577cf6d9bb0453f3f9b9e9aa3551189c7951ce16",
+    "thesis/data/d2/norm.json": "5f0cefaf9305a4ba6004b9bfe1113ea17d4c4e9471f04feb7f6e7be233966fcb",
+    "thesis/runs/e1_v2/training.json": "1f6bc07879314ab3d6185c2def182b07feead0eff94fbb720c417ab97414185d",
+    "thesis/sim2d/world.py": "4cceb9a11f331bd7805422c068543250b280d4ec51eac675b3130c7bd1911d1d",
+    "workspace/src/talos_core/src/obs.cpp": "c3f9d5474b8367e6d623976a07fb5c785f5d239d8d4daa85922a8438f605c3e3",
+    "thesis/talos_py/bindings.cpp": "437439aa6bc5e614a99d0337c57c7124f90439285d279d1d635afe8e41bb9219",
+    "thesis/results/e1_v2/summary.json": "e2672eb2fbbd32f4651259e5b9fbc8d6830dc199046b8938a7dedb8e51606b6f",
+    "thesis/results/c3_shield_sim2d/summary.json": "56b50ef1090e18e58a24cc6b1d4a54135c5bf04ebc88772fce9dbc8a723321e7",
+    "thesis/experiments/e1_curriculum/ccr05_scenarios.json": (
+        "b6dbc8a142124795efd7247acf91be94ab1e6a9bd53691318741b82927ac8224"
+    ),
+}
+CCR07_TREE_LOCKS = {
+    "data/d2": (11, "3f212e8d808dfb9263ce32bbf1e32febf5de06fdb74727bd6ccd981996447bb2"),
+    "results/e1_v2": (4, "3356680f2aaf47c0b6ad2940f5653b37555590b1af8452dc94241b6352bd2e91"),
+    "results/c3_shield_sim2d": (2, "094e4b602bedcc7b9157548b536b523bd87b5085a7a8120f02d776a29813a3e4"),
+}
+CCR07_CHECKPOINTS_SHA256 = "6efaae5821bb7e417d0497701d9df0da2b1c5fd6dbecdc4caa01e81096e5e354"
+CCR07_BASES = {"topo_3way": 11_000_000, "topo_5way": 12_000_000}
+CCR07_CELLS = tuple(product(CCR07_BASES, (2, 5)))
+CCR07_REGIMES = ("Curriculum", "Uniform", "Anti")
+CCR07_MODES = ("passthrough", "aegis_z1_follow")
+CCR07_BENCHMARK = "thesis/results/e0_topo/benchmark.json"
+CCR07_RUN = "thesis/runs/e2_topo/evaluations.json"
+CCR07_VERDICTS = ("NO RE-TRAINING REQUIRED", "MULTI-TOPOLOGY RE-TRAINING RECOMMENDED")
+CCR07_LIMITATION = (
+    "The paired bootstrap resamples five matched training seeds while conditioning on each fixed set of "
+    "50 expert-admitted scenarios. The resulting intervals have limited resolution and may underestimate "
+    "uncertainty arising from scenario selection and admission. Ten thousand bootstrap replications improve "
+    "numerical stability but do not increase the number of independent training seeds. These intervals should "
+    "be interpreted as exploratory evidence."
+)
+
+
+def _ccr07_safe_path(root, relative):
+    """Resolve a relative path under a trusted root, rejecting symlinks."""
+    relative = Path(relative)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError(f"CCR-07 path escapes its root: {relative}")
+    path = root
+    for part in relative.parts:
+        path /= part
+        if path.is_symlink():
+            raise ValueError(f"CCR-07 does not allow symlinks: {path}")
+    return path
+
+
+def _ccr07_file_hash(path):
+    if not path.is_file():
+        raise ValueError(f"CCR-07 expected a regular file: {path}")
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def _ccr07_inventory(root):
+    files = {}
+    for path in root.rglob("*"):
+        if path.is_symlink():
+            raise ValueError(f"CCR-07 does not allow symlinks: {path}")
+        if not path.is_dir():
+            files[path.relative_to(root).as_posix()] = _ccr07_file_hash(path)
+    return files
+
+
+def _ccr07_collection_sha256(files):
+    records = "".join(f"{digest}  {path}\n" for path, digest in sorted(files.items()))
+    return sha256(records.encode("utf-8")).hexdigest()
+
+
+def _ccr07_frozen_inputs(execution):
+    """Verify protected source, dataset inventories, and checkpoint metadata."""
+    import torch
+
+    tests_and_preregs = [
+        path for path in git("ls-tree", "-r", "--name-only", "-z", CCR07_BASE, "thesis").decode().split("\0")
+        if path.startswith("thesis/tests/") or fnmatchcase(Path(path).name, "prereg*.md")
+    ]
+    tracked = [
+        "workspace/src/talos_core", "thesis/data/d0", "thesis/data/d1", "thesis/data/d2",
+        "thesis/runs/e1_v2", *CCR07_FILE_LOCKS,
+        *(f"thesis/{path}" for path in CCR07_TREE_LOCKS), *tests_and_preregs,
+    ]
+    for refs in ((CCR07_BASE, execution), (CCR07_BASE, "HEAD"), ("--cached", CCR07_BASE), ()):
+        delta = git("diff", "--name-only", "-z", "--no-ext-diff", *refs, "--", *tracked)
+        if delta:
+            paths = [os.fsdecode(path) for path in delta.split(b"\0") if path]
+            raise ValueError(f"CCR-07 protected tracked files changed: {', '.join(paths)}")
+    if git("ls-files", "--others", "--exclude-standard", "-z", "--", "workspace/src/talos_core"):
+        raise ValueError("CCR-07 found untracked additions to talos_core.")
+
+    for name, digest in CCR07_FILE_LOCKS.items():
+        if _ccr07_file_hash(_ccr07_safe_path(REPO, name)) != digest:
+            raise ValueError(f"CCR-07 frozen file SHA-256 mismatch: {name}")
+    datasets = {}
+    for name in ("d0", "d1", "d2"):
+        directory = _ccr07_safe_path(REPO, f"thesis/data/{name}")
+        files = _ccr07_inventory(directory)
+        datasets[name] = files.pop("manifest.json")
+        manifest = json.loads((directory / "manifest.json").read_bytes())
+        if files != manifest["file_sha256"]:
+            raise ValueError(f"CCR-07 dataset inventory mismatch: {name}")
+    d2 = json.loads((THESIS / "data/d2/manifest.json").read_bytes())
+    if d2["source_manifest_sha256"] != {name: datasets[name] for name in ("d0", "d1")}:
+        raise ValueError("CCR-07 D0 or D1 manifest differs from the frozen D2 source inventory.")
+    for name, (size, expected_digest) in CCR07_TREE_LOCKS.items():
+        files = _ccr07_inventory(_ccr07_safe_path(REPO, f"thesis/{name}"))
+        relative = {f"{name}/{path}": digest for path, digest in files.items()}
+        if len(relative) != size or _ccr07_collection_sha256(relative) != expected_digest:
+            raise ValueError(f"CCR-07 tree SHA-256 mismatch: {name}")
+
+    training = json.loads((THESIS / "runs/e1_v2/training.json").read_bytes())["runs"]
+    reference = json.loads((THESIS / "results/c3_shield_sim2d/summary.json").read_bytes())
+    references = reference["provenance"]["checkpoints"]
+    expected_keys = set(product(CCR07_REGIMES, range(5)))
+    trained = {(row["regime"], row["seed"]): row for row in training}
+    frozen = {(row["regime"], row["policy_seed"]): row for row in references}
+    if len(training) != len(references) or len(training) != 15 or trained.keys() != frozen.keys():
+        raise ValueError("CCR-07 checkpoint inventories do not agree.")
+    if frozen.keys() != expected_keys or reference["update"] != 3603:
+        raise ValueError("CCR-07 checkpoints must cover all 15 regime and seed combinations at update 3603.")
+    norm = json.loads((THESIS / "data/d2/norm.json").read_bytes())
+    hashes, files = {}, {}
+    for key, row in frozen.items():
+        source = trained[key]
+        name = f"runs/e1_v2/{source['checkpoint_paths']['3603']}"
+        if name != row["path"] or name in files:
+            raise ValueError(f"CCR-07 checkpoint path mismatch: {key}")
+        path = _ccr07_safe_path(REPO, f"thesis/{name}")
+        digest = _ccr07_file_hash(path)
+        if digest != row["sha256"]:
+            raise ValueError(f"CCR-07 checkpoint SHA-256 mismatch: {name}")
+        checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+        if (source["U"], source["masked_obs_indices"], source["obs_transform_version"], source["manifest_sha256"]) != (
+            3603, [3], "zscore-mask-v1", datasets["d2"],
+        ) or (checkpoint["regime"], checkpoint["seed"], checkpoint["update"], checkpoint["norm"],
+              checkpoint["masked_obs_indices"], checkpoint["obs_transform_version"]) != (
+            *key, 3603, norm, (3,), "zscore-mask-v1",
+        ):
+            raise ValueError(f"CCR-07 checkpoint metadata mismatch: {name}")
+        hashes[key] = digest
+        files[name] = digest
+    if _ccr07_collection_sha256(files) != CCR07_CHECKPOINTS_SHA256:
+        raise ValueError("CCR-07 checkpoint collection SHA-256 mismatch.")
+    return hashes, datasets
+
+
+def _ccr07_check_english():
+    """Check new prose and parsed Python docstrings for Romanian text markers."""
+    markers = re.compile(
+        r"[\u0103\u00e2\u00ee\u0219\u021b\u015f\u0163]|"
+        r"\b(?:aprobat|aprobata|artefacte|avem|comenzi|fara|fisier|gresit|intrari|lipsesc|"
+        r"preregistrare|pentru|rulare|rularii|sunt|trebuie|verifica|verificare)\b",
+        re.IGNORECASE,
+    )
+    new_registry = REGISTRY.read_bytes()
+    old_registry = git("show", f"{CCR07_BASE}:thesis/tools/dod_registry.yaml")
+    if not new_registry.startswith(old_registry):
+        raise ValueError("CCR-07 must preserve the previous 39 registry entries byte for byte.")
+    entries = yaml.compose(new_registry)
+    if len(entries.value) != 43 or {key.value for key, _ in entries.value} != IDS:
+        raise ValueError("CCR-07 registry must define 43 unique tickets.")
+    prose = {REGISTRY: new_registry[len(old_registry):].decode("utf-8")}
+    docs_and_dod = ("ARCHITECTURE_AND_PLAN.md", "BACKLOG_AND_STATUS.md", "tools/dod.py")
+    for name in docs_and_dod:
+        patch = git("diff", "--no-ext-diff", "--unified=0", CCR07_BASE, "--", f"thesis/{name}").decode()
+        prose[THESIS / name] = "\n".join(
+            line[1:] for line in patch.splitlines() if line.startswith("+") and not line.startswith("+++")
+        )
+    roots = ("experiments/e2_topo", "results/e0_topo", "results/e2_topo")
+    paths = {path for root in roots for path in (THESIS / root).rglob("*")
+             if path.suffix in (".md", ".py", ".json", ".jsonl", ".yaml", ".yml", ".txt")}
+    paths.update(path for root in ("sim2d", "ml", "tests") for path in (THESIS / root).rglob("*topo*.py"))
+    for path in sorted(paths):
+        source = _ccr07_safe_path(REPO, path.relative_to(REPO)).read_text(encoding="utf-8")
+        if path.suffix == ".py":
+            source += "\n" + "\n".join(
+                ast.get_docstring(node, clean=False) or "" for node in ast.walk(ast.parse(source, filename=str(path)))
+                if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            )
+        prose[path] = source
+    for path, source in prose.items():
+        if path.name == "dod.py":
+            source = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith('r"'))
+        if markers.search(source):
+            raise ValueError(f"CCR-07 requires English prose: {path.relative_to(REPO)}")
+
+
+def _ccr07_check_outputs(head, require_empty):
+    paths = [f"thesis/{pattern}" for pattern in CCR07_OUTPUTS]
+    for commit in git("log", "--full-history", "--format=%H", head, "--", *paths).decode().split():
+        if require_empty or commit == CCR07_A or git("merge-base", CCR07_A, commit).decode().strip() != CCR07_A:
+            raise ValueError(f"CCR-07 found a preexisting official output in Git at {commit}.")
+    if require_empty and git("ls-files", "-z", "--", *paths):
+        raise ValueError("CCR-07 found official output paths in the Git index.")
+    for pattern in CCR07_OUTPUTS:
+        parent = _ccr07_safe_path(REPO, f"thesis/{Path(pattern).parent}")
+        for path in parent.glob(Path(pattern).name):
+            if require_empty or path.is_symlink() or any(child.is_symlink() for child in path.rglob("*")):
+                raise ValueError(f"CCR-07 found an occupied or unsafe output path: {path.relative_to(REPO)}")
+
+
+def _ccr07_ordered_lots(data):
+    """Read benchmark lots keyed by topology and fleet size, with attempts in seed order."""
+    lots = {}
+    for lot in json.loads(data)["lots"]:
+        topology, n = key = lot["topology"], lot["n_agents"]
+        if type(n) is not int or key not in CCR07_CELLS or key in lots:
+            raise ValueError(f"CCR-07 invalid or duplicate benchmark lot: {key}")
+        attempted = lot["attempts"]
+        seeds = []
+        for i, attempt in enumerate(attempted):
+            expected = CCR07_BASES[topology] + 2 * i + int(n == 5)
+            if (i >= 250_000 or type(attempt["seed"]) is not int or attempt["seed"] != expected
+                    or type(attempt["admitted"]) is not bool or len(seeds) == 50):
+                raise ValueError(f"CCR-07 invalid benchmark attempt sequence: {key}")
+            if attempt["admitted"]:
+                seeds.append(expected)
+            elif not isinstance(attempt["rejection_reason"], str) or not attempt["rejection_reason"].strip():
+                raise ValueError(f"CCR-07 missing benchmark rejection cause: {key}")
+        ids = lot["scenario_ids"]
+        if len(seeds) != 50 or ids != seeds or any(type(seed) is not int for seed in ids):
+            raise ValueError(f"CCR-07 benchmark must contain 50 admitted scenario IDs in order: {key}")
+        lots[key] = seeds
+    if lots.keys() != set(CCR07_CELLS):
+        raise ValueError("CCR-07 benchmark must contain all four topology and fleet size combinations.")
+    return lots
+
+
+def _ccr07_check_evaluation_order(evaluations, lots, checkpoints):
+    """Validate every policy block and one expert block per lot against the ordered benchmark."""
+    expected = {(topology, n, regime, seed, mode)
+                for (topology, n), regime, seed, mode in product(lots, CCR07_REGIMES, range(5), CCR07_MODES)}
+    expected.update((topology, n, "expert", None, "expert") for topology, n in lots)
+    seen = set()
+    for block in evaluations:
+        topology, n, regime, seed, mode = key = (
+            block["topology"], block["n_agents"], block["regime"], block["policy_seed"], block["mode"],
+        )
+        if (type(n) is not int or (seed is not None and type(seed) is not int)
+                or key not in expected or key in seen):
+            raise ValueError(f"CCR-07 invalid or duplicate evaluation cell: {key}")
+        seen.add(key)
+        if regime != "expert" and (
+            block["checkpoint_sha256"], block["update"], block["masked_obs_indices"], block["obs_transform_version"],
+            block["norm_sha256"], block["eval_mode"] is True, block["training_updates"], block["dart_noise"],
+            block["readmission_attempts"], type(block["readmission_attempts"]),
+        ) != (checkpoints[regime, seed], 3603, [3], "zscore-mask-v1",
+              CCR07_FILE_LOCKS["thesis/data/d2/norm.json"], True, 0, 0, 0, int):
+            raise ValueError(f"CCR-07 policy provenance or readmission mismatch: {key}")
+        ids = []
+        for row in block["episodes"]:
+            if row["topology"] != topology or type(row["n_agents"]) is not int or row["n_agents"] != n:
+                raise ValueError(f"CCR-07 episode topology or fleet size mismatch: {key}")
+            if type(row["seed"]) is not int:
+                raise ValueError(f"CCR-07 episode seed must be an integer: {key}")
+            ids.append(row["seed"])
+        if ids != lots[topology, n]:
+            raise ValueError(f"CCR-07 evaluation scenario IDs differ from the ordered benchmark: {key}")
+    if seen != expected:
+        raise ValueError("CCR-07 is missing policy or expert evaluation cells.")
+
+
+def check_ccr07_prereg(*, require_empty=True, run=None, evaluations=None):
+    """Verify CCR-07 provenance and return it with any frozen ordered E2-topo lots."""
+    import talos_py
+
+    head = git("rev-parse", "HEAD").decode().strip()
+    execution = head if run is None else run.get("execution_commit")
+    if (not isinstance(execution, str) or re.fullmatch(r"[a-f0-9]{40}", execution) is None
+            or execution == CCR07_A or git("merge-base", CCR07_A, execution).decode().strip() != CCR07_A
+            or git("merge-base", execution, head).decode().strip() != execution):
+        raise ValueError("CCR-07 requires Commit A to be a strict ancestor of execution at or before HEAD.")
+    if (git("rev-list", "--parents", "-n", "1", CCR07_A).decode().split() != [CCR07_A, CCR07_BASE]
+            or changed_files(CCR07_A, CCR07_BASE) != [CCR07_PREREG]):
+        raise ValueError("CCR-07 Commit A must isolate the preregistration on the audited base.")
+    prereg = _ccr07_safe_path(REPO, CCR07_PREREG).read_bytes()
+    prereg_hash = sha256(prereg).hexdigest()
+    if prereg_hash != CCR07_PREREG_SHA256 or any(
+        git("show", f"{ref}:{CCR07_PREREG}") != prereg for ref in (CCR07_A, execution, head, "")
+    ):
+        raise ValueError("CCR-07 preregistration SHA-256 or Git contents differ from Commit A.")
+    _ccr07_check_outputs(head, require_empty)
+    checkpoints, datasets = _ccr07_frozen_inputs(execution)
+    _ccr07_check_english()
+    binary = Path(talos_py.__file__).resolve()
+    if not any(binary.name.endswith(suffix) for suffix in EXTENSION_SUFFIXES):
+        raise ValueError("CCR-07 expected a compiled talos_py extension.")
+    provenance = dict(
+        execution_commit=execution, prereg_commit=CCR07_A, prereg_sha256=prereg_hash,
+        base_commit=CCR07_BASE, file_sha256=CCR07_FILE_LOCKS,
+        tree_sha256={name: digest for name, (_, digest) in CCR07_TREE_LOCKS.items()},
+        dataset_manifest_sha256=datasets, checkpoints_sha256=CCR07_CHECKPOINTS_SHA256,
+        talos_py_version=getattr(talos_py, "__version__", talos_py.Obs56Result.obs_version),
+        talos_py_binary_sha256=_ccr07_file_hash(binary),
+    )
+    lots = {}
+    benchmark = _ccr07_safe_path(REPO, CCR07_BENCHMARK)
+    if not require_empty and benchmark.exists():
+        data = benchmark.read_bytes()
+        lots = _ccr07_ordered_lots(data)
+        provenance["benchmark_sha256"] = sha256(data).hexdigest()
+        if evaluations is not None and any(
+            git("show", f"{ref}:{CCR07_BENCHMARK}") != data for ref in (execution, head, "")
+        ):
+            raise ValueError("CCR-07 official evaluations require the unchanged, committed benchmark.")
+    if run is not None and any(run.get(key) != value for key, value in provenance.items()):
+        raise ValueError("CCR-07 recorded run provenance differs from the audited inputs.")
+    if evaluations is not None:
+        if run is None or not lots:
+            raise ValueError("CCR-07 ordered evaluation validation requires provenance and a frozen benchmark.")
+        _ccr07_check_evaluation_order(evaluations, lots, checkpoints)
+    return provenance, lots
+
+
+def check_ccr07_command_syntax():
+    """Parse future CCR-07 shell commands and embedded Python without executing them."""
+    _check_command_syntax(("CCR07-02", "CCR07-03", "CCR07-04"))
+    print("CCR07-02 through CCR07-04 shell and Python command syntax is valid.")
+
+
+def audit_ccr07_e0(summary):
+    """Recompute the expert feasibility gate at the primary deadline."""
+    assert summary["max_attempts"] == 128
+    cells = {(cell["topology"], cell["n_agents"]): cell for cell in summary["cells"]}
+    assert len(summary["cells"]) == 4 and cells.keys() == set(CCR07_CELLS)
+    for (topology, n), cell in cells.items():
+        assert cell["primary_deadline_s"] == 30 + 9 * n
+        assert cell["diagnostic_deadline_s"] == 30 + 15 * n
+        assert cell["max_attempts"] == 128
+        attempts = cell["attempts"]
+        admitted = []
+        since_admission = 0
+        for i, attempt in enumerate(attempts):
+            since_admission += 1
+            assert since_admission <= 128 and i < 250_000 and len(admitted) < 200
+            assert attempt["seed"] == CCR07_BASES[topology] + 500_000 + 2 * i + int(n == 5)
+            assert type(attempt["admitted"]) is bool
+            if attempt["admitted"]:
+                admitted.append(attempt["seed"])
+                since_admission = 0
+            else:
+                assert attempt["rejection_reason"].strip()
+        assert len(admitted) == 200 and not since_admission
+        episodes = cell["episodes"]
+        assert [row["seed"] for row in episodes] == admitted
+        assert all(row["topology"] == topology and row["n_agents"] == n for row in episodes)
+        assert all(type(row[field]) is bool for row in episodes
+                   for field in ("physical_success", "collision", "deadlock", "timeout"))
+        successes = sum(row["physical_success"] for row in episodes)
+        collisions = sum(row["collision"] for row in episodes)
+        deadlocks = sum(row["deadlock"] for row in episodes)
+        timed_out = [row["seed"] for row in episodes if row["timeout"]]
+        rejected = len(attempts) - len(admitted)
+        assert successes >= 196 and collisions == 0 and deadlocks == 0 and len(timed_out) <= 4
+        assert rejected * 5 <= len(attempts)
+        assert cell["physical_success"] == successes / 200 and cell["timeout"] == len(timed_out) / 200
+        assert cell["collisions"] == collisions and cell["deadlock"] == deadlocks
+        assert cell["rejection_rate"] == rejected / len(attempts)
+        diagnostics = cell["timeout_diagnostics"]
+        assert [item["seed"] for item in diagnostics] == timed_out
+        assert all(item["deadline_s"] == 30 + 15 * n for item in diagnostics)
+
+
+def audit_ccr07_metrics(evaluations):
+    """Recompute policy metrics from audited rows and their paired expert episodes."""
+    import numpy as np
+
+    experts = {(block["topology"], block["n_agents"]): block["episodes"] for block in evaluations
+               if block["regime"] == "expert"}
+    flags = ("physical_success", "admissibility_violation", "deadlock", "timeout")
+    contacts = ("wall", "robot_robot", "simultaneous")
+    for block in evaluations:
+        if block["regime"] == "expert":
+            continue
+        rows = block["episodes"]
+        metrics = block["metrics"]
+        count = len(rows)
+        assert count == metrics["episodes"] == 50
+        for field in flags:
+            assert all(type(row[field]) is bool for row in rows)
+            np.testing.assert_allclose(metrics[field], sum(row[field] for row in rows) / count)
+        successes = sum(row["physical_success"] and not row["admissibility_violation"] for row in rows)
+        np.testing.assert_allclose(metrics["success_and_admissible"], successes / count)
+        assert all(row["first_contact"] in (*contacts, None) for row in rows)
+        for kind in contacts:
+            np.testing.assert_allclose(metrics["first_contact"][kind],
+                                       sum(row["first_contact"] == kind for row in rows) / count)
+        assert all(type(row["veto_ticks"]) is type(row["active_ticks"]) is int
+                   and 0 <= row["veto_ticks"] <= row["active_ticks"] for row in rows)
+        veto_ticks = sum(row["veto_ticks"] for row in rows)
+        active_ticks = sum(row["active_ticks"] for row in rows)
+        assert active_ticks > 0 and (block["mode"] != "passthrough" or veto_ticks == 0)
+        assert metrics["veto_ticks"] == veto_ticks and metrics["active_ticks"] == active_ticks
+        np.testing.assert_allclose(metrics["veto_tick_rate"], veto_ticks / active_ticks)
+        np.testing.assert_allclose(metrics["veto_episode_rate"], sum(row["veto_ticks"] > 0 for row in rows) / count)
+        paired = [(row, expert) for row, expert in zip(
+            rows, experts[block["topology"], block["n_agents"]], strict=True,
+        ) if row["physical_success"] and expert["physical_success"]]
+        assert metrics["eligible_pairs"] == len(paired)
+        if paired:
+            assert all(row["finish_time"] > 0 and expert["finish_time"] > 0 for row, expert in paired)
+            np.testing.assert_allclose(metrics["normalized_time"], np.mean([
+                row["finish_time"] / expert["finish_time"] for row, expert in paired
+            ]))
+        else:
+            assert metrics["normalized_time"] is None
+
+
 def changed_files(head, base):
     options = ["--name-only", "-z", "--no-renames"]
     if base is not None:
@@ -388,7 +806,7 @@ def main():
         if args.selftest:
             with LOG.open("r+", encoding="utf-8"):
                 pass
-            print(f"OK: {len(entries)} tichete, jurnal accesibil.")
+            print(f"OK: {len(entries)} tickets. Audit log is accessible.")
             return 0
         return run_ticket(args.ticket, entries[args.ticket], args.base)
     except (OSError, ValueError, yaml.YAMLError) as exc:
