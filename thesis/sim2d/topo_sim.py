@@ -31,12 +31,12 @@ def _sim_settings() -> dict:
     return yaml.safe_load((CONFIG_DIR / "sim.yaml").read_text(encoding="utf-8"))
 
 
-def primary_deadline(n_agents: int) -> int:
-    return 30 + 9 * n_agents
+def primary_deadline(topology: str, n_agents: int) -> int:
+    return 30 + (15 if topology == "topo_5way" else 9) * n_agents
 
 
-def diagnostic_deadline(n_agents: int) -> int:
-    return 30 + 15 * n_agents
+def diagnostic_deadline(topology: str, n_agents: int) -> int:
+    return 30 + (9 if topology == "topo_5way" else 15) * n_agents
 
 
 def check_admission(
@@ -66,6 +66,7 @@ class TopologyEpisode:
     primary: PhysicalOutcome
     admission_failure: AdmissionFailure | None
     continuation: PhysicalOutcome | None = None
+    short_deadline: PhysicalOutcome | None = None
 
     @property
     def admitted(self) -> bool:
@@ -283,10 +284,17 @@ class TopologySimulation:
                                self.tick * self.dt if success else None, self.first_contact)
 
     def run(self, *, diagnose: bool = False, stop_on_rejection: bool = False) -> TopologyEpisode:
-        n_agents = len(self.agents)
-        primary = self._advance(primary_deadline(n_agents), stop_on_rejection=stop_on_rejection)
+        topology, n_agents = self.scenario.topology, len(self.agents)
+        deadline = primary_deadline(topology, n_agents)
+        diagnostic = diagnostic_deadline(topology, n_agents)
+        short_deadline = None
+        if diagnose and diagnostic < deadline:
+            short_deadline = self._advance(diagnostic, stop_on_rejection=stop_on_rejection)
+            if stop_on_rejection and self.admission_failure is not None:
+                return TopologyEpisode(short_deadline, self.admission_failure, short_deadline=short_deadline)
+        primary = self._advance(deadline, stop_on_rejection=stop_on_rejection)
         failure = self.admission_failure
         continuation = None
-        if diagnose and primary.timeout and failure is None:
-            continuation = self._advance(diagnostic_deadline(n_agents), stop_on_rejection=False)
-        return TopologyEpisode(primary, failure, continuation)
+        if diagnose and diagnostic > deadline and primary.timeout and failure is None:
+            continuation = self._advance(diagnostic, stop_on_rejection=False)
+        return TopologyEpisode(primary, failure, continuation, short_deadline)

@@ -322,6 +322,14 @@ CCR07_BASE = "14e9bba86aa8193d8276719cba6c3b3f13870248"
 CCR07_A = "905889ab4a7f3a4c2a8ce6a4022394d5cf45764c"
 CCR07_PREREG = "thesis/experiments/e2_topo/prereg_ccr07.md"
 CCR07_PREREG_SHA256 = "048a7594bd025657670686c64ef5295fa22318cabed9b2e22dcc2336028935f5"
+CCR07A = "6e74fa4c1794fca9d2797c2f541103bf180cd149"
+CCR07A_AMENDMENT = "thesis/experiments/e2_topo/amendment_ccr07a.md"
+CCR07A_SHA256 = "ccf97f70399bf81a94bdf24b187a0556581246c491edc72077a510e2ccf6dbc3"
+CCR07A_BUDGET_DISCLOSURE = (
+    "The 3-way and frozen 4-way evaluations use primary deadlines of 48 s for two agents and 75 s for five "
+    "agents. Under CCR-07a, the 5-way evaluations use 60 s and 105 s, respectively, so comparisons with the "
+    "frozen 4-way reference include unequal time budgets."
+)
 CCR07_OUTPUTS = ("runs/e2_topo*", "results/e2_topo*", "results/e0_topo*")
 CCR07_FILE_LOCKS = {
     "thesis/data/d2/manifest.json": "11578673d90598c8b18c1722577cf6d9bb0453f3f9b9e9aa3551189c7951ce16",
@@ -514,7 +522,7 @@ def _ccr07_check_english():
 def _ccr07_check_outputs(head, require_empty):
     paths = [f"thesis/{pattern}" for pattern in CCR07_OUTPUTS]
     for commit in git("log", "--full-history", "--format=%H", head, "--", *paths).decode().split():
-        if require_empty or commit == CCR07_A or git("merge-base", CCR07_A, commit).decode().strip() != CCR07_A:
+        if require_empty or commit == CCR07A or git("merge-base", CCR07A, commit).decode().strip() != CCR07A:
             raise ValueError(f"CCR-07 found a preexisting official output in Git at {commit}.")
     if require_empty and git("ls-files", "-z", "--", *paths):
         raise ValueError("CCR-07 found official output paths in the Git index.")
@@ -593,18 +601,28 @@ def check_ccr07_prereg(*, require_empty=True, run=None, evaluations=None):
     head = git("rev-parse", "HEAD").decode().strip()
     execution = head if run is None else run.get("execution_commit")
     if (not isinstance(execution, str) or re.fullmatch(r"[a-f0-9]{40}", execution) is None
-            or execution == CCR07_A or git("merge-base", CCR07_A, execution).decode().strip() != CCR07_A
+            or CCR07_A == CCR07A or git("merge-base", CCR07_A, CCR07A).decode().strip() != CCR07_A
+            or execution == CCR07A or git("merge-base", CCR07A, execution).decode().strip() != CCR07A
             or git("merge-base", execution, head).decode().strip() != execution):
-        raise ValueError("CCR-07 requires Commit A to be a strict ancestor of execution at or before HEAD.")
+        raise ValueError("CCR-07 requires strict ancestry from Commit A to CCR-07a to execution at or before HEAD.")
     if (git("rev-list", "--parents", "-n", "1", CCR07_A).decode().split() != [CCR07_A, CCR07_BASE]
             or changed_files(CCR07_A, CCR07_BASE) != [CCR07_PREREG]):
         raise ValueError("CCR-07 Commit A must isolate the preregistration on the audited base.")
+    amendment_parents = git("rev-list", "--parents", "-n", "1", CCR07A).decode().split()[1:]
+    if len(amendment_parents) != 1 or changed_files(CCR07A, amendment_parents[0]) != [CCR07A_AMENDMENT]:
+        raise ValueError("CCR-07a must isolate the amendment in a single-parent commit.")
     prereg = _ccr07_safe_path(REPO, CCR07_PREREG).read_bytes()
     prereg_hash = sha256(prereg).hexdigest()
     if prereg_hash != CCR07_PREREG_SHA256 or any(
-        git("show", f"{ref}:{CCR07_PREREG}") != prereg for ref in (CCR07_A, execution, head, "")
+        git("show", f"{ref}:{CCR07_PREREG}") != prereg for ref in (CCR07_A, CCR07A, execution, head, "")
     ):
         raise ValueError("CCR-07 preregistration SHA-256 or Git contents differ from Commit A.")
+    amendment = _ccr07_safe_path(REPO, CCR07A_AMENDMENT).read_bytes()
+    amendment_hash = sha256(amendment).hexdigest()
+    if amendment_hash != CCR07A_SHA256 or any(
+        git("show", f"{ref}:{CCR07A_AMENDMENT}") != amendment for ref in (CCR07A, execution, head, "")
+    ):
+        raise ValueError("CCR-07a amendment SHA-256 or Git contents differ from the isolated amendment commit.")
     _ccr07_check_outputs(head, require_empty)
     checkpoints, datasets = _ccr07_frozen_inputs(execution)
     _ccr07_check_english()
@@ -613,6 +631,7 @@ def check_ccr07_prereg(*, require_empty=True, run=None, evaluations=None):
         raise ValueError("CCR-07 expected a compiled talos_py extension.")
     provenance = dict(
         execution_commit=execution, prereg_commit=CCR07_A, prereg_sha256=prereg_hash,
+        amendment_commit=CCR07A, amendment_sha256=amendment_hash,
         base_commit=CCR07_BASE, file_sha256=CCR07_FILE_LOCKS,
         tree_sha256={name: digest for name, (_, digest) in CCR07_TREE_LOCKS.items()},
         dataset_manifest_sha256=datasets, checkpoints_sha256=CCR07_CHECKPOINTS_SHA256,
@@ -644,14 +663,29 @@ def check_ccr07_command_syntax():
     print("CCR07-02 through CCR07-04 shell and Python command syntax is valid.")
 
 
+def _ccr07_audit_physical_outcome(row, deadline):
+    flags = ("physical_success", "collision", "deadlock", "timeout")
+    assert all(type(row[field]) is bool for field in flags)
+    assert row["first_contact"] in (None, "wall", "robot_robot", "simultaneous")
+    assert row["collision"] == (row["first_contact"] is not None)
+    if row["physical_success"]:
+        assert not any(row[field] for field in flags[1:])
+        assert 0 < row["finish_time"] <= deadline
+    else:
+        assert row["finish_time"] is None
+
+
 def audit_ccr07_e0(summary):
     """Recompute the expert feasibility gate at the primary deadline."""
     assert summary["max_attempts"] == 128
     cells = {(cell["topology"], cell["n_agents"]): cell for cell in summary["cells"]}
     assert len(summary["cells"]) == 4 and cells.keys() == set(CCR07_CELLS)
     for (topology, n), cell in cells.items():
-        assert cell["primary_deadline_s"] == 30 + 9 * n
-        assert cell["diagnostic_deadline_s"] == 30 + 15 * n
+        five_way = topology == "topo_5way"
+        short, long = 30 + 9 * n, 30 + 15 * n
+        primary, diagnostic = (long, short) if five_way else (short, long)
+        assert cell["primary_deadline_s"] == primary
+        assert cell["diagnostic_deadline_s"] == diagnostic
         assert cell["max_attempts"] == 128
         attempts = cell["attempts"]
         admitted = []
@@ -670,21 +704,37 @@ def audit_ccr07_e0(summary):
         episodes = cell["episodes"]
         assert [row["seed"] for row in episodes] == admitted
         assert all(row["topology"] == topology and row["n_agents"] == n for row in episodes)
-        assert all(type(row[field]) is bool for row in episodes
-                   for field in ("physical_success", "collision", "deadlock", "timeout"))
+        for row in episodes:
+            _ccr07_audit_physical_outcome(row, primary)
         successes = sum(row["physical_success"] for row in episodes)
         collisions = sum(row["collision"] for row in episodes)
         deadlocks = sum(row["deadlock"] for row in episodes)
         timed_out = [row["seed"] for row in episodes if row["timeout"]]
         rejected = len(attempts) - len(admitted)
         assert successes >= 196 and collisions == 0 and deadlocks == 0 and len(timed_out) <= 4
-        assert rejected * 5 <= len(attempts)
+        rejection_limit_fifths = 2 if (topology, n) == ("topo_5way", 5) else 1
+        assert rejected * 5 <= rejection_limit_fifths * len(attempts)
         assert cell["physical_success"] == successes / 200 and cell["timeout"] == len(timed_out) / 200
         assert cell["collisions"] == collisions and cell["deadlock"] == deadlocks
+        assert cell["n_admitted"] == 200 and cell["n_rejected"] == rejected
         assert cell["rejection_rate"] == rejected / len(attempts)
-        diagnostics = cell["timeout_diagnostics"]
-        assert [item["seed"] for item in diagnostics] == timed_out
-        assert all(item["deadline_s"] == 30 + 15 * n for item in diagnostics)
+        finishes = [row["finish_time"] for row in episodes if row["physical_success"]]
+        assert cell["max_finish_time_s"] == max(finishes)
+        if five_way:
+            diagnostics = cell["short_deadline_diagnostics"]
+            assert [item["seed"] for item in diagnostics] == admitted
+            for item, row in zip(diagnostics, episodes, strict=True):
+                completed = row["physical_success"] and row["finish_time"] <= diagnostic
+                assert item["physical_success"] == completed
+                if completed:
+                    assert item["finish_time"] == row["finish_time"]
+        else:
+            diagnostics = cell["timeout_diagnostics"]
+            assert [item["seed"] for item in diagnostics] == timed_out
+            assert all(not item["physical_success"] or item["finish_time"] > primary for item in diagnostics)
+        for item in diagnostics:
+            assert item["deadline_s"] == diagnostic
+            _ccr07_audit_physical_outcome(item, diagnostic)
 
 
 def audit_ccr07_metrics(evaluations):

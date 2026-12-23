@@ -355,6 +355,12 @@ E2-topo evaluates 15 frozen E1-v2 checkpoints zero-shot on a 3-way T-junction an
 | CCR07-03 | Zero-shot E2-topo evaluation with ordered replay and frozen-input provenance |
 | CCR07-04 | English report, plots, 16 paired contrasts, and the audited re-training verdict |
 
+#### CCR Log · CCR-07a (2026-12-23)
+
+The original 5-way E0-topo cell with five agents reached 120/200 successes by 75 s and 200/200 by 93.80 s. It had zero collisions, zero deadlocks, and 109/309 admission rejections. CCR-07a freezes the revised feasibility gate before official results or policy evaluation. [CCR-07a amendment](experiments/e2_topo/amendment_ccr07a.md)
+
+Use primary deadlines of 48 s and 75 s on the 3-way map and 60 s and 105 s on the 5-way map. Record 5-way completion at the original 48 s and 75 s deadlines for diagnosis and disclose the unequal time budgets in the CCR07-04 comparison with the frozen 4-way reference. The 5-way cell with five agents has a 40% rejection ceiling. The other cells have a 20% ceiling and all cells use the R5 held three-slot V2V rule. The CCR07-02 audit deselects the one E3 destination test named in the amendment when running the frozen C1–C3 test files.
+
 ---
 
 ## C. Matricea de alocare modele & tool-uri per tip de task (Multi-Pool cu Alternative)

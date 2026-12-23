@@ -74,26 +74,52 @@ def test_clean_landmark_and_held_v2v_admission_independent_of_physical_success()
 
 
 def test_gate_blocks_policy_rollout_on_primary_failure(monkeypatch, tmp_path):
-    # Exercise the actual continuation using a seed outside every official stream.
-    result = TopologySimulation(sample_scenario("topo_5way", 1, 5)).run(diagnose=True)
-    assert result.admitted and result.primary.timeout
-    assert result.continuation.physical_success and 75 < result.continuation.finish_time <= 105
+    # Exercise a 5-way completion after the short diagnostic using a non-official seed.
+    scenario = sample_scenario("topo_5way", 1, 5)
+    result = TopologySimulation(scenario).run(diagnose=True)
+    assert result.admitted and result.short_deadline.timeout
+    assert result.primary.physical_success and 75 < result.primary.finish_time <= 105
+    assert result.primary == TopologySimulation(scenario).run().primary
+    assert result.continuation is None
 
-    summary = {"max_attempts": MAX_ATTEMPTS, "cells": []}
-    for topology, n in run_e0_topo.CELLS:
-        seeds = [candidate_seed(topology, n, i, independent=True) for i in range(200)]
-        summary["cells"].append(dict(topology=topology, n_agents=n, primary_deadline_s=30 + 9 * n,
-                                      diagnostic_deadline_s=30 + 15 * n, max_attempts=MAX_ATTEMPTS,
-                                      attempts=[dict(seed=seed, admitted=True) for seed in seeds],
-                                      episodes=[dict(topology=topology, n_agents=n, seed=seed, physical_success=True,
-                                                     timeout=False, collision=False, deadlock=False) for seed in seeds],
-                                      physical_success=1.0, timeout=0.0, collisions=0, deadlock=0, rejection_rate=0.0,
-                                      timeout_diagnostics=[]))
+    def make_cell(topology, n, rejected):
+        short, long = 30 + 9 * n, 30 + 15 * n
+        five_way = topology == "topo_5way"
+        primary, diagnostic = (long, short) if five_way else (short, long)
+        attempts, episodes, snapshots = [], [], []
+        timely = dict(physical_success=True, timeout=False, collision=False, deadlock=False,
+                      first_contact=None, finish_time=30)
+        timed_out = dict(timely, physical_success=False, timeout=True, finish_time=None)
+        for i in range(200 + rejected):
+            seed = candidate_seed(topology, n, i, independent=True)
+            if i < 2 * rejected and i % 2 == 0:
+                attempts.append(dict(seed=seed, admitted=False, rejection_reason="missing V2V head"))
+                continue
+            attempts.append(dict(seed=seed, admitted=True))
+            outcome = dict(timely, finish_time=short + 1) if five_way else timely
+            episodes.append(dict(topology=topology, n_agents=n, seed=seed, **outcome))
+            if five_way:
+                snapshots.append(dict(seed=seed, deadline_s=diagnostic, **timed_out))
+        field = "short_deadline_diagnostics" if five_way else "timeout_diagnostics"
+        return dict(topology=topology, n_agents=n, primary_deadline_s=primary, diagnostic_deadline_s=diagnostic,
+                    max_attempts=MAX_ATTEMPTS, attempts=attempts, episodes=episodes, n_admitted=200,
+                    n_rejected=rejected, physical_success=1.0, timeout=0.0, collisions=0, deadlock=0,
+                    rejection_rate=rejected / len(attempts), max_finish_time_s=episodes[-1]["finish_time"],
+                    **{field: snapshots})
+
+    summary = {"max_attempts": MAX_ATTEMPTS, "cells": [
+        make_cell(topology, n, 133 if (topology, n) == ("topo_5way", 5) else 50)
+        for topology, n in run_e0_topo.CELLS
+    ]}
     run_e0_topo.require_primary_gate(summary)
+    for i, (topology, n) in enumerate(run_e0_topo.CELLS):
+        cells = summary["cells"].copy()
+        cells[i] = make_cell(topology, n, cells[i]["n_rejected"] + 1)
+        with pytest.raises(run_e0_topo.PrimaryGateFailure):
+            run_e0_topo.require_primary_gate(dict(summary, cells=cells))
     cell = summary["cells"][-1]
     for row in cell["episodes"][-5:]:
-        row.update(physical_success=False, timeout=True)
-        cell["timeout_diagnostics"].append(dict(seed=row["seed"], deadline_s=105, physical_success=True))
+        row.update(physical_success=False, timeout=True, finish_time=None)
     cell.update(physical_success=0.975, timeout=0.025)
     with pytest.raises(run_e0_topo.PrimaryGateFailure, match="Policy rollout is blocked"):
         run_e0_topo.require_primary_gate(summary)

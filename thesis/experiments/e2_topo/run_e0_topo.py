@@ -38,6 +38,8 @@ def _attempt(seed, result) -> dict:
 def _collect(topology: str, n_agents: int, independent: bool) -> dict:
     goal = 200 if independent else 50
     attempts, episodes, diagnostics, frozen_scenarios = [], [], [], []
+    primary_s = primary_deadline(topology, n_agents)
+    diagnostic_s = diagnostic_deadline(topology, n_agents)
     all_maneuvers, admitted_maneuvers = Counter(), Counter()
     since_admission = 0
     for index in range(CANDIDATES_PER_CELL):
@@ -56,8 +58,9 @@ def _collect(topology: str, n_agents: int, independent: bool) -> dict:
         since_admission = 0
         admitted_maneuvers.update(maneuvers)
         episodes.append(dict(topology=topology, n_agents=n_agents, seed=seed, **asdict(result.primary)))
-        if result.continuation is not None:
-            diagnostics.append(dict(seed=seed, deadline_s=diagnostic_deadline(n_agents), **asdict(result.continuation)))
+        diagnostic = result.short_deadline if diagnostic_s < primary_s else result.continuation
+        if diagnostic is not None:
+            diagnostics.append(dict(seed=seed, deadline_s=diagnostic_s, **asdict(diagnostic)))
         if not independent:
             frozen_scenarios.append(asdict(scenario))
         if len(episodes) == goal:
@@ -69,14 +72,16 @@ def _collect(topology: str, n_agents: int, independent: bool) -> dict:
     timeouts = sum(row["timeout"] for row in episodes)
     finishes = [row["finish_time"] for row in episodes if row["physical_success"]]
     cell = dict(topology=topology, n_agents=n_agents, attempts=attempts, episodes=episodes,
-                primary_deadline_s=primary_deadline(n_agents), max_attempts=MAX_ATTEMPTS,
+                primary_deadline_s=primary_s, max_attempts=MAX_ATTEMPTS,
                 n_admitted=len(episodes), n_rejected=len(attempts) - len(episodes),
                 physical_success=physical_successes / len(episodes), collisions=sum(row["collision"] for row in episodes),
                 timeout=timeouts / len(episodes), deadlock=sum(row["deadlock"] for row in episodes),
                 rejection_rate=(len(attempts) - len(episodes)) / len(attempts), max_finish_time_s=max(finishes, default=None),
                 maneuvers={"attempted": dict(all_maneuvers), "admitted": dict(admitted_maneuvers)})
     if independent:
-        cell.update(diagnostic_deadline_s=diagnostic_deadline(n_agents), timeout_diagnostics=diagnostics)
+        field = "short_deadline_diagnostics" if diagnostic_s < primary_s else "timeout_diagnostics"
+        cell.update(diagnostic_deadline_s=diagnostic_s)
+        cell[field] = diagnostics
     else:
         cell.update(scenario_ids=[row["seed"] for row in episodes], scenarios=frozen_scenarios)
     return cell
@@ -96,14 +101,18 @@ def _print_cell(cell: dict) -> None:
           f"{cell['deadlock']} deadlocks, {cell['timeout']:.1%} timeout, "
           f"{cell['n_rejected']}/{len(cell['attempts'])} rejected ({cell['rejection_rate']:.2%}), "
           f"max finish time {cell['max_finish_time_s']} s", flush=True)
-    diagnostics = cell["timeout_diagnostics"]
-    recovered = sum(row["physical_success"] for row in diagnostics)
-    still_timed_out = sum(row["timeout"] for row in diagnostics)
-    print(f"  At {cell['diagnostic_deadline_s']} s: {recovered}/{len(diagnostics)} primary timeouts recovered, "
-          f"{still_timed_out} still timed out", flush=True)
-    for row in diagnostics:
-        print(f"  Seed {row['seed']}: success={row['physical_success']}, timeout={row['timeout']}, "
-              f"collision={row['collision']}, deadlock={row['deadlock']}, finish time={row['finish_time']}", flush=True)
+    deadline = cell["diagnostic_deadline_s"]
+    if "short_deadline_diagnostics" in cell:
+        diagnostics = cell["short_deadline_diagnostics"]
+        completed = sum(row["physical_success"] for row in diagnostics)
+        timeouts = sum(row["timeout"] for row in diagnostics)
+        print(f"  At {deadline} s: {completed}/{len(diagnostics)} physical successes, {timeouts} timeouts", flush=True)
+    else:
+        diagnostics = cell["timeout_diagnostics"]
+        recovered = sum(row["physical_success"] for row in diagnostics)
+        still_timed_out = sum(row["timeout"] for row in diagnostics)
+        print(f"  At {deadline} s: {recovered}/{len(diagnostics)} primary timeouts recovered, "
+              f"{still_timed_out} still timed out", flush=True)
 
 
 def _collect_cells(independent: bool, workers: int) -> list[dict]:
