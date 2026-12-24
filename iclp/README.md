@@ -1,27 +1,44 @@
-# AEGIS (`TalOS/iclp`) — Proiect Opțional ICLP (PlusCal/TLA+ → C++20 + Rust Sincron)
+# AEGIS (`TalOS/iclp`) — Formally Verified Conflict-Zone Reservation Core
 
-**Regulă strictă de izolare pentru Arhitectul & Executantul Codex (`gpt-6-astra` / `gpt-6.1-sol`):**  
-Proiectul formal poartă numele **AEGIS** (nucleul de siguranță al sistemului **TalOS**). Această conversație planifică și editează **exclusiv** fișiere din `TalOS/iclp/`. Nu modifica cod din `thesis/`, `workspace/` sau documentele strategice din rădăcina `TalOS/`.
+**AEGIS** is the formally verified concurrency and safety reservation module used as the deterministic safety shield (`safety_shield`) in **TalOS**. It was developed for the optional formal-verification project (**ICLP**, Variant B) and models exclusive multi-robot conflict-zone access with lease semantics across **PlusCal/TLA+**, **C++20**, and **synchronous Rust**.
 
-## Decizii blocate (conform `../DECIZII.md`)
+## Design & Formal Verification Summary
 
-- **Guvernanță (`Q1`):** Arhitectură și specificație formală conduse de **`gpt-6-astra`**, implementare și teste C++20/Rust executate cu **`gpt-6.1-sol`** în Codex (protejând integral quota Antigravity `Opus 5.5` pentru **TalOS**).
-- **Prioritate calendar (`1A`):** Primul obiectiv este **go/no-go pe 20 noiembrie 2026** (specificație `PlusCal/TLA+` pentru 2 agenți verificată cu `TLC` + urma salvată a defectului injectat + rerulare după corecție), înainte de sprintul 21 nov – 5 dec pentru simulatorul 2D din `TalOS`.
-- **Modelul de resurse (`2B`):** Mulțime mică și discretă de **zone de conflict ($Z_1 \dots Z_K$)** — **K = 2 zone și 2 agenți** pentru go/no-go (maxim 4 ulterior), achiziție în ordine canonică.
-- **Semantica lease-ului & structura PlusCal (`v0.3.1`, post-Red-Team ① & §4):**
-  - **Separare obligatorie stare fizică vs. tabelă arbitru:** pe agent se păstrează separat `pos[a] ∈ {before_line, in_zone, exited}` (plus `req[a]`, `token[a] = (zone, gen)`), iar pe zonă se păstrează `phase[z] ∈ {FREE, RESERVED, OCCUPIED}`, `holder[z]`, `gen[z]`, `expired[z]` (plus mesajele în așteptare cu `(agent, zone, gen)` și număr finit de cereri/generații pentru testul `TLC`). Ocupanții fizici se deduc **exclusiv** din `pos[a]`, astfel încât eliberarea greșită în tabelă nu șterge dovada că agentul A este încă în zonă.
-  - **Tranziții:** Cerere → acordare pe zonă liberă (`RESERVED`) → trecerea liniei de oprire cu token curent valid și angajare atomică în `OCCUPIED` → ieșire fizică → livrarea confirmării potrivite generației și eliberare. Expirarea (`RESERVED` → `FREE`) se poate face **doar după invalidarea tokenului local înaintea liniei**; în `OCCUPIED`, expirarea păstrează titularul. O confirmare veche nu modifică grantul curent.
-  - **Invariante `TLC`:** domenii, cel mult un ocupant fizic pe zonă (`#{a : pos[a] = in_zone /\ req[a] = z} ≤ 1`), concordanța ocupanților fizici cu `phase[z] = OCCUPIED` și `holder[z] = a`, plus progres temporal condiționat de ieșirea titularului, livrarea confirmării și servirea cererii.
-- **Defectul injectat principal (cerința 6):** „eliberează la expirare” (expirarea eliberează tabela arbitrului fără să țină cont de `pos[a] = in_zone` → urma TLC: `A intră → expiră → B primește → B intră cu A încă prezent`) → contraexemplu salvat → corecție → rerulare curată cu toate invariantele active. Aceeași urmă se redă în C++20 (TSan) și Rust (Loom cu ceas logic avansat explicit; arbitrul serializat sub mutex).
-- **Perechea de limbaje (`Opțiunea 1`):**
-  1. **C++20 pur (`cpp_shield/`):** `std::jthread`, atomics/mutexes, **zero dependențe ROS 2** în nucleul `ReservationManager` (`no rclcpp`), testat dinamic cu Clang `ThreadSanitizer` (`-fsanitize=thread`). Aceste fișiere vor fi reutilizate 1:1 de nodul ROS 2 `safety_shield` din **TalOS**.
-  2. **Rust strict sincron (`rust_shield/`):** `< 300` linii folosind exclusiv `std::thread`, `std::sync::mpsc`, `Arc<Mutex<T>>` (fără `tokio` sau `async`/`await`), verificat static de `rustc` (`Send`/`Sync`) și exhaustiv prin permutări cu `Loom`. *(Fallback limitat la 2 ore: `Go` + `go test -race`.)*
-- **Cerințele 5 & 6 din enunț (`referat/`):** Jurnalizarea fiecărei erori prinse de `TLC`, `ThreadSanitizer`, `rustc` și `Loom` + comparația cu tool-ul IA.
+- **Physical vs. arbiter state separation (`spec/AEGIS.tla`):** Agent physical position (`pos[a] ∈ {before_line, in_zone, exited}`) is modeled explicitly and separately from the arbiter table (`phase[z] ∈ {FREE, RESERVED, OCCUPIED}`, `holder[z]`, `gen[z]`, `expired[z]`). Physical exclusion counts occupants strictly from `pos[a]`, ensuring a buggy table release cannot hide a robot still occupying a conflict zone.
+- **Lease lifecycle:**
+  1. `request` / `try_grant`: reserve a `FREE` zone with a monotonically increasing generation (`RESERVED`).
+  2. `try_cross` / `observe_entry`: atomically validate the active token before expiry and commit occupation (`OCCUPIED`) before crossing the stop line.
+  3. `advance_to`: reclaim expired `RESERVED` grants only before crossing authorization; mark expired `OCCUPIED` grants without releasing the zone.
+  4. `observe_exit` / `deliver`: release the zone only upon receiving an exit acknowledgment matching the current `(agent, zone, gen)` triplet. Stale or duplicate acknowledgments are ignored.
+- **Verified defect & fix (`TLC`):**
+  - With `ReleaseOnExpiry = TRUE` (`spec/ExpiryBug.cfg`), `TLC` reproduces a physical-exclusion violation at **State 8** (`spec/counterexample_expiry.txt`): agent `A` enters `Z1`, its grant expires, `B` receives a grant and enters while `A` is still inside.
+  - With `ReleaseOnExpiry = FALSE` (`spec/Correct.cfg`), `TLC` checks **1,617 generated states (663 distinct, depth 13)** with zero invariant violations and passing weak-fairness liveness properties (`Service`, `Clearance`) (`spec/corrected_tlc.txt`).
 
-## Structura sub-folderelor
+## Dual Implementations
 
-- `PLAN_AEGIS.md` *(de creat la inițializarea Codex)* — Planul tehnic și pașii de execuție AEGIS.
-- `spec/` — Specificații `.tla` / PlusCal și fișiere `.cfg` pentru model-checker-ul `TLC` (+ urma contraexemplului).
-- `cpp_shield/` — Clasa pur C++20 `ReservationManager` + teste multi-thread compilabile cu `-fsanitize=thread`.
-- `rust_shield/` — Crate Rust sincron + teste de permutare `loom`.
-- `referat/` — Jurnalul erorilor, log-urile comparative AI (`C++20` vs `Rust`) și schița referatului final.
+1. **Pure C++20 (`cpp_shield/`):** `aegis::ReservationManager` (`reservation_manager.hpp` / `.cpp`) with zero ROS 2 dependencies (`no rclcpp`), tested with standard builds and Clang `ThreadSanitizer` (`-fsanitize=thread`). Reused 1:1 by the `safety_shield` ROS 2 node in `workspace/src/safety_shield/`.
+2. **Synchronous Rust (`rust_shield/`):** Dependency-minimal synchronous implementation (`std::thread`, `std::sync::mpsc`, `Arc<Mutex<T>>`; no `async`/`tokio`), verified statically by `rustc` and exhaustively over thread interleavings with **`Loom`**. Test fault-injection hooks are isolated behind `cfg(test)` and excluded from production release builds.
+
+## Directory Structure
+
+| Path | Contents |
+|---|---|
+| `CONTRACT_E0.md` | Frozen API contract and acceptance test matrix (`T01`–`T12`) |
+| `PLAN_AEGIS.md` | Formal verification and implementation plan |
+| `spec/` | PlusCal/TLA+ model (`AEGIS.tla`), `TLC` configs, counterexample trace, and `reproduce-e0.sh` |
+| `cpp_shield/` | Pure C++20 `ReservationManager`, contract/concurrency tests, and `reproduce-e1.sh` |
+| `rust_shield/` | Synchronous Rust crate, contract/`Loom` tests, and `reproduce-e2.sh` |
+| `referat/` | Final report (`REFERAT_AEGIS.md`), execution summary (`EXECUTION_STATUS.md`), and error log (`ERROR_LOG.md`) |
+
+## Reproduction
+
+```sh
+# E0: PlusCal/TLA+ model checking with TLC (faulty + corrected configs)
+bash iclp/spec/reproduce-e0.sh
+
+# E1: Pure C++20 contract & ThreadSanitizer test suite
+bash iclp/cpp_shield/reproduce-e1.sh
+
+# E2: Synchronous Rust contract & Loom exhaustive permutation tests
+bash iclp/rust_shield/reproduce-e2.sh
+```
