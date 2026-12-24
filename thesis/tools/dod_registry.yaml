@@ -1524,3 +1524,71 @@ CCR07-04:
       assert summary["verdict"] in CCR07_VERDICTS
       assert summary["verdict"] == recompute_verdict(summary) and summary["verdict"] in report
       PY
+
+CCR08-01:
+  title: "Freeze the English CCR-08 preregistration and verify the 47-ticket DoD registry"
+  allowed_paths:
+    - thesis/experiments/e1_topo/prereg_ccr08.md
+    - thesis/tools/dod.py
+    - thesis/tools/dod_registry.yaml
+    - thesis/status/dod_log.jsonl
+  commands:
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr08_registration
+
+      audit_ccr08_registration()
+      PY
+CCR08-02:
+  title: "Verify simulator compatibility, historical feasibility and frozen D3 collection"
+  allowed_paths:
+    - thesis/configs/dataset_d3.yaml
+    - thesis/sim2d/*d3*.py
+    - thesis/ml/dataset/*d3*.py
+    - thesis/experiments/e1_topo/*d3*.py
+    - thesis/tests/**/*d3*.py
+    - thesis/data/d3/**
+    - thesis/status/dod_log.jsonl
+  commands:
+    - uv run python -B -m pytest -q -p no:cacheprovider tests/sim2d/test_d3_topology.py tests/ml/test_d3_dataset.py
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr08_dataset
+
+      audit_ccr08_dataset()
+      PY
+CCR08-03:
+  title: "Verify matched training exposure, 15 runs and 30 ONNX exports"
+  allowed_paths:
+    - thesis/configs/*e1_topo*.yaml
+    - thesis/ml/**/*e1_topo*.py
+    - thesis/ml/*e1_topo*.py
+    - thesis/experiments/e1_topo/*.py
+    - thesis/tests/**/*e1_topo*.py
+    - thesis/runs/e1_topo/**
+    - thesis/status/dod_log.jsonl
+  commands:
+    - uv run python -B -m pytest -q -p no:cacheprovider tests/ml/test_e1_topo_training.py
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr08_training
+
+      audit_ccr08_training()
+      PY
+CCR08-04:
+  title: "Audit the frozen evaluation matrix, contrasts and English E1-topo report"
+  allowed_paths:
+    - thesis/experiments/e1_topo/*.py
+    - thesis/ml/eval/*e1_topo*.py
+    - thesis/tests/**/*e1_topo*.py
+    - thesis/runs/e1_topo/evaluations.json
+    - thesis/results/e1_topo/**
+    - thesis/status/dod_log.jsonl
+  commands:
+    - uv run python -B -m pytest -q -p no:cacheprovider tests/ml/test_e1_topo_report.py
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr08_evaluation
+
+      audit_ccr08_evaluation()
+      PY

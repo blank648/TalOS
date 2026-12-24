@@ -22,16 +22,20 @@ THESIS = Path(__file__).resolve().parents[1]
 REPO = THESIS.parent
 REGISTRY = THESIS / "tools/dod_registry.yaml"
 LOG = THESIS / "status/dod_log.jsonl"
-IDS = {"S1-00b", *(f"S1-{n:02d}" for n in range(24)), *(f"S2-{n:02d}" for n in range(1, 7)),
-       *(f"CCR05-{n:02d}" for n in range(1, 5)), *(f"CCR06-{n:02d}" for n in range(1, 5)),
-       *(f"CCR07-{n:02d}" for n in range(1, 5))}
+CCR07_IDS = {"S1-00b", *(f"S1-{n:02d}" for n in range(24)), *(f"S2-{n:02d}" for n in range(1, 7)),
+             *(f"CCR05-{n:02d}" for n in range(1, 5)), *(f"CCR06-{n:02d}" for n in range(1, 5)),
+             *(f"CCR07-{n:02d}" for n in range(1, 5))}
+CCR08_IDS = tuple(f"CCR08-{n:02d}" for n in range(1, 5))
+IDS = CCR07_IDS | set(CCR08_IDS)
 
 
 def load_registry():
-    entries = yaml.safe_load(REGISTRY.read_text(encoding="utf-8"))
-    if not isinstance(entries, dict) or entries.keys() != IDS:
-        raise ValueError("Registry must contain S1-00b, S1-00 through S1-23, S2-01 through S2-06, "
-                         "and CCR05-01 through CCR07-04 across CCR-05, CCR-06, and CCR-07")
+    source = REGISTRY.read_bytes()
+    _ccr08_registry_prefix(source)
+    if _registry_keys(source)[-4:] != list(CCR08_IDS):
+        raise ValueError("The active registry must append CCR08-01 through CCR08-04 in order.")
+    _check_registry_ids(source, IDS)
+    entries = yaml.safe_load(source)
     for ticket, entry in entries.items():
         if not isinstance(entry, dict) or not isinstance(entry.get("title"), str) or not entry["title"].strip():
             raise ValueError(f"{ticket}: missing title")
@@ -45,6 +49,19 @@ def load_registry():
             if Path(pattern).is_absolute() or ".." in Path(pattern).parts:
                 raise ValueError(f"{ticket}: expected repository-relative path: {pattern}")
     return entries
+
+
+def _registry_keys(source):
+    mapping = yaml.compose(source)
+    if not isinstance(mapping, yaml.MappingNode):
+        raise ValueError("The DoD registry must be a mapping.")
+    return [key.value if isinstance(key, yaml.ScalarNode) else None for key, _ in mapping.value]
+
+
+def _check_registry_ids(source, expected):
+    keys = _registry_keys(source)
+    if len(keys) != len(expected) or set(keys) != expected:
+        raise ValueError(f"The DoD registry must define exactly {len(expected)} unique expected tickets.")
 
 
 def git(*args):
@@ -478,28 +495,25 @@ def _ccr07_frozen_inputs(execution):
     return hashes, datasets
 
 
+_NON_ENGLISH_MARKERS = re.compile(
+    r"[\u0103\u00e2\u00ee\u0219\u021b\u015f\u0163]|"
+    r"\b(?:aprobat|aprobata|artefacte|avem|comenzi|fara|fisier|gresit|intrari|lipsesc|"
+    r"preregistrare|pentru|rulare|rularii|sunt|trebuie|verifica|verificare)\b",
+    re.IGNORECASE,
+)
+
+
 def _ccr07_check_english():
-    """Check new prose and parsed Python docstrings for Romanian text markers."""
-    markers = re.compile(
-        r"[\u0103\u00e2\u00ee\u0219\u021b\u015f\u0163]|"
-        r"\b(?:aprobat|aprobata|artefacte|avem|comenzi|fara|fisier|gresit|intrari|lipsesc|"
-        r"preregistrare|pentru|rulare|rularii|sunt|trebuie|verifica|verificare)\b",
-        re.IGNORECASE,
-    )
-    new_registry = REGISTRY.read_bytes()
+    """Audit the historical CCR-07 registry and English prose."""
+    snapshot = _ccr08_registry_prefix(REGISTRY.read_bytes())
     old_registry = git("show", f"{CCR07_BASE}:thesis/tools/dod_registry.yaml")
-    if not new_registry.startswith(old_registry):
+    if not snapshot.startswith(old_registry):
         raise ValueError("CCR-07 must preserve the previous 39 registry entries byte for byte.")
-    entries = yaml.compose(new_registry)
-    if len(entries.value) != 43 or {key.value for key, _ in entries.value} != IDS:
-        raise ValueError("CCR-07 registry must define 43 unique tickets.")
-    prose = {REGISTRY: new_registry[len(old_registry):].decode("utf-8")}
-    docs_and_dod = ("ARCHITECTURE_AND_PLAN.md", "BACKLOG_AND_STATUS.md", "tools/dod.py")
-    for name in docs_and_dod:
-        patch = git("diff", "--no-ext-diff", "--unified=0", CCR07_BASE, "--", f"thesis/{name}").decode()
-        prose[THESIS / name] = "\n".join(
-            line[1:] for line in patch.splitlines() if line.startswith("+") and not line.startswith("+++")
-        )
+    _check_registry_ids(snapshot, CCR07_IDS)
+    dod = THESIS / "tools/dod.py"
+    added_dod = _added_lines(dod.relative_to(REPO), CCR07_BASE, CCR08_BASE)
+    prose = {REGISTRY: snapshot[len(old_registry):].decode("utf-8"),
+             dod: "\n".join(line for line in added_dod if not line.lstrip().startswith('r"'))}
     roots = ("experiments/e2_topo", "results/e0_topo", "results/e2_topo")
     paths = {path for root in roots for path in (THESIS / root).rglob("*")
              if path.suffix in (".md", ".py", ".json", ".jsonl", ".yaml", ".yml", ".txt")}
@@ -513,9 +527,7 @@ def _ccr07_check_english():
             )
         prose[path] = source
     for path, source in prose.items():
-        if path.name == "dod.py":
-            source = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith('r"'))
-        if markers.search(source):
+        if _NON_ENGLISH_MARKERS.search(source):
             raise ValueError(f"CCR-07 requires English prose: {path.relative_to(REPO)}")
 
 
@@ -780,6 +792,1014 @@ def audit_ccr07_metrics(evaluations):
             ]))
         else:
             assert metrics["normalized_time"] is None
+
+
+
+CCR08_BASE = "d552f4a264a5ad46e5ad5f82eed712d02882a61a"
+CCR08_AUDITED_BASE = "023321aa6185498a81c9a87060852d1903d5fd7c"
+CCR08_A = "7e7ff59cfa0083ab3562b681182372a1b15ae91d"
+CCR08_PREREG = "thesis/experiments/e1_topo/prereg_ccr08.md"
+CCR08_PREREG_SHA256 = "752713d3da0022868e9bfbb4bd7d5cafc49a875d02ca8b1624f385f0b73114a4"
+CCR08_REGISTRY = "thesis/tools/dod_registry.yaml"
+CCR08_OUTPUTS = ("thesis/data/d3", "thesis/runs/e1_topo", "thesis/results/e1_topo")
+CCR08_FILE_LOCKS = {
+    "configs/sim.yaml": "f69423551bbdb36be7aebe3035c4b01d8e295a6078cefc7f3d60ef8a3c86df09",
+    "configs/topologies.yaml": "b19d293cf4ce9ac8ac6e8cdc25fb9088a50553394b3a37135c72e9139dc3f11e",
+    "sim2d/world.py": "4cceb9a11f331bd7805422c068543250b280d4ec51eac675b3130c7bd1911d1d",
+    "data/d2/manifest.json": "11578673d90598c8b18c1722577cf6d9bb0453f3f9b9e9aa3551189c7951ce16",
+    "data/d2/norm.json": "5f0cefaf9305a4ba6004b9bfe1113ea17d4c4e9471f04feb7f6e7be233966fcb",
+    "runs/e1_v2/training.json": "1f6bc07879314ab3d6185c2def182b07feead0eff94fbb720c417ab97414185d",
+    "experiments/e1_curriculum/ccr05_scenarios.json": "b6dbc8a142124795efd7247acf91be94ab1e6a9bd53691318741b82927ac8224",
+    "experiments/e2_topo/prereg_ccr07.md": "048a7594bd025657670686c64ef5295fa22318cabed9b2e22dcc2336028935f5",
+    "experiments/e2_topo/amendment_ccr07a.md": "ccf97f70399bf81a94bdf24b187a0556581246c491edc72077a510e2ccf6dbc3",
+    "results/e0_topo/benchmark.json": "1da0949a1f7e6b7ab06eac15a91dec9fe2586d11bf8e6a405bf1679f2f38c34a",
+    "results/e0_topo/summary.json": "ee0c48d1275c7bdeb7b5561dba14efcd5835586615cd1a71ee80441cca3f8615",
+    "results/e1_v2/summary.json": "e2672eb2fbbd32f4651259e5b9fbc8d6830dc199046b8938a7dedb8e51606b6f",
+    "results/c3_shield_sim2d/summary.json": "56b50ef1090e18e58a24cc6b1d4a54135c5bf04ebc88772fce9dbc8a723321e7",
+    "results/e2_topo/summary.json": "58eff44b92eeab27db4f96b20359514456f63462b9fda20b3fdb344b840d8863",
+    "results/e3/summary.json": "e1a5485090d5c4acbf727fab54373cc4137cb46b6e7f6efd24890197cfa8d6f9",
+    "tools/dod_registry.yaml": "5da73761118f09a93c2c384441bf00b4979a824499d554cc88b7e7566f3b190b",
+}
+CCR08_TREE_LOCKS = {
+    "data/d0": (22, "4e131a57edbfb28ccb6b773e7b9ed27684a9ee0f52dd81d87709adabc9b640d4"),
+    "data/d1": (22, "e3a13be8637be7f2318343df2a82ac5d3924852386795be8afe8323d51b4620e"),
+    "data/d2": (11, "3f212e8d808dfb9263ce32bbf1e32febf5de06fdb74727bd6ccd981996447bb2"),
+    "results/e0_topo": (2, "3018c0e89d9030c050b13b69b004810af44d539fe4119771ceb684afc79d8408"),
+    "results/e2_topo": (6, "9f17a72312fc129515d8304331ecb760e706793a0c1e0ed8db3f4f15d8881274"),
+}
+CCR08_CHECKPOINT_LOCKS = {
+    "all": (165, "295bd6a66345d105c1de3a5c0282529d104923da5f485e5f1333a1e250b28676"),
+    "final": (15, "6efaae5821bb7e417d0497701d9df0da2b1c5fd6dbecdc4caa01e81096e5e354"),
+}
+CCR08_PRIOR_DOCUMENTS_SHA256 = "71730a08d838b9d0d0f4bb4357ff71e2582428e0e05e5fb242c7d1888014992d"
+CCR08_PRIOR_DOCUMENTS = (
+    "experiments/e1_curriculum/prereg.md",
+    "experiments/e1_curriculum/prereg_ccr04.md",
+    "experiments/e1_curriculum/prereg_ccr05.md",
+    "experiments/e2_topo/amendment_ccr07a.md",
+    "experiments/e2_topo/prereg_ccr07.md",
+    "experiments/e3_distillation/prereg_ccr06.md",
+)
+CCR08_CORE = "workspace/src/talos_core"
+CCR08_CORE_LOCK = (12, "c6ec29d23c79ae5f81e1ac2f889e9beeb5dc240dc16736ca053b9d9592a18e73")
+CCR08_BINARY_SHA256 = "f2fe8a9a0230379d6d05d897a176206a69475fb272a2c59a10a617463f8bbfad"
+CCR08_PUBLIC_TAGS = {
+    "refs/tags/milestone-2026-12-05": "81a50a77724f6111acb71702749b39326df78a4e",
+    "refs/tags/s1-main-2026-12-03": "4de179d775eed24dd21fc5eccd35d6b85fc31a51",
+}
+CCR08_RETIRED_TAG = "refs/tags/ubc-2026-12-15"
+CCR08_TOPOLOGIES = ("topo_3way", "topo_4way", "topo_5way")
+CCR08_QUOTAS = {1: 350, 2: 120, 3: 84, 4: 49, 5: 46}
+CCR08_CELLS = tuple(product(CCR08_TOPOLOGIES, CCR08_QUOTAS))
+CCR08_EVAL_CELLS = (*product(CCR08_TOPOLOGIES, (2, 5)), ("topo_4way", 10))
+CCR08_LIMITATIONS = (
+    "The five paired training seeds provide limited inferential resolution. Bootstrap intervals condition on "
+    "the fixed expert-admitted scenarios and do not capture the full uncertainty from scenario sampling, "
+    "admission, dataset collection or topology selection. Ten thousand bootstrap replicates improve numerical "
+    "stability without increasing the number of independent training seeds.",
+    "D3 contains all three evaluated topologies. The experiment assesses generalization to unseen scenarios "
+    "within those topologies. It cannot establish zero-shot transfer to an unseen topology.",
+    "The 3-way and 4-way evaluations use primary deadlines of 48 and 75 seconds for two and five agents. "
+    "The 5-way evaluation uses 60 and 105 seconds. Geometry, maneuver distributions, deadline budgets and "
+    "admission probabilities differ across topologies.",
+    "Successful DART collection conditions the training distribution on recoverable expert trajectories. "
+    "Admission and rejection statistics must accompany all performance claims.",
+    "The historical E1-v2 comparison changes training data, normalization and potentially optimization budget. "
+    "It is a descriptive comparison of training pipelines. The matched E1-topo triplets isolate the effect of "
+    "Phase-1 topology ordering under the specified schedule.",
+)
+
+
+def _require_ccr08(condition, message):
+    if not condition:
+        raise ValueError(f"CCR-08: {message}")
+
+
+def _added_lines(path, *refs):
+    patch = git("diff", "--no-ext-diff", "--no-textconv", "--unified=0", *refs, "--", str(path))
+    return [line[1:] for line in patch.decode().splitlines() if line.startswith("+") and not line.startswith("+++")]
+
+
+def _ccr08_registry_prefix(active):
+    snapshot = git("show", f"{CCR08_BASE}:{CCR08_REGISTRY}")
+    expected = CCR08_FILE_LOCKS["tools/dod_registry.yaml"]
+    _require_ccr08(sha256(snapshot).hexdigest() == expected and active.startswith(snapshot),
+                   "the active registry must preserve the locked 43-ticket byte prefix.")
+    _check_registry_ids(snapshot, CCR07_IDS)
+    return snapshot
+
+
+def _ccr08_check_prereg_text(source):
+    text = source.decode("utf-8")
+    revisions = re.findall(r"^## (R[0-9]+) — ", text, re.MULTILINE)
+    gates = re.findall(r"^- .(G[0-9]+) — ", text, re.MULTILINE)
+    _require_ccr08(revisions == [f"R{n}" for n in range(1, 13)] and gates == [f"G{n}" for n in range(10)],
+                   "the preregistration must define R1–R12 and G0–G9 in order.")
+    coordinators = re.findall(r"Prof\. dr\. [^*\n]+", text)
+    _require_ccr08(coordinators == ["Prof. dr. Radu Tudor Ionescu"],
+                   "the preregistration must name the sole thesis coordinator.")
+    _require_ccr08(all(paragraph in text.split("\n\n") for paragraph in CCR08_LIMITATIONS),
+                   "the preregistration must preserve the five verbatim limitation paragraphs.")
+
+
+def _ccr08_check_english(paths):
+    """Scan added prose and docstrings without inspecting the historical registry prefix."""
+    for name in paths:
+        path = _ccr07_safe_path(REPO, name)
+        if not path.is_file() or path.suffix not in (".py", ".md", ".yaml", ".yml", ".json", ".jsonl", ".txt"):
+            continue
+        if path.suffix == ".py":
+            source = path.read_text(encoding="utf-8")
+            tree = ast.parse(source, filename=str(path))
+            diff = git("diff", "--no-ext-diff", "--no-textconv", "--unified=0", CCR08_BASE, "--", name).decode()
+            changed = set()
+            for start, count in re.findall(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", diff, re.MULTILINE):
+                changed.update(range(int(start), int(start) + int(count or 1)))
+            if name == "thesis/tools/dod.py":
+                for node in tree.body:
+                    if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name)
+                            and target.id == "_NON_ENGLISH_MARKERS" for target in node.targets):
+                        changed.difference_update(range(node.lineno, node.end_lineno + 1))
+            lines = source.splitlines()
+            additions = [lines[number - 1] for number in sorted(changed)]
+            for node in ast.walk(tree):
+                if not isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                    continue
+                docstring = ast.get_docstring(node, clean=False)
+                if docstring is not None:
+                    expression = node.body[0]
+                    if any(line in changed for line in range(expression.lineno, expression.end_lineno + 1)):
+                        additions.append(docstring)
+        else:
+            additions = _added_lines(name, CCR08_BASE)
+        _require_ccr08(not _NON_ENGLISH_MARKERS.search("\n".join(additions)), f"English prose required in {name}.")
+
+
+def _ccr08_ancestry(run):
+    head = git("rev-parse", "HEAD").decode().strip()
+    _require_ccr08(git("symbolic-ref", "--short", "HEAD").strip() == b"c3/ccr08-d3",
+                   "official CCR-08 work requires branch c3/ccr08-d3.")
+    _require_ccr08(git("merge-base", "main", head).decode().strip() == CCR08_BASE,
+                   "the branch must retain its frozen merge base with main.")
+    _require_ccr08(git("rev-list", "--parents", "-n", "1", CCR08_A).decode().split() == [CCR08_A, CCR08_BASE]
+                   and changed_files(CCR08_A, CCR08_BASE) == [CCR08_PREREG],
+                   "Commit A must isolate the preregistration on the sanitized base.")
+    descendants = git("rev-list", "--first-parent", "--reverse", f"{CCR08_A}..{head}").decode().split()
+    _require_ccr08(bool(descendants), "the preregistration must precede execution.")
+    setup = descendants[0]
+    _require_ccr08(git("rev-list", "--parents", "-n", "1", setup).decode().split() == [setup, CCR08_A]
+                   and set(changed_files(setup, CCR08_A)) == {CCR08_REGISTRY, "thesis/tools/dod.py"},
+                   "Commit B must have only Commit A as parent and change only the DoD tools.")
+    execution = head if run is None else run.get("execution_commit")
+    _require_ccr08(isinstance(execution, str) and re.fullmatch(r"[a-f0-9]{40}", execution) is not None
+                   and git("rev-parse", "--verify", f"{execution}^{{commit}}").decode().strip() == execution
+                   and git("merge-base", setup, execution).decode().strip() == setup
+                   and git("merge-base", execution, head).decode().strip() == execution,
+                   "execution must satisfy A < execution_commit <= HEAD and include Commit B.")
+    return head, setup, execution
+
+
+def _ccr08_check_outputs(setup, require_empty):
+    commits = git("log", "--all", "--full-history", "--format=%H", "--", *CCR08_OUTPUTS).decode().split()
+    for commit in commits:
+        _require_ccr08(not require_empty and commit != setup
+                       and git("merge-base", setup, commit).decode().strip() == setup,
+                       f"found a preexisting official output in Git at {commit}.")
+    if require_empty:
+        _require_ccr08(not git("ls-files", "-z", "--", *CCR08_OUTPUTS), "official outputs exist in the index.")
+    for name in CCR08_OUTPUTS:
+        path = _ccr07_safe_path(REPO, name)
+        _require_ccr08(not path.exists() or (not require_empty and path.is_dir()
+                       and not any(child.is_symlink() for child in path.rglob("*"))),
+                       f"occupied or unsafe official destination {name}.")
+
+
+def _ccr08_collection(root, paths, lock, name):
+    count, expected = lock
+    records = {path.relative_to(root).as_posix(): _ccr07_file_hash(
+        _ccr07_safe_path(root, path.relative_to(root))
+    ) for path in paths}
+    _require_ccr08(len(records) == len(paths) == count and _ccr07_collection_sha256(records) == expected,
+                   f"collection count or SHA-256 mismatch for {name}.")
+
+
+def _ccr08_frozen_inputs(execution):
+    """Verify on-disk artifacts, tracked content, public tags and the compiled extension."""
+    import talos_py
+
+    tracked = set(os.fsdecode(path) for path in git("ls-tree", "-r", "--name-only", "-z", CCR08_BASE).split(b"\0"))
+    for name, expected in CCR08_FILE_LOCKS.items():
+        relative = f"thesis/{name}"
+        locked = git("show", f"{CCR08_BASE}:{relative}") if relative in tracked else None
+        if name == "tools/dod_registry.yaml":
+            actual = _ccr08_registry_prefix(REGISTRY.read_bytes())
+        else:
+            actual = _ccr07_safe_path(REPO, relative).read_bytes()
+        _require_ccr08(sha256(actual).hexdigest() == expected, f"SHA-256 mismatch for {relative}.")
+        if locked is not None:
+            _require_ccr08(actual == locked == git("show", f"{CCR08_AUDITED_BASE}:{relative}"),
+                           f"audited and sanitized contents differ for {relative}.")
+
+    for name, lock in CCR08_TREE_LOCKS.items():
+        directory = _ccr07_safe_path(THESIS, name)
+        files = _ccr07_inventory(directory)
+        _ccr08_collection(THESIS, [directory / path for path in files], lock, name)
+
+    run = _ccr07_safe_path(THESIS, "runs/e1_v2")
+    training = json.loads((run / "training.json").read_bytes())["runs"]
+    _ccr08_collection(THESIS, list(run.rglob("*.pt")), CCR08_CHECKPOINT_LOCKS["all"], "all E1-v2 checkpoints")
+    _ccr08_collection(THESIS, [run / row["checkpoint_paths"]["3603"] for row in training],
+                      CCR08_CHECKPOINT_LOCKS["final"], "final E1-v2 checkpoints")
+    _ccr08_collection(THESIS, [THESIS / name for name in CCR08_PRIOR_DOCUMENTS],
+                      (6, CCR08_PRIOR_DOCUMENTS_SHA256), "prior preregistrations and amendments")
+    core = _ccr07_safe_path(REPO, CCR08_CORE)
+    _ccr08_collection(REPO, [core / path for path in _ccr07_inventory(core)], CCR08_CORE_LOCK, CCR08_CORE)
+
+    scientific = [f"thesis/{name}" for name in (*CCR08_FILE_LOCKS, *CCR08_TREE_LOCKS, *CCR08_PRIOR_DOCUMENTS)
+                  if f"thesis/{name}" != CCR08_REGISTRY]
+    scientific.extend((CCR08_CORE, "thesis/runs/e1_v2"))
+    _require_ccr08(not git("diff", "--name-only", CCR08_AUDITED_BASE, CCR08_BASE, "--", *scientific),
+                   "tracked scientific files differ between the audited and sanitized base.")
+    protected = (*scientific, "iclp", "sa_labs")
+    for refs in ((CCR08_BASE, execution), (CCR08_BASE, "HEAD"), ("--cached", CCR08_BASE), (CCR08_BASE,)):
+        _require_ccr08(not git("diff", "--no-ext-diff", "--name-only", *refs, "--", *protected),
+                       "protected tracked files differ from the sanitized base.")
+
+    for ref, expected in CCR08_PUBLIC_TAGS.items():
+        _require_ccr08(git("rev-parse", "--verify", ref).decode().strip() == expected, f"tag object mismatch for {ref}.")
+    retired_refs = git("for-each-ref", "--format=%(refname)", CCR08_RETIRED_TAG).decode().splitlines()
+    _require_ccr08(CCR08_RETIRED_TAG not in retired_refs,
+                   "the tag retired during public sanitization must remain absent.")
+    _require_ccr08(git("merge-base", CCR05_BASE, CCR08_BASE).decode().strip() == CCR05_BASE,
+                   "the historical C2 commit must be an ancestor of the sanitized base.")
+    binary = Path(talos_py.__file__).resolve()
+    _require_ccr08(any(binary.name.endswith(suffix) for suffix in EXTENSION_SUFFIXES)
+                   and _ccr07_file_hash(binary) == CCR08_BINARY_SHA256, "compiled talos_py extension SHA-256 mismatch.")
+
+
+def _ccr08_seed_digest(seeds):
+    return sha256(json.dumps(seeds, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def _ccr08_frozen_lots():
+    benchmark = (REPO / CCR07_BENCHMARK).read_bytes()
+    lots = _ccr07_ordered_lots(benchmark)
+    four_way = json.loads((REPO / CCR05_INPUT).read_bytes())["lists"]
+    _require_ccr08(len(four_way) == 3, "expected three frozen 4-way lots.")
+    for lot in four_way:
+        n, seeds = lot["N"], lot["seeds"]
+        key = ("topo_4way", n)
+        _require_ccr08(key in CCR08_EVAL_CELLS and key not in lots and len(seeds) == (80 if n == 10 else 50)
+                       and lot["split"] == ("heldout_n10" if n == 10 else "rollout_eval")
+                       and _ccr08_seed_digest(seeds) == lot["seeds_sha256"], "invalid frozen 4-way seed inventory.")
+        lots[key] = seeds
+    combined = [seed for lot in lots.values() for seed in lot]
+    _require_ccr08(all(type(seed) is int for seed in combined) and len(combined) == len(set(combined)) == 380,
+                   "expected 380 distinct integer scenario IDs.")
+    return lots
+
+
+def check_ccr08_prereg(*, require_empty=True, run=None):
+    """Verify CCR-08 and return expected execution provenance and ordered frozen lots."""
+    head, setup, execution = _ccr08_ancestry(run)
+    prereg = _ccr07_safe_path(REPO, CCR08_PREREG).read_bytes()
+    _require_ccr08(sha256(prereg).hexdigest() == CCR08_PREREG_SHA256 and all(
+        git("show", f"{ref}:{CCR08_PREREG}") == prereg for ref in (CCR08_A, execution, head, "")
+    ), "preregistration SHA-256 or committed bytes differ from Commit A.")
+    _ccr08_check_prereg_text(prereg)
+    _ccr08_check_outputs(setup, require_empty)
+    load_registry()
+    active = REGISTRY.read_bytes()
+    _require_ccr08(all(git("show", f"{ref}:{CCR08_REGISTRY}") == active for ref in (setup, execution, head, "")),
+                   "the active registry must match Commit B, execution, HEAD and the index.")
+    _ccr08_frozen_inputs(execution)
+    _ccr08_check_english(changed_files(head, CCR08_BASE))
+    lots = _ccr08_frozen_lots()
+    provenance = dict(
+        base_commit=CCR08_BASE, prereg_commit=CCR08_A, prereg_sha256=CCR08_PREREG_SHA256,
+        execution_commit=execution, registry_commit=setup, talos_py_binary_sha256=CCR08_BINARY_SHA256,
+        scenario_seed_sha256={f"{topology}/N={n}": _ccr08_seed_digest(seeds)
+                              for (topology, n), seeds in sorted(lots.items())},
+    )
+    if run is not None:
+        _require_ccr08(all(run.get(key) == value for key, value in provenance.items()),
+                       "recorded execution provenance differs from the frozen inputs.")
+    return provenance, lots
+
+
+def check_ccr08_command_syntax():
+    """Parse future shell commands and embedded Python without executing them."""
+    _check_command_syntax(CCR08_IDS[1:])
+    print("CCR08-02 through CCR08-04 shell and Python command syntax is valid.")
+
+
+def audit_ccr08_registration():
+    """Run the preregistration ticket checks on clean Commit B."""
+    head, setup, _ = _ccr08_ancestry(None)
+    _require_ccr08(head == setup and not git("status", "--porcelain"), "CCR08-01 must execute on clean Commit B.")
+    _require_ccr08(git("rev-parse", "main").decode().strip() == CCR08_BASE, "main has moved from the frozen base.")
+    check_ccr08_prereg()
+    print("CCR-08 governance, preregistration, English prose, registry, frozen inputs and empty destinations verified.")
+    check_ccr07_prereg(require_empty=False)
+    print("CCR-07 historical registry and preregistration verified.")
+    check_ccr08_command_syntax()
+
+
+
+def _ccr08_json(root, name):
+    return json.loads(_ccr07_safe_path(root, name).read_bytes())
+
+
+def _ccr08_jsonl(root, name):
+    return [json.loads(line) for line in _ccr07_safe_path(root, name).read_bytes().splitlines()]
+
+
+def _ccr08_g0(provenance):
+    _, setup, _ = _ccr08_ancestry(provenance)
+    commits = git("rev-list", "--first-parent", "--reverse", f"{setup}..{provenance['execution_commit']}")
+    descendants = commits.decode().split()
+    _require_ccr08(bool(descendants), "record the CCR08-01 PASS before official work.")
+    receipt = descendants[0]
+    log_path = LOG.relative_to(REPO).as_posix()
+    _require_ccr08(git("rev-list", "--parents", "-n", "1", receipt).decode().split() == [receipt, setup]
+                   and changed_files(receipt, setup) == [log_path], "Commit C must isolate the CCR08-01 receipt.")
+    before = git("show", f"{setup}:{log_path}")
+    after = git("show", f"{receipt}:{log_path}")
+    added = after[len(before):].splitlines()
+    _require_ccr08(after.startswith(before) and len(added) == 1, "Commit C must append one DoD record.")
+    row = json.loads(added[0])
+    _require_ccr08(row["ticket_id"] == "CCR08-01" and row["git_head"] == setup and row["pass"] is True
+                   and not row["errors"] and set(row["checked_files"]) == {CCR08_REGISTRY, "thesis/tools/dod.py"}
+                   and row["command_results"] == [{"command": command, "returncode": 0}
+                                                   for command in load_registry()["CCR08-01"]["commands"]],
+                   "the clean Commit B CCR08-01 PASS is required before official work.")
+
+
+def _ccr08_deadline(topology, n):
+    return 30 + (15 if topology == "topo_5way" else 9) * n
+
+
+def check_ccr08_collection_ready():
+    """Verify G0–G3 before the first official collection write."""
+    provenance, _ = check_ccr08_prereg()
+    _ccr08_g0(provenance)
+    audit_ccr07_e0(_ccr08_json(THESIS, "results/e0_topo/summary.json"))
+    subprocess.run(
+        ["uv", "run", "python", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+         "tests/sim2d/test_d3_topology.py", "tests/ml/test_d3_dataset.py"],
+        cwd=THESIS, check=True,
+    )
+    return provenance
+
+
+def _ccr08_historical_ids():
+    seeds = set()
+    for name in ("d0", "d1", "d2"):
+        seeds.update(row["ep_id"] for row in _ccr08_jsonl(THESIS, f"data/{name}/episodes.jsonl"))
+    seeds.update(row["ep_id"] for row in _ccr08_jsonl(THESIS, "data/d2/attempts.jsonl"))
+    for lot in _ccr08_json(REPO, CCR05_INPUT)["lists"]:
+        seeds.update(lot["seeds"])
+    for filename, key in (("benchmark.json", "lots"), ("summary.json", "cells")):
+        for cell in _ccr08_json(THESIS, f"results/e0_topo/{filename}")[key]:
+            seeds.update(row["seed"] for row in cell["attempts"])
+    return seeds
+
+
+def _ccr08_audit_attempts(attempts, bases):
+    from collections import Counter
+
+    historical = _ccr08_historical_ids()
+    seen = set()
+    accepted = {}
+    counts = {key: Counter() for key in CCR08_CELLS}
+    for row in attempts:
+        topology, n = key = row["topology"], row["N"]
+        _require_ccr08(key in counts and type(n) is int, f"invalid collection cell {key}.")
+        counter = counts[key]
+        i = counter["candidates"]
+        seed = bases[topology] + 5 * i + n - 1
+        _require_ccr08(i < 200_000 and type(row["ep_id"]) is int and row["ep_id"] == row["seed"] == seed
+                       and seed not in historical and seed not in seen,
+                       f"invalid, repeated or historical candidate ID {seed}.")
+        seen.add(seed)
+        counter["candidates"] += 1
+        counter["since_acceptance"] += 1
+        quota = CCR08_QUOTAS[n]
+        _require_ccr08(counter["candidates"] <= 3 * quota and counter["since_acceptance"] <= 128
+                       and counter["accepted"] < quota, f"candidate limit exceeded in {key}.")
+        deadline = _ccr08_deadline(*key)
+        nominal, dart = row["nominal"], row["dart"]
+        _ccr07_audit_physical_outcome(nominal, deadline)
+        _require_ccr08(type(nominal["admitted"]) is bool, f"missing nominal admission for {seed}.")
+        counter["nominal_inadmissible"] += not nominal["admitted"]
+        eligible = nominal["admitted"] and nominal["physical_success"]
+        _require_ccr08((dart is not None) == eligible, f"incorrect DART eligibility for {seed}.")
+        if dart is not None:
+            _ccr07_audit_physical_outcome(dart, deadline)
+            _require_ccr08(type(dart["admitted"]) is bool
+                           and re.fullmatch(r"[a-f0-9]{64}", nominal["initial_state_sha256"]) is not None
+                           and dart["initial_state_sha256"] == nominal["initial_state_sha256"],
+                           f"DART admission or replay initial state mismatch for {seed}.")
+            counter["dart_collections"] += 1
+        keep = eligible and dart["admitted"] and dart["physical_success"]
+        _require_ccr08(row["accepted"] is keep and (keep or bool(row["reason"])), f"incorrect outcome for {seed}.")
+        if keep:
+            accepted[seed] = key
+            counter["accepted"] += 1
+            counter["since_acceptance"] = 0
+
+    rates = []
+    for (topology, n), counter in counts.items():
+        key = (topology, n)
+        kept, collections, candidates = (counter[k] for k in ("accepted", "dart_collections", "candidates"))
+        _require_ccr08(kept == CCR08_QUOTAS[n] and 2 * (collections - kept) <= collections,
+                       f"quota or conditional DART rejection gate failed in {key}.")
+        nominal_rate = counter["nominal_inadmissible"] / candidates
+        historical_ceiling = None
+        if key in CCR07_CELLS:
+            historical_ceiling = 0.40 if key == ("topo_5way", 5) else 0.20
+        rates.append(dict(
+            topology=topology, N=n, candidates=candidates, accepted=kept,
+            nominal_inadmissible=counter["nominal_inadmissible"], dart_collections=collections,
+            r_nominal=nominal_rate, r_DART=(collections - kept) / collections, r_total=1 - kept / candidates,
+            historical_nominal_ceiling=historical_ceiling,
+            exceeds_historical_nominal_ceiling=historical_ceiling is not None and nominal_rate > historical_ceiling,
+        ))
+    return accepted, rates
+
+
+def _ccr08_audit_shards(root, shards, inventory):
+    import numpy as np
+    from collections import Counter
+    from ml.dataset.generate import phase_for_agent
+    from ml.dataset.schema import SHARD_FIELDS
+
+    counts = Counter()
+    found = set()
+    first, squares = np.zeros(56, dtype=np.float64), np.zeros(56, dtype=np.float64)
+    size = 0
+    for name in shards:
+        with np.load(_ccr07_safe_path(root, name), allow_pickle=False) as arrays:
+            rows = len(arrays["tick"])
+            _require_ccr08(0 < rows <= 50_000 and set(arrays.files) == SHARD_FIELDS.keys(),
+                           f"invalid DATA-1 shard {name}.")
+            for field, (dtype, shape) in SHARD_FIELDS.items():
+                values = arrays[field]
+                _require_ccr08(values.shape == (rows, *shape) and values.dtype == dtype and np.isfinite(values).all(),
+                               f"invalid shape, dtype or values for {name}:{field}.")
+            actions = arrays["act"]
+            _require_ccr08(np.all((actions[:, 0] == 0) | (actions[:, 0] >= np.float32(0.02)))
+                           and np.all(actions[:, 0] <= np.float32(0.50))
+                           and np.all(np.abs(actions[:, 1]) <= np.float32(0.4614)),
+                           f"clean action bounds failed in {name}.")
+            ep_ids, agents, ticks = (arrays[field].tolist() for field in ("ep_id", "agent_id", "tick"))
+            phase = {}
+            for ep, agent, tick in zip(ep_ids, agents, ticks, strict=True):
+                key = (ep, agent, tick)
+                info = inventory.get(ep)
+                _require_ccr08(info is not None and 0 <= agent < info["N"] and 0 <= tick and key not in found,
+                               f"invalid or duplicate frame key {key}.")
+                if (ep, agent) not in phase:
+                    phase[ep, agent] = phase_for_agent(ep, agent)
+                _require_ccr08(tick % 5 == phase[ep, agent] and tick * 0.02 >= info["start_delay"][agent],
+                               f"invalid sampling phase or start-delay alignment for {key}.")
+                found.add(key)
+            counts.update(ep_ids)
+            obs = arrays["obs56"].astype(np.float64)
+            first += obs.sum(axis=0)
+            squares += np.square(obs).sum(axis=0)
+            size += rows
+
+    _require_ccr08(size > 0 and counts == {ep: row["n_frames"] for ep, row in inventory.items()},
+                   "shard row counts differ from the episode inventory.")
+    mean = first / size
+    std = np.sqrt(np.maximum(0.0, squares / size - np.square(mean)))
+    std[std == 0] = 1.0
+    norm = _ccr08_json(root, "norm.json")
+    _require_ccr08(norm["v_max"] == 0.50 and norm["delta_max"] == 0.4614, "normalization action scales differ.")
+    np.testing.assert_array_equal(norm["mean"], mean)
+    np.testing.assert_array_equal(norm["std"], std)
+    return size
+
+
+def audit_ccr08_dataset():
+    """Recompute historical feasibility and audit D3 acquisition, shards and normalization."""
+    root = _ccr07_safe_path(THESIS, "data/d3")
+    manifest = _ccr08_json(root, "manifest.json")
+    provenance, _ = check_ccr08_prereg(require_empty=False, run=manifest["provenance"])
+    _ccr08_g0(provenance)
+    audit_ccr07_e0(_ccr08_json(THESIS, "results/e0_topo/summary.json"))
+
+    config_path = _ccr07_safe_path(THESIS, "configs/dataset_d3.yaml")
+    config = yaml.safe_load(config_path.read_bytes())
+    config_ref = config_path.relative_to(REPO).as_posix()
+    _require_ccr08(config_path.read_bytes() == git("show", f"{provenance['execution_commit']}:{config_ref}")
+                   and _ccr07_file_hash(config_path) == manifest["config_sha256"],
+                   "dataset config differs from the recorded execution commit or digest.")
+    bases = config["seed_bases"]
+    _require_ccr08(bases == dict(zip(CCR08_TOPOLOGIES, range(13_000_000, 16_000_000, 1_000_000), strict=True)),
+                   "invalid D3 seed intervals.")
+    _require_ccr08(manifest["dataset_id"] == "D3" and set(manifest["splits"]) == {"train"}
+                   and manifest["sigma_delta_rad"] == 0.08 and manifest["window_ticks"] == 10,
+                   "invalid dataset split or DART parameters.")
+
+    files = _ccr07_inventory(root)
+    del files["manifest.json"]
+    _require_ccr08(files == manifest["file_sha256"], "manifest file inventory or SHA-256 mismatch.")
+    shards = sorted(path for path in files if re.fullmatch(r"train/shard_\d+\.npz", path))
+    _require_ccr08(shards and set(files) == {"attempts.jsonl", "episodes.jsonl", "norm.json", *shards},
+                   "invalid train-only dataset layout.")
+    accepted, rates = _ccr08_audit_attempts(_ccr08_jsonl(root, "attempts.jsonl"), bases)
+    _require_ccr08(manifest["cell_rates"] == rates, "published rejection rates or historical flags differ.")
+    episodes = _ccr08_jsonl(root, "episodes.jsonl")
+    inventory = {row["ep_id"]: row for row in episodes}
+    _require_ccr08(len(episodes) == len(inventory) == len(accepted) == 1_947 and inventory.keys() == accepted.keys(),
+                   "episode inventory differs from the accepted collection IDs.")
+    for ep, row in inventory.items():
+        _require_ccr08((row["topology"], row["N"]) == accepted[ep] and row["seed"] == ep and row["split"] == "train"
+                       and len(row["start_delay"]) == row["N"] and all(delay >= 0 for delay in row["start_delay"]),
+                       f"invalid episode metadata for {ep}.")
+    size = _ccr08_audit_shards(root, shards, inventory)
+    _require_ccr08(manifest["splits"]["train"] == dict(episodes=1_947, frames=size, shards=len(shards)),
+                   "manifest train split counts differ.")
+    print("CCR-08 historical feasibility, D3 quotas, DART outcomes, seed isolation and dataset bytes verified.")
+    return manifest, inventory, shards
+
+
+def _ccr08_plans(inventory, shards):
+    import numpy as np
+
+    root = _ccr07_safe_path(THESIS, "data/d3")
+    directory = _ccr07_safe_path(THESIS, "runs/e1_topo")
+    ep_cells = {ep: (row["topology"], row["N"]) for ep, row in inventory.items()}
+    parts = {key: [] for key in CCR08_CELLS}
+    sample = {key: [] for key in CCR08_CELLS}
+    offset = 0
+    for name in shards:
+        with np.load(_ccr07_safe_path(root, name), allow_pickle=False) as arrays:
+            ep_ids = arrays["ep_id"]
+            obs = arrays["obs56"]
+            keys = np.empty(len(ep_ids), dtype=np.int8)
+            for ep in np.unique(ep_ids):
+                keys[ep_ids == ep] = CCR08_CELLS.index(ep_cells[int(ep)])
+            for cell_index, key in enumerate(CCR08_CELLS):
+                local = np.flatnonzero(keys == cell_index)
+                parts[key].append(local + offset)
+                sample[key].extend(obs[local[:32 - len(sample[key])]])
+            offset += len(ep_ids)
+    cells = {key: np.concatenate(rows) for key, rows in parts.items()}
+    minima = {n: min(len(cells[topology, n]) // 256 for topology in CCR08_TOPOLOGIES) for n in CCR08_QUOTAS}
+    _require_ccr08(all(value > 0 for value in minima.values()), "every fleet size must contribute a complete batch.")
+    k = sum(minima.values())
+    length, updates = 3 * k, 9 * k
+    counts = [dict(topology=topology, N=n, retained=len(cells[topology, n]),
+                   omitted=len(cells[topology, n]) - 256 * minima[n]) for topology, n in CCR08_CELLS]
+    plan_index = _ccr08_json(directory, "plans.json")
+    provenance, _ = check_ccr08_prereg(require_empty=False, run=plan_index["provenance"])
+    _ccr08_g0(provenance)
+    expected_budget = dict(K=k, L=length, U=updates, m_N={str(n): m for n, m in minima.items()}, cells=counts)
+    _require_ccr08(all(plan_index.get(key) == value for key, value in expected_budget.items())
+                   and plan_index["dataset_manifest_sha256"] == _ccr07_file_hash(root / "manifest.json"),
+                   "published training budget differs from frozen D3.")
+    plans = {}
+    for seed, name in enumerate(plan_index["plans"]):
+        rng = np.random.Generator(np.random.PCG64(seed))
+        blocks = []
+        for topology in CCR08_TOPOLOGIES:
+            selections = []
+            for n, m in minima.items():
+                indices = cells[topology, n].copy()
+                rng.shuffle(indices)
+                selections.append(indices[:256 * m])
+            pool = np.concatenate(selections)
+            rng.shuffle(pool)
+            blocks.append(pool.reshape(k, 256))
+        phase1 = np.concatenate(blocks)
+        common = phase1[rng.permutation(length)]
+        uniform = phase1[rng.permutation(length)]
+        anti = np.concatenate(blocks[::-1])
+        with np.load(_ccr07_safe_path(directory, name), allow_pickle=False) as saved:
+            _require_ccr08(set(saved.files) == set(CCR07_REGIMES), f"invalid regime inventory in plan {seed}.")
+            for regime, first in zip(CCR07_REGIMES, (phase1, uniform, anti), strict=True):
+                expected = np.concatenate((first, common, common))
+                np.testing.assert_array_equal(saved[regime], expected)
+                _require_ccr08(saved[regime].dtype == np.dtype("int64"), "plan indices must be int64.")
+                plans[regime, seed] = expected
+
+    _require_ccr08(plans.keys() == set(product(CCR07_REGIMES, range(5)))
+                   and len(set(plan_index["plans"])) == 5, "expected five distinct triplet plans.")
+    canonical = np.asarray([frame for key in CCR08_CELLS for frame in sample[key]], dtype=np.float32)
+    _require_ccr08(canonical.shape == (480, 56), "expected 32 canonical ONNX inputs per cell.")
+    return length, updates, plans, canonical, provenance
+
+
+def _ccr08_batch_digests(indices, length):
+    data = indices.astype("<i8", copy=False)
+    rows = (row.tobytes() for row in data)
+    return dict(batch_sequence_hash=sha256(data.tobytes()).hexdigest(),
+                batch_multiset_hash=sha256(b"".join(sorted(rows))).hexdigest(),
+                phase2_sequence_hash=sha256(data[length:].tobytes()).hexdigest())
+
+
+def check_ccr08_training_ready():
+    """Verify D3 and the five published triplet plans before training."""
+    manifest, inventory, shards = audit_ccr08_dataset()
+    plans = _ccr08_plans(inventory, shards)
+    _require_ccr08(git("merge-base", manifest["provenance"]["execution_commit"], plans[-1]["execution_commit"])
+                   .decode().strip() == manifest["provenance"]["execution_commit"],
+                   "the D3 collection must precede or share the plan execution commit.")
+    return plans
+
+
+def _ccr08_onnx_parity(path, checkpoint, norm, canonical):
+    import numpy as np
+    import onnx
+    import onnxruntime as ort
+    import torch
+    from ml.models.policy import PolicyNet, RawObsPolicy
+
+    model = PolicyNet()
+    model.load_state_dict(checkpoint["model_state_dict"], strict=True)
+    policy = RawObsPolicy(model, norm, (3,)).eval()
+    _require_ccr08(sum(parameter.numel() for parameter in model.parameters()) == 15_682,
+                   "the checkpoint does not use MODEL-1.")
+    graph = onnx.load(path, load_external_data=False)
+    onnx.checker.check_model(graph, full_check=True)
+    opsets = [item.version for item in graph.opset_import if item.domain in ("", "ai.onnx")]
+    _require_ccr08(opsets == [17] and len(graph.graph.input) == len(graph.graph.output) == 1
+                   and all(value.type.tensor_type.shape.dim[0].dim_param
+                           for value in (*graph.graph.input, *graph.graph.output)),
+                   "ONNX export requires opset 17 and a dynamic batch interface.")
+    session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    input_name = session.get_inputs()[0].name
+
+    def infer(rows):
+        result, = session.run(None, {input_name: rows})
+        _require_ccr08(result.shape == (len(rows), 2) and np.isfinite(result).all(),
+                       "ONNX output is nonfinite or has an invalid shape.")
+        return result
+
+    with torch.inference_mode():
+        expected = policy(torch.from_numpy(canonical)).numpy()
+    actual = infer(canonical)
+    individual = np.concatenate([infer(row[None, :]) for row in canonical])
+    _require_ccr08(np.isfinite(expected).all() and max(np.max(np.abs(actual - expected)),
+                   np.max(np.abs(individual - expected))) <= 1e-5, "ONNX and PyTorch parity failed.")
+    perturbed = canonical.copy()
+    perturbed[:, 3] += norm["std"][3]
+    np.testing.assert_array_equal(infer(perturbed), actual)
+    np.testing.assert_array_equal(np.concatenate([infer(row[None, :]) for row in perturbed]), individual)
+    perturbed = canonical.copy()
+    perturbed[:, 0] += norm["std"][0]
+    perturbed_single = np.concatenate([infer(row[None, :]) for row in perturbed])
+    _require_ccr08(np.max(np.abs(infer(perturbed) - actual)) > 1e-5
+                   and np.max(np.abs(perturbed_single - individual)) > 1e-5, "ONNX obs56[0] must remain active.")
+
+
+def audit_ccr08_training():
+    """Rebuild the five plans and audit consumed indices, all checkpoints and 30 exports."""
+    import numpy as np
+    import torch
+    from ml.models.policy import PolicyNet
+
+    length, updates, plans, canonical, plan_provenance = check_ccr08_training_ready()
+    data = _ccr07_safe_path(THESIS, "data/d3")
+    directory = _ccr07_safe_path(THESIS, "runs/e1_topo")
+    norm = _ccr08_json(data, "norm.json")
+    training = _ccr08_json(directory, "training.json")
+    provenance, _ = check_ccr08_prereg(require_empty=False, run=training["provenance"])
+    _ccr08_g0(provenance)
+    plan_commit = plan_provenance["execution_commit"]
+    trained_at = provenance["execution_commit"]
+    plans_name = "thesis/runs/e1_topo/plans.json"
+    _require_ccr08(plan_commit != trained_at
+                   and git("merge-base", plan_commit, trained_at).decode().strip() == plan_commit
+                   and git("show", f"{trained_at}:{plans_name}") == (directory / "plans.json").read_bytes(),
+                   "publish the audited numerical plan before the training execution commit.")
+    expected_config = dict(model="PolicyNet", device="cpu", dtype="float32", torch_threads=1,
+                           deterministic=True, batch_size=256, loss="MSE", optimizer="AdamW",
+                           learning_rate=1e-3, weight_decay=1e-4, lr_schedule=None, early_stopping=False,
+                           continuous_optimizer=True, masked_obs_indices=[3], obs_transform_version="zscore-mask-v1",
+                           L=length, U=updates, dataset_manifest_sha256=_ccr07_file_hash(data / "manifest.json"),
+                           plans_sha256=_ccr07_file_hash(directory / "plans.json"),
+                           norm_sha256=_ccr07_file_hash(data / "norm.json"))
+    _require_ccr08(all(training.get(key) == value for key, value in expected_config.items()),
+                   "training configuration or input digests differ from the preregistration.")
+    rows = {(row["regime"], row["seed"]): row for row in training["runs"]}
+    _require_ccr08(rows.keys() == plans.keys() and len(training["runs"]) == 15, "expected 15 training runs.")
+    schedule = {length, *(round(step * updates / 10) for step in range(1, 11))}
+    initial = {}
+    checkpoint_digests = {}
+    exports = set()
+    for (regime, seed), plan in plans.items():
+        row = rows[regime, seed]
+        _require_ccr08(row["init_seed"] == row["batch_seed"] == seed,
+                       f"training seeds differ for {regime}/{seed}.")
+        if seed not in initial:
+            with torch.random.fork_rng(devices=[]):
+                torch.manual_seed(seed)
+                weights = PolicyNet().state_dict()
+            initial[seed] = sha256(b"".join(value.numpy().astype("<f4").tobytes() for value in weights.values())).hexdigest()
+        _require_ccr08(row["initial_weights_sha256"] == initial[seed], f"initial weights differ for {regime}/{seed}.")
+        consumed = np.load(_ccr07_safe_path(directory, row["consumed_indices"]), allow_pickle=False)
+        _require_ccr08(consumed.dtype == np.dtype("int64"), "consumed frame indices must be int64.")
+        np.testing.assert_array_equal(consumed, plan)
+        _require_ccr08(all(row.get(name) == value for name, value in _ccr08_batch_digests(consumed, length).items()),
+                       f"consumption SHA-256 mismatch for {regime}/{seed}.")
+        _require_ccr08(set(row["checkpoints"]) == {str(u) for u in schedule}
+                       and set(row["exports"]) == {str(length), str(updates)},
+                       f"invalid checkpoint or export coverage for {regime}/{seed}.")
+
+        for update in sorted(schedule):
+            record = row["checkpoints"][str(update)]
+            path = _ccr07_safe_path(directory, record["path"])
+            digest = _ccr07_file_hash(path)
+            checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+            _require_ccr08(digest == record["sha256"]
+                           and (checkpoint["regime"], checkpoint["seed"], checkpoint["update"]) == (regime, seed, update)
+                           and checkpoint["norm"] == norm and checkpoint["masked_obs_indices"] == (3,)
+                           and checkpoint["obs_transform_version"] == "zscore-mask-v1",
+                           f"checkpoint metadata or hash mismatch for {regime}/{seed}/{update}.")
+            if update not in (length, updates):
+                continue
+            export = row["exports"][str(update)]
+            model_path = _ccr07_safe_path(directory, export["path"])
+            sidecar = _ccr08_json(directory, export["sidecar"])
+            check_ccr08_prereg(require_empty=False, run=sidecar["provenance"])
+            _require_ccr08(git("merge-base", trained_at, sidecar["provenance"]["execution_commit"]).decode().strip()
+                           == trained_at and sidecar["onnx_sha256"] == _ccr07_file_hash(model_path)
+                           and sidecar["checkpoint_sha256"] == digest and sidecar["norm_sha256"] == expected_config["norm_sha256"]
+                           and (sidecar["regime"], sidecar["seed"], sidecar["update"]) == (regime, seed, update)
+                           and sidecar["masked_obs_indices"] == [3]
+                           and sidecar["obs_transform_version"] == "zscore-mask-v1" and model_path not in exports,
+                           f"invalid export sidecar for {regime}/{seed}/{update}.")
+            exports.add(model_path)
+            _ccr08_onnx_parity(model_path, checkpoint, norm, canonical)
+            checkpoint_digests[regime, seed, update] = digest
+    _require_ccr08(len(exports) == 30 and exports == set(directory.rglob("*.onnx")),
+                   "expected exactly 30 audited ONNX exports.")
+    print("CCR-08 plans, 15 consumed training schedules, checkpoints and 30 ONNX exports verified.")
+    return length, updates, checkpoint_digests, expected_config["norm_sha256"]
+
+
+
+def _ccr08_metrics(rows, experts, mode):
+    import numpy as np
+
+    flags = ("physical_success", "admissibility_violation", "deadlock", "timeout")
+    count = len(rows)
+    _require_ccr08(all(type(row[name]) is bool for row in rows for name in flags)
+                   and all(type(row["veto_ticks"]) is type(row["active_ticks"]) is int
+                           and 0 <= row["veto_ticks"] <= row["active_ticks"] for row in rows),
+                   "invalid evaluation outcome flags or post-start active ticks.")
+    veto = sum(row["veto_ticks"] for row in rows)
+    ticks = sum(row["active_ticks"] for row in rows)
+    _require_ccr08(mode != "passthrough" or veto == 0, "passthrough recorded a veto.")
+    paired = [row["finish_time"] / expert["finish_time"] for row, expert in zip(rows, experts, strict=True)
+              if row["physical_success"] and expert["physical_success"]]
+    return dict(
+        episodes=count, **{flag: sum(row[flag] for row in rows) / count for flag in flags},
+        success_and_admissible=sum(row["physical_success"] and not row["admissibility_violation"]
+                                   for row in rows) / count,
+        first_contact={kind: sum(row["first_contact"] == kind for row in rows) / count
+                       for kind in ("wall", "robot_robot", "simultaneous")},
+        veto_ticks=veto, active_ticks=ticks, veto_tick_rate=veto / ticks if ticks else 0.0,
+        veto_episode_rate=sum(row["veto_ticks"] > 0 for row in rows) / count,
+        eligible_pairs=len(paired), normalized_time=float(np.mean(paired)) if paired else None,
+    )
+
+
+def _ccr08_check_metrics(published, expected):
+    import numpy as np
+
+    _require_ccr08(published.keys() == expected.keys(), "metric keys differ from the audited set.")
+    for name, value in expected.items():
+        recorded = published[name]
+        if isinstance(value, dict):
+            _ccr08_check_metrics(recorded, value)
+        elif type(value) is float:
+            _require_ccr08(type(recorded) in (float, int), f"non-numeric metric {name}.")
+            np.testing.assert_allclose(recorded, value, rtol=0, atol=1e-12, err_msg=name)
+        else:
+            _require_ccr08(type(recorded) is type(value) and recorded == value, f"invalid metric {name}.")
+
+
+def _ccr08_experts(lots):
+    tree = _ccr08_json(REPO, CCR07_BENCHMARK)
+    experts = {(lot["topology"], lot["n_agents"]): lot["episodes"] for lot in tree["lots"]}
+    for block in _ccr08_json(THESIS, "results/e1_v2/summary.json")["evaluations"]:
+        if block["regime"] == "expert":
+            for n in (2, 5, 10):
+                selected = [row for row in block["episodes"] if row["n_agents"] == n]
+                if selected:
+                    experts["topo_4way", n] = selected
+    _require_ccr08(experts.keys() == lots.keys(), "incomplete frozen expert references.")
+    for key, rows in experts.items():
+        _require_ccr08([row["seed"] for row in rows] == lots[key], f"frozen expert order differs for {key}.")
+    return experts
+
+
+def _ccr08_evaluation_blocks(summary, lots, checkpoints, norm_digest, updates):
+    blocks = {}
+    experts = _ccr08_experts(lots)
+    expected = {(topology, n, update, mode, regime, seed)
+                for (topology, n), (regime, seed, update), mode in product(lots, checkpoints, CCR07_MODES)
+                if n != 10 or update == updates}
+    for block in summary["evaluations"]:
+        topology, n, update, mode, regime, seed = key = tuple(
+            block[name] for name in ("topology", "n_agents", "update", "mode", "regime", "policy_seed")
+        )
+        _require_ccr08(key in expected and key not in blocks and type(seed) is type(n) is type(update) is int,
+                       f"invalid or duplicate policy block {key}.")
+        fields = dict(checkpoint_sha256=checkpoints[regime, seed, update], norm_sha256=norm_digest,
+                      masked_obs_indices=[3], obs_transform_version="zscore-mask-v1", eval_mode=True,
+                      gradients_enabled=False, training_updates=0, dart_noise=0, readmission_attempts=0,
+                      exclusions=0, reordered=0)
+        _require_ccr08(all(block.get(name) == value for name, value in fields.items()), f"invalid provenance for {key}.")
+        rows = block["episodes"]
+        _require_ccr08([row["seed"] for row in rows] == lots[topology, n]
+                       and all(row["topology"] == topology and row["n_agents"] == n for row in rows),
+                       f"scenario IDs or order differ for {key}.")
+        deadline = _ccr08_deadline(topology, n)
+        for row in rows:
+            _ccr07_audit_physical_outcome(row, deadline)
+            if topology == "topo_5way":
+                short = row["short_deadline"]
+                time = 30 + 9 * n
+                _ccr07_audit_physical_outcome(short, time)
+                completed = row["physical_success"] and row["finish_time"] <= time
+                _require_ccr08(short["deadline_s"] == time and short["physical_success"] is completed
+                               and (not completed or short["finish_time"] == row["finish_time"]),
+                               f"invalid 5-way short-deadline diagnostic for {key}.")
+        metrics = _ccr08_metrics(rows, experts[topology, n], mode)
+        _ccr08_check_metrics(block["metrics"], metrics)
+        if topology == "topo_5way":
+            _ccr08_check_metrics(block["short_deadline_metrics"], _ccr08_short_metrics(rows))
+        blocks[key] = rows
+    _require_ccr08(blocks.keys() == expected and len(blocks) == 390
+                   and sum(map(len, blocks.values())) == 20_400, "incomplete 390-block or 20,400-episode matrix.")
+
+    pooled = {(b["topology"], b["n_agents"], b["update"], b["mode"], b["regime"]): b for b in summary["pooled"]}
+    keys = {key[:-1] for key in expected}
+    _require_ccr08(pooled.keys() == keys and len(summary["pooled"]) == len(pooled), "invalid pooled metric inventory.")
+    for key in keys:
+        topology, n, update, mode, _ = key
+        rows = [row for seed in range(5) for row in blocks[*key, seed]]
+        _ccr08_check_metrics(pooled[key]["metrics"], _ccr08_metrics(rows, experts[topology, n] * 5, mode))
+        if topology == "topo_5way":
+            _ccr08_check_metrics(pooled[key]["short_deadline_metrics"], _ccr08_short_metrics(rows))
+    return blocks
+
+
+def _ccr08_short_metrics(rows):
+    flags = ("physical_success", "collision", "deadlock", "timeout")
+    snapshots = [row["short_deadline"] for row in rows]
+    return {name: sum(row[name] for row in snapshots) / len(snapshots) for name in flags}
+
+
+def _ccr08_contrasts(summary, blocks, length, updates):
+    import numpy as np
+
+    pool = "3+4+5-way"
+    expected = set(product((*CCR08_TOPOLOGIES, pool), (2, 5), (length, updates), CCR07_MODES, ("Uniform", "Anti")))
+    expected.update(product(("topo_4way",), (10,), (updates,), CCR07_MODES, ("Uniform", "Anti")))
+    contrasts = {(c["topology"], c["n_agents"], c["update"], c["mode"], c["comparison"]): c
+                 for c in summary["contrasts"]}
+    _require_ccr08(contrasts.keys() == expected and len(contrasts) == len(summary["contrasts"]) == 68,
+                   "the contrast inventory must contain exactly 68 unique contrasts.")
+    draws = np.random.default_rng(0).integers(0, 5, size=(10_000, 5))
+    positive = {length: [], updates: []}
+    for (topology, n, update, mode, comparator), row in contrasts.items():
+        scope = CCR08_TOPOLOGIES if topology == pool else (topology,)
+        differences = []
+        for seed in range(5):
+            left = [r for t in scope for r in blocks[t, n, update, mode, "Curriculum", seed]]
+            right = [r for t in scope for r in blocks[t, n, update, mode, comparator, seed]]
+            differences.append(100 * (sum(r["physical_success"] for r in left)
+                                      - sum(r["physical_success"] for r in right)) / len(left))
+        deltas = np.asarray(differences, dtype=np.float64)
+        lo, hi = np.percentile(deltas[draws].mean(axis=1), [2.5, 97.5], method="linear")
+        primary = topology in ("topo_5way", pool) and n == 5 and mode == "passthrough"
+        verdict = "Curriculum advantage" if lo > 0 else "Curriculum disadvantage" if hi < 0 else "Inconclusive"
+        _require_ccr08(row["primary"] is primary and row["verdict"] == verdict
+                       and row["seed_order"] == list(range(5)), "incorrect contrast scope or verdict.")
+        np.testing.assert_allclose(row["by_seed_pp"], deltas, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(row["mean_pp"], deltas.mean(), rtol=0, atol=1e-12)
+        np.testing.assert_allclose(row["ci95_pp"], [lo, hi], rtol=0, atol=1e-12)
+        if primary:
+            positive[update].append(bool(lo > 0))
+    by_update = {str(update): len(flags) == 4 and all(flags) for update, flags in positive.items()}
+    _require_ccr08(summary["rq1_topo"] == dict(joint_positive=all(by_update.values()), by_update=by_update),
+                   "joint or checkpoint-specific RQ1-topo conclusion differs.")
+
+
+def _ccr08_reference_blocks(lots):
+    refs = {}
+    for block in _ccr08_json(THESIS, "results/e2_topo/summary.json")["evaluations"]:
+        if block["regime"] != "expert":
+            key = tuple(block[field] for field in ("topology", "n_agents", "mode", "regime", "policy_seed"))
+            refs[key] = block["episodes"]
+    for block in _ccr08_json(THESIS, "results/e1_v2/summary.json")["evaluations"]:
+        if block["update"] == 3603:
+            for n in (2, 5, 10):
+                rows = [row for row in block["episodes"] if row["n_agents"] == n]
+                if rows:
+                    refs["topo_4way", n, "passthrough", block["regime"], block["policy_seed"]] = rows
+    shield = _ccr08_json(THESIS, "results/c3_shield_sim2d/summary.json")
+    _require_ccr08(shield["update"] == 3603, "historical shield checkpoint differs.")
+    for block in shield["evaluations"]:
+        if block["mode"] == "aegis_z1_follow":
+            for seed, row in block["by_seed"].items():
+                refs["topo_4way", block["n_agents"], block["mode"], block["regime"], int(seed)] = row["episodes"]
+    supplement = _ccr08_json(THESIS, "results/e3/summary.json")["evaluations"]
+    supplement = [b for b in supplement if (b["model"], b["n_agents"], b["mode"], b["update"]) ==
+                  ("BC", 2, "aegis_z1_follow", 3603)]
+    _require_ccr08({b["policy_seed"] for b in supplement} == set(range(5)) and len(supplement) == 5
+                   and sum(r["physical_success"] for b in supplement for r in b["episodes"]) == 247,
+                   "the supplementary Uniform BC reference must be 247/250.")
+    for block in supplement:
+        refs["topo_4way", 2, "aegis_z1_follow", "Uniform", block["policy_seed"]] = block["episodes"]
+    for (topology, n, mode, regime, seed), rows in refs.items():
+        _require_ccr08([r["seed"] for r in rows] == lots[topology, n],
+                       f"historical seed pairing differs for {(topology, n, mode, regime, seed)}.")
+    return refs
+
+
+def _ccr08_historical_comparisons(summary, blocks, lots, updates):
+    refs = _ccr08_reference_blocks(lots)
+    actual = {(b["topology"], b["n_agents"], b["mode"], b["regime"]): b["paired_by_seed"]
+              for b in summary["historical"]}
+    expected = {}
+    for (topology, n), mode, regime in product(lots, CCR07_MODES, CCR07_REGIMES):
+        key = (topology, n, mode, regime)
+        if key == ("topo_4way", 2, "aegis_z1_follow", "Curriculum") or key == (
+                "topo_4way", 2, "aegis_z1_follow", "Anti"):
+            expected[key] = "N/A — no frozen reference"
+            continue
+        paired = []
+        for seed in range(5):
+            rows = blocks[topology, n, updates, mode, regime, seed]
+            historical = refs[*key, seed]
+            successes = sum(row["physical_success"] for row in rows)
+            reference = sum(row["physical_success"] for row in historical)
+            paired.append(dict(seed=seed, episodes=len(rows), physical_success=successes,
+                               reference_success=reference, delta_pp=100 * (successes - reference) / len(rows)))
+        expected[key] = paired
+    _require_ccr08(actual == expected and len(actual) == len(summary["historical"]),
+                   "matched-seed historical comparisons differ from the frozen references.")
+
+    def curriculum(topology, n):
+        return [r for seed in range(5) for r in blocks[topology, n, updates, "aegis_z1_follow", "Curriculum", seed]]
+
+    rows5 = curriculum("topo_5way", 5)
+    counts = dict(
+        four_way_n5=sum(row["physical_success"] for row in curriculum("topo_4way", 5)),
+        four_way_n10=sum(row["physical_success"] for row in curriculum("topo_4way", 10)),
+        five_way_n5=sum(row["physical_success"] for row in rows5),
+        wall_or_simultaneous=sum(row["first_contact"] in ("wall", "simultaneous") for row in rows5),
+        robot_robot_or_simultaneous=sum(row["first_contact"] in ("robot_robot", "simultaneous") for row in rows5),
+    )
+    checks = dict(four_way_n5=counts["four_way_n5"] >= 236, four_way_n10=counts["four_way_n10"] >= 331,
+                  positive_gain=counts["five_way_n5"] >= 186, recovery=counts["five_way_n5"] >= 223,
+                  wall_or_simultaneous=counts["wall_or_simultaneous"] <= 5,
+                  robot_robot_or_simultaneous=counts["robot_robot_or_simultaneous"] <= 5)
+    _require_ccr08(summary["retention"] == dict(counts=counts, checks=checks), "retention checks differ.")
+
+
+def _ccr08_report(root, summary):
+    report = _ccr07_safe_path(root, "report.md").read_text(encoding="utf-8")
+    prose = " ".join(line.removeprefix("> ").strip() for line in report.splitlines())
+    _require_ccr08(all(paragraph in prose for paragraph in CCR08_LIMITATIONS)
+                   and "N/A — no frozen reference" in report and summary["methodological_status"] == "PASS",
+                   "the report must include the approved limitations and a valid methodological status.")
+    renders = {ext: {p.relative_to(root).with_suffix("") for p in root.rglob(f"*{ext}")}
+               for ext in (".pdf", ".png")}
+    _require_ccr08(renders[".pdf"] and renders[".pdf"] == renders[".png"], "report plot renders must pair PNG and PDF.")
+    for path in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", report):
+        if "://" not in path:
+            target = (root / path).resolve()
+            _require_ccr08(target.is_relative_to(REPO) and target.is_file(), f"broken local report link {path}.")
+    _ccr08_check_english(git("ls-files", "--", str(root.relative_to(REPO))).decode().splitlines())
+
+
+def audit_ccr08_evaluation():
+    """Verify frozen evaluation inputs, reported metrics, contrasts and descriptive checks."""
+    length, updates, checkpoints, norm_digest = audit_ccr08_training()
+    root = _ccr07_safe_path(THESIS, "results/e1_topo")
+    summary = _ccr08_json(root, "summary.json")
+    provenance, lots = check_ccr08_prereg(require_empty=False, run=summary["provenance"])
+    _ccr08_g0(provenance)
+    run = _ccr08_json(THESIS, "runs/e1_topo/evaluations.json")
+    check_ccr08_prereg(require_empty=False, run=run["provenance"])
+    _require_ccr08(git("merge-base", run["provenance"]["execution_commit"], provenance["execution_commit"])
+                   .decode().strip() == run["provenance"]["execution_commit"]
+                   and run["evaluations"] == summary["evaluations"],
+                   "the report must reproduce the recorded ancestral evaluation.")
+    blocks = _ccr08_evaluation_blocks(summary, lots, checkpoints, norm_digest, updates)
+    _ccr08_contrasts(summary, blocks, length, updates)
+    _ccr08_historical_comparisons(summary, blocks, lots, updates)
+    _ccr08_report(root, summary)
+    print("CCR-08 390 policy blocks, 20,400 episodes, 68 contrasts and historical comparisons verified.")
 
 
 def changed_files(head, base):
