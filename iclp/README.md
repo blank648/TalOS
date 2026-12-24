@@ -1,6 +1,6 @@
 # AEGIS (`TalOS/iclp`) — Formally Verified Conflict-Zone Reservation Core
 
-**AEGIS** is the formally verified concurrency and safety reservation module used as the deterministic safety shield (`safety_shield`) in **TalOS**. It was developed for the optional formal-verification project (**ICLP**, Variant B) and models exclusive multi-robot conflict-zone access with lease semantics across **PlusCal/TLA+**, **C++20**, and **synchronous Rust**.
+**AEGIS** is the formally verified concurrency and safety reservation module integrated as the deterministic safety shield (`safety_shield`) in **TalOS**. It models exclusive multi-robot conflict-zone access with lease semantics across **PlusCal/TLA+**, **C++20**, and **synchronous Rust**.
 
 ## Design & Formal Verification Summary
 
@@ -11,8 +11,8 @@
   3. `advance_to`: reclaim expired `RESERVED` grants only before crossing authorization; mark expired `OCCUPIED` grants without releasing the zone.
   4. `observe_exit` / `deliver`: release the zone only upon receiving an exit acknowledgment matching the current `(agent, zone, gen)` triplet. Stale or duplicate acknowledgments are ignored.
 - **Verified defect & fix (`TLC`):**
-  - With `ReleaseOnExpiry = TRUE` (`spec/ExpiryBug.cfg`), `TLC` reproduces a physical-exclusion violation at **State 8** (`spec/counterexample_expiry.txt`): agent `A` enters `Z1`, its grant expires, `B` receives a grant and enters while `A` is still inside.
-  - With `ReleaseOnExpiry = FALSE` (`spec/Correct.cfg`), `TLC` checks **1,617 generated states (663 distinct, depth 13)** with zero invariant violations and passing weak-fairness liveness properties (`Service`, `Clearance`) (`spec/corrected_tlc.txt`).
+  - With `ReleaseOnExpiry = TRUE` (`spec/ExpiryBug.cfg`), `TLC` reproduces a physical-exclusion violation at **State 8**: agent `A` enters `Z1`, its grant expires, `B` receives a grant and enters while `A` is still inside.
+  - With `ReleaseOnExpiry = FALSE` (`spec/Correct.cfg`), `TLC` checks **1,617 generated states (663 distinct, depth 13)** with zero invariant violations and passing weak-fairness liveness properties (`Service`, `Clearance`).
 
 ## Dual Implementations
 
@@ -24,11 +24,9 @@
 | Path | Contents |
 |---|---|
 | `CONTRACT_E0.md` | Frozen API contract and acceptance test matrix (`T01`–`T12`) |
-| `PLAN_AEGIS.md` | Formal verification and implementation plan |
-| `spec/` | PlusCal/TLA+ model (`AEGIS.tla`), `TLC` configs, counterexample trace, and `reproduce-e0.sh` |
+| `spec/` | PlusCal/TLA+ model (`AEGIS.tla`), `TLC` configs (`Correct.cfg`, `ExpiryBug.cfg`), and `reproduce-e0.sh` |
 | `cpp_shield/` | Pure C++20 `ReservationManager`, contract/concurrency tests, and `reproduce-e1.sh` |
 | `rust_shield/` | Synchronous Rust crate, contract/`Loom` tests, and `reproduce-e2.sh` |
-| `referat/` | Final report (`REFERAT_AEGIS.md`), execution summary (`EXECUTION_STATUS.md`), and error log (`ERROR_LOG.md`) |
 
 ## Reproduction
 

@@ -1,28 +1,30 @@
 # TalOS Core — ML Pipeline and 2D Simulator
 
-Sprint 1 (`C1`, tag `milestone-2026-12-05`) closed all five gates: `G-OBS`, `G-SIM`, `G-EXP`, `G-DATA`, and `G-BC`. The algorithmic expert succeeded on all 1,000 admitted episodes in `E0`. On `E1-baseline` (`D0`), all three BC regimes achieved `0%` final success (`DAgger: PARKED-E1`). [December 5 milestone report](reports/milestone_2026-12-05.md)
+This directory contains the 2D Ackermann multi-robot simulator, dataset and curriculum pipeline, `PolicyNet` training/evaluation code, ONNX export, and published experiment results. For full system design and interface contracts, see [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
-Cycle 2 (`C2`, tag `ubc-2026-12-15`) closed gates `G-D1` and `G-E1F`: the `CCR-04` `2×2` factorial (`D1` `pre-start_delay` filtering × exclusive `obs56[3]` masking) showed that unblocking launch exposes unshielded wall collisions (`25.6% → 100.0%` at `N=5`), while `E1-full` (`15` runs on unmasked `D1`) and `E2` (`heldout_n10`, `80` scenarios) confirmed a null `RQ1` effect in pure offline BC (`DAgger: PARKED-E1`). [UBC technical package (Dec 15)](reports/ubc_2026-12-15.md) · [`G-D1` report](results/ccr04_d1/report.md) · [`G-E1F` report](results/e1_full/report.md)
+## Summary of Completed Experiments
 
-Cycle `C2+` (`CCR-05`, merged to `main`) introduced DART perturbations (`σδ = 0.08 rad` over 10-tick windows) combined with mask `[3]` (`D2`): at `N=5, u=3603`, physical success rose to **84.00%** (`Curriculum`), **88.00%** (`Uniform`), and **85.20%** (`Anti`) vs. `100.00%` expert, passing **`G-BC` (`0.88 ≥ 0.80` → `DAgger: CUT`)**. The primary `RQ1` contrast (`+8.40 pp`, 95% CI `[−14.00, +35.20] pp`) remains inconclusive over 5 seeds, while `admissibility_violation` (`17.60–21.60%` at `N=5`) and `heldout_n10` generalization (`21.25–29.25%`, dominated by robot–robot contacts) motivated `C3` (`AEGIS` integration and `E3-SIM`). [`E1-v2 / E2` report](results/e1_v2/report.md) · [`CCR-05` preregistration](experiments/e1_curriculum/prereg_ccr05.md)
+- **Expert feasibility (`E0`):** `1,000 / 1,000` admitted episodes succeeded across `N ∈ {1, 2, 3, 5, 10}` (`0` collisions/deadlocks; `55.95%` spawn rejection at `N = 10`). [December 5 milestone report](reports/milestone_2026-12-05.md)
+- **Closed-loop BC diagnosis (`D0` → `D1` → `D2`):**
+  - Raw demos (`D0`, no mask): `0.0%` physical success at `N = 5` (`98.8%` deadlock from pre-start zero-velocity frames and `u_{v,t-1}` inertia). [`g_bc` report](results/g_bc/report.md)
+  - Filtered demos (`D1`, exclusive post-z-score mask `[3]` on `u_{v,t-1}`, keeping `v̂_x` active): launch unblocked (`61.8%` at `N = 5`), exposing `100%` wall collisions (*covariate shift*). [`D1` factorial report](results/ccr04_d1/report.md) · [`E1-full` report](results/e1_full/report.md)
+  - DART perturbations (`D2`, `σ_δ = 0.08 rad` over 10-tick windows + mask `[3]`): physical success at `N = 5, u = 3603` reached **84.00%** (`Curriculum`), **88.00%** (`Uniform`), and **85.20%** (`Anti`) vs. `100.00%` expert (`N = 2`: `97.60–98.80%`). `RQ1` (`Curriculum − Uniform` at `u = 1201`): `+8.40 pp`, 95% CI `[−14.00, +35.20] pp` (inconclusive across 5 seeds). [`E1-v2 / E2` report](results/e1_v2/report.md)
+- **Observability diagnostic:** `84%` (`89/106`) of admissibility violations at `N = 5` are temporary landmark-visibility losses outside `Z1`; `101/106` still succeed physically without contact. [Report](results/c3_admissibility/report.md)
+- **Formal safety shield ablation (`AEGIS-Z1 + Follow`):** without retraining, `N = 5` rises to **`98.80–99.20%`** (`0.00%` robot–robot) and zero-shot `N = 10` rises from `21.25–29.25%` to **`84.75–88.50%`**. [Report](results/c3_shield_sim2d/report.md)
+- **Privileged teacher distillation (`E3-SIM`, `9,000` episodes):** `RQ2` (`S←1a − S←1b`, `N = 5` unshielded) is `+3.60 pp` `[−4.00, +13.20]` (inconclusive); the `35×` larger privileged teacher `T1a` (`551k`) suffers symmetric *deadlock* (`48%` `N = 5`, `77.25%` `N = 10`) without an explicit arbiter, validating **`PolicyNet BC + AEGIS-Z1/Follow`**. [Report](results/e3/report.md)
+- **Zero-shot topology generalization (`E2-topo`, `6,000` policy episodes):** frozen 4-way checkpoints transferred cleanly to **`3-way`** (`99.20%` shielded `Curriculum`, `0.00%` robot–robot) and degraded on **`5-way`** (`74.00%` `Curriculum`, `82.40%` `Uniform`, `84.40%` `Anti`; `−25.20 pp` gap vs. 4-way), recommending multi-topology retraining (`3-way → 4-way → 5-way`). [Report](results/e2_topo/report.md)
 
-Cycle `C3` (`C3-01`–`C3-06`, `CCR-06` / `E3-SIM`, and `CCR-07` / `E2-topo`, on `main`) added:
-- the [`C3-01`](results/c3_admissibility/report.md) admissibility diagnostic (`84%` temporary landmark-visibility losses outside `Z1`, `101/106` succeed physically);
-- the [`C3-02`](results/c3_shield_sim2d/report.md) `AEGIS-Z1 + Follow` ablation (`98.80–99.20%` at `N=5`, `84.75–88.50%` at `N=10`, zero re-training);
-- live ROS 2 Humble validation (`ONNX Runtime 1.23.2` at `50 μs` median, `36/36` `colcon` tests, `~50 Hz` `smoke.sh`, closed-loop `N=2` with `306/306` vetoes and `0` collisions);
-- [`E3-SIM` (`CCR-06`, `9,000` episodes)](results/e3/report.md): `RQ2` (`S←1a − S←1b`, `N=5` `passthrough`) is `+3.60 pp` `[−4.0; +13.2]` (inconclusive), while the `35×` larger privileged teacher `T1a` (`551k`) suffers symmetric *deadlock* (`48%` `N=5`, `77.25%` `N=10`), validating **`PolicyNet BC + AEGIS-Z1/Follow`**;
-- [`E2-topo` (`CCR-07`, `6,000` zero-shot policy episodes + `200` expert episodes)](results/e2_topo/report.md): evaluated all `15` frozen `E1-v2` checkpoints (`u = 3603`, no re-training) on unseen `3-way` T-junction (`90°`, `b = 1.40 m`) and `5-way` star (`72°`, `b = 2.00 m`) topologies. With `AEGIS-Z1 + Follow` at `N = 5`, `3-way` transferred cleanly (**`99.20%`** `Curriculum`, `0.00%` robot–robot), while `5-way` degraded (**`74.00%`** `Curriculum`, **`82.40%`** `Uniform`, **`84.40%`** `Anti`), yielding the binding verdict **`MULTI-TOPOLOGY RE-TRAINING RECOMMENDED`** (`3-way → 4-way → 5-way`). [`CCR-07` preregistration](experiments/e2_topo/prereg_ccr07.md) · [`CCR-07a` amendment](experiments/e2_topo/amendment_ccr07a.md)
+## Directory Layout
 
-`ML-1` decouples `PolicyNet` (`obs56` → speed and steering), odometry estimation, and the safety shield. [Architecture and plan](ARCHITECTURE_AND_PLAN.md) · [Backlog and gates](BACKLOG_AND_STATUS.md)
-
-- `../workspace/src/talos_core/` holds the single C++20 core for geometry and `obs56`, shared by the `talos_py/` binding and the ROS 2 `obs_builder` node.
-- `sim2d/` holds the kinematic Ackermann simulator with one conflict zone, the synchronous nominal arbiter, and the Pure Pursuit expert with geometric yielding.
-- `ml/` holds the `DATA-1` generator, `CUR-1` minibatch scheduler, `PolicyNet`, BC training, and the closed-loop evaluator.
-- `experiments/` holds evaluation entry points, and `results/` stores published milestone outputs.
+- `../workspace/src/talos_core/` — single pure C++20 geometry and `obs56-v1` core, shared by `talos_py/` and ROS 2 `obs_builder`.
+- `sim2d/` — kinematic Ackermann simulator (`4-way`, `3-way`, `5-way`), synchronous nominal arbiter, and Pure Pursuit expert with clockwise geometric priority.
+- `ml/` — dataset generation (`DATA-1` / DART), curriculum minibatch scheduling (`CUR-1`), `PolicyNet`, teacher/student models, training, and closed-loop rollout evaluation.
+- `experiments/` — preregistered experiment protocols and runners.
+- `results/` — published summaries, markdown reports, and figures.
 
 ## Reproduction
 
-On the host you need `uv`, Python 3.12, CMake, and a C++20 compiler. From `TalOS/`, set up the environment and build the Python binding:
+Requires `uv`, Python 3.12, CMake, and a C++20 compiler. From `TalOS/`:
 
 ```sh
 cd thesis
@@ -43,7 +45,7 @@ ctest --test-dir build/talos_core --output-on-failure
 
 ### ROS 2 Humble Suite in Docker
 
-From `TalOS/thesis/`, with Docker Compose available, build and test the workspace. `colcon test` also runs `src/talos_bringup/test/test_obs_parity.py` (the e2e observation parity test). `smoke.sh` verifies observation rate, shield behavior, and applied command publishing.
+From `TalOS/thesis/`, with Docker Compose available:
 
 ```sh
 docker compose -f ../docker/docker-compose.yml build talos
@@ -58,36 +60,28 @@ docker compose -f ../docker/docker-compose.yml run --rm talos bash -lc '
 
 ### Fast Smoke Reproduction
 
-From the `TalOS/` root:
+From the `TalOS/` root (writes exclusively under `thesis/runs/repro_smoke/`):
 
 ```sh
 make -C thesis repro-smoke
 ```
 
-From `TalOS/thesis/`, the equivalent command is `make repro-smoke`. It writes exclusively under `thesis/runs/repro_smoke/`: it generates five `train` expert episodes in `DATA-1` format, trains `Uniform` with `seed=0`, and evaluates the final checkpoint on two `rollout_eval` scenarios at `N=2`. Exit code `0` confirms end-to-end execution and artifact presence (`data/episodes.jsonl`, `data/norm.json`, `data/train/shard_000.npz`, `bc/summary.json`, checkpoints, and `rollout.json`).
+### Full Experiments (`E0`, `D0`, `E1-baseline`, `D1`, `E1-full`)
 
-### Full `E0`, `D0`, and `E1-baseline` Experiments
-
-From `TalOS/thesis/` (preferably in a separate checkout of tag `milestone-2026-12-05`, since these commands write to standard paths `results/e0_expert/`, `data/d0/`, `runs/e1_baseline/`, and `results/e1_baseline/`):
+Run from `TalOS/thesis/` (writes to `results/` and `data/`):
 
 ```sh
+# Baseline expert, D0 dataset, and initial BC experiment
 uv run python -m experiments.e0_expert.run
 uv run python -m ml.dataset.generate --config configs/dataset_d0.yaml
 uv run python -m experiments.e1_curriculum.run
 uv run python -m experiments.e1_curriculum.plot
-```
 
-The generator reuses an existing `D0` dataset if it passes config validation. `E1-baseline` can resume evaluations from `runs/e1_baseline/`. Estimated wall-clock time from scratch is 30–120 minutes after `D0` generation. [Preregistered protocol](experiments/e1_curriculum/prereg.md)
-
-### `C2` Experiments: `D1`, `CCR-04` (`2×2`), and `E1-full / E2`
-
-From tag `ubc-2026-12-15`, inside `TalOS/thesis/`, once `D0` exists:
-
-```sh
+# Pre-start filtering (D1), 2x2 causal factorial, and E1-full / E2
 uv run python -m ml.dataset.filter_d1 --config configs/dataset_d1.yaml
 uv run python -m experiments.e1_curriculum.run_ccr04
 uv run python -m experiments.e1_curriculum.run_e1_full
 uv run python -m experiments.e1_curriculum.plot_e1_full
 ```
 
-These commands build derived dataset `D1` (`data/d1/`), run the `2×2` factorial (`results/ccr04_d1/`), reuse the five `Uniform` runs for `E1-full`, and evaluate `heldout_n10` (`results/e1_full/`). [Preregistered `C2` protocol](experiments/e1_curriculum/prereg_ccr04.md) · [UBC technical package](reports/ubc_2026-12-15.md)
+Preregistered protocols: [`prereg.md`](experiments/e1_curriculum/prereg.md) · [`prereg_ccr04.md`](experiments/e1_curriculum/prereg_ccr04.md) · [`prereg_ccr05.md`](experiments/e1_curriculum/prereg_ccr05.md) · [`prereg_ccr06.md`](experiments/e3_distillation/prereg_ccr06.md) · [`prereg_ccr07.md`](experiments/e2_topo/prereg_ccr07.md)
