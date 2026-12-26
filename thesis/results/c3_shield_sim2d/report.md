@@ -1,16 +1,16 @@
-# C3-02 · PolicyNet D2 cu scut Z1 și Follow în SIM-1
+# C3-02 · PolicyNet D2 with Z1 Shield and Follow Envelope in SIM-1
 
-Evaluare pe loturile CCR-05 înghețate. Pentru fiecare mod și regim au fost evaluate cele cinci semințe de antrenare 0–4 la u=3603, cu normalizarea D2/train și masca `[3]` din checkpoint, fără zgomot DART.
+Evaluation on the frozen CCR-05 scenario lots. For each mode and regime, all five training seeds (`0–4`) at `u = 3603` were evaluated with `D2/train` normalization, checkpoint mask `[3]`, and zero DART noise.
 
-Paritate `passthrough` cu E1-v2 **1.950/1.950**. Succesul fizic, abaterea de admisibilitate, primul contact, deadlock-ul și timeout-ul coincid pentru fiecare episod.
+`passthrough` parity with E1-v2: **1,950/1,950**. Physical success, admissibility violation, first contact, deadlock, and timeout match exactly on every episode.
 
-Ratele de episod și de prim contact au ca numitor toate episoadele din rând. Timpul normalizat este media rapoartelor față de expert pe perechile cu succes fizic pentru ambele politici. Rata de veto pe tick folosește toate apelurile politicii după startul agentului. Rata de veto pe episod numără episoadele cu cel puțin un veto.
+Episode and first-contact rates use all episodes in the row as denominator. Normalized time is the mean policy-to-expert completion-time ratio across pairs in which both policies physically succeeded. Veto-per-tick rate uses all post-start policy calls; veto-per-episode rate counts episodes with at least one veto.
 
-## N=5 · `rollout_eval`
+## `N = 5` · `rollout_eval`
 
-Fiecare rând include 250 de episoade.
+Each row pools 250 episodes.
 
-| Regim | Mod | Succes fizic | Succes ∧ admisibil | Abatere admis. | Perete | Robot–robot | Simultan | Deadlock | Timeout | Timp norm. | Perechi | Veto/tick | Veto/episod |
+| Regime | Mode | Physical success | Success ∧ admissible | Admiss. violation | Wall | Robot–robot | Simultaneous | Deadlock | Timeout | Norm. time | Pairs | Veto/tick | Veto/episode |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Uniform | `passthrough` | 88.00% | 67.60% | 21.60% | 1.20% | 10.80% | 0.00% | 3.60% | 0.00% | 0.9480 | 220 | 0.00% | 0.00% |
 | Uniform | `aegis_z1` | 93.20% | 66.40% | 27.20% | 1.20% | 5.60% | 0.00% | 1.20% | 0.00% | 1.0147 | 233 | 2.88% | 99.60% |
@@ -22,11 +22,11 @@ Fiecare rând include 250 de episoade.
 | Anti | `aegis_z1` | 94.80% | 70.80% | 24.40% | 0.80% | 4.40% | 0.00% | 1.60% | 0.00% | 1.0134 | 237 | 2.78% | 99.20% |
 | Anti | `aegis_z1_follow` | 99.20% | 74.40% | 24.80% | 0.80% | 0.00% | 0.00% | 0.80% | 0.00% | 1.0133 | 248 | 3.94% | 100.00% |
 
-## N=10 · `heldout_n10`
+## `N = 10` · `heldout_n10`
 
-Fiecare rând include 400 de episoade.
+Each row pools 400 episodes.
 
-| Regim | Mod | Succes fizic | Succes ∧ admisibil | Abatere admis. | Perete | Robot–robot | Simultan | Deadlock | Timeout | Timp norm. | Perechi | Veto/tick | Veto/episod |
+| Regime | Mode | Physical success | Success ∧ admissible | Admiss. violation | Wall | Robot–robot | Simultaneous | Deadlock | Timeout | Norm. time | Pairs | Veto/tick | Veto/episode |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Uniform | `passthrough` | 29.25% | 14.25% | 35.25% | 3.25% | 67.50% | 0.00% | 25.50% | 0.50% | 0.9336 | 117 | 0.00% | 0.00% |
 | Uniform | `aegis_z1` | 33.50% | 19.00% | 39.50% | 0.00% | 66.50% | 0.00% | 15.50% | 0.00% | 1.0201 | 134 | 2.65% | 100.00% |

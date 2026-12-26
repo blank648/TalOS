@@ -1,54 +1,54 @@
-# Poarta G-BC — rollout autonom al politicii BC
+# Gate G-BC — Autonomous Rollout of the BC Policy
 
 **DAgger: PARKED-E1**
 
-La `N = 5`, **`BC_succes / expert_succes = 0.0000`**. Niciuna dintre cele trei politici Uniform finale nu a dus întreaga flotă la sosire în vreunul dintre cele 50 de episoade. Expertul a reușit în toate cele 50. Raportul este sub pragul preînregistrat de 0.80 pentru eliminarea DAgger. [Regula de decizie](../../experiments/e1_curriculum/prereg.md)
+At `N = 5`, **`BC_success / expert_success = 0.0000`**. None of the three final `Uniform` policies guided the full fleet to goal on any of the 50 episodes, whereas the expert succeeded on all 50. The ratio falls below the preregistered `0.80` threshold for cutting DAgger. [Decision rule](../../experiments/e1_curriculum/prereg.md)
 
-## Succes și moduri de terminare
+## Success and Termination Modes
 
-Ratele sunt procente din episoadele admise de expert. Un succes cere ca toți agenții să ajungă la destinație. Pentru BC, fiecare celulă conține media și intervalul observat [min, max] pe semințele de antrenare `s ∈ {0, 1, 2}`. Expertul are o singură evaluare pe lot. Un episod poate avea atât o coliziune, cât și deadlock dacă, după impactul unui agent, ceilalți rămân blocați.
+Rates are percentages of expert-admitted episodes. Success requires all agents to reach their goals. For BC, each cell shows the mean and observed `[min, max]` range across training seeds `s ∈ {0, 1, 2}`. The expert has a single evaluation per lot. An episode can record both a collision and a deadlock if, after one agent collides, remaining agents stall.
 
-| Lot | Episoade | Politică | Succes (%) | Coliziuni (%) | Deadlock (%) | Timeout (%) |
+| Lot | Episodes | Policy | Success (%) | Collisions (%) | Deadlock (%) | Timeout (%) |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
-| N = 2 | 50 | Uniform@3828 | 0 [0, 0] | 8 [0, 24] | 94.67 [84, 100] | 0 [0, 0] |
-| N = 2 | 50 | Expert | 100 | 0 | 0 | 0 |
-| N = 5 | 50 | Uniform@3828 | 0 [0, 0] | 20 [0, 54] | 98 [94, 100] | 0 [0, 0] |
-| N = 5 | 50 | Expert | 100 | 0 | 0 | 0 |
-| heldout_n10 (N = 10) | 20 | Uniform@3828 | 0 [0, 0] | 53.33 [30, 85] | 100 [100, 100] | 0 [0, 0] |
-| heldout_n10 (N = 10) | 20 | Expert | 100 | 0 | 0 | 0 |
+| `N = 2` | 50 | Uniform@3828 | 0 [0, 0] | 8 [0, 24] | 94.67 [84, 100] | 0 [0, 0] |
+| `N = 2` | 50 | Expert | 100 | 0 | 0 | 0 |
+| `N = 5` | 50 | Uniform@3828 | 0 [0, 0] | 20 [0, 54] | 98 [94, 100] | 0 [0, 0] |
+| `N = 5` | 50 | Expert | 100 | 0 | 0 | 0 |
+| `heldout_n10` (`N = 10`) | 20 | Uniform@3828 | 0 [0, 0] | 53.33 [30, 85] | 100 [100, 100] | 0 [0, 0] |
+| `heldout_n10` (`N = 10`) | 20 | Expert | 100 | 0 | 0 | 0 |
 
-Primele două loturi sunt cele din E1-baseline, cu indicii pari pentru doi agenți și impari pentru cinci în `rollout_eval`. Fiecare eșec al politicii rămâne în numitor. [Rezultate E1 pe semințe și checkpoint-uri](../e1_baseline/summary.json)
+The first two lots come from `E1-baseline`, using even indices for two agents and odd indices for five in `rollout_eval`. Every policy failure remains in the denominator. [E1 results by seed and checkpoint](../e1_baseline/summary.json)
 
-**N = 10 are rol strict informativ.** Am selectat primele 20 de scenarii admise cu `select_admitted_scenarios(10, 20, split="heldout_n10", allow_heldout_n10=True)`. Pe același lot, `evaluate_policy` a rezumat referința expertului cu `None` și a evaluat fiecare `runs/e1_baseline/seed_{0,1,2}/Uniform/checkpoint_003828.pt`, cu aceleași opțiuni de split. În ordinea semințelor de antrenare, 6, 9 și 17 episoade din 20 au inclus și o coliziune. [Evaluatorul de rollout](../../ml/eval/rollout.py)
+**`N = 10` is strictly informational.** We selected the first 20 admitted scenarios via `select_admitted_scenarios(10, 20, split="heldout_n10", allow_heldout_n10=True)`. On the same lot, `evaluate_policy` summarized the expert reference with `None` and evaluated each `runs/e1_baseline/seed_{0,1,2}/Uniform/checkpoint_003828.pt` with the same split options. In training-seed order, `6`, `9`, and `17` episodes out of 20 included a collision. [Rollout evaluator](../../ml/eval/rollout.py)
 
-### Evoluția Uniform pe cele 100 de episoade E1
+### `Uniform` Evolution Across the 100 E1 Episodes
 
-La `s = 0`, sămânța din GIF-uri, politica are **25% episoade cu coliziune** și 91% cu deadlock la `u = 383`. La `u = 3828` are zero coliziuni și **100% deadlock**. Succesul rămâne zero la ambele checkpoint-uri. Pe toate cele trei semințe, coliziunile scad de la 29.67% [10, 54] la 14% [0, 39], iar deadlock-ul crește de la 88% [80, 93] la 96.33% [89, 100]. Dispariția coliziunilor la `s = 0` coincide cu incapacitatea politicii de a porni în cele două exemple finale. [Rezultate E1](../e1_baseline/summary.json)
+At `s = 0` (the seed shown in the GIFs), the policy has **25% collision episodes** and `91%` deadlock at `u = 383`. At `u = 3828`, it has zero collisions and **100% deadlock**. Success stays zero at both checkpoints. Across all three seeds, collisions drop from `29.67% [10, 54]` to `14% [0, 39]`, while deadlock rises from `88% [80, 93]` to `96.33% [89, 100]`. The disappearance of collisions at `s = 0` coincides with the policy's inability to start moving in the two final examples. [E1 results](../e1_baseline/summary.json)
 
-## Ce arată traiectoriile
+## Trajectory Evidence
 
-**Opririle impuse înainte de pornire intră în D0 ca demonstrații.** Cât timp `tick * dt < start_delay`, simulatorul aplică `_STOP = (0, 0)` în loc să consulte expertul. Generatorul înregistrează perechea `(obs56, u_app)` și în această perioadă. Aplicând condiția temporală pe fiecare agent din D0-train, am numărat 19 941 din 327 069 de cadre (6.10%) înainte de pornirea permisă. Toate au ambele componente ale etichetei zero. Astfel, printre exemplele de învățare din repaus se află opriri dictate de ceasul scenariului. [Simulator](../../sim2d/sim.py) · [Codificarea cadrelor D0](../../ml/dataset/generate.py)
+**Forced pre-start stops enter `D0` as demonstrations.** While `tick * dt < start_delay`, the simulator applies `_STOP = (0, 0)` instead of querying the expert, and the generator records `(obs56, u_app)` during this interval. Applying the temporal condition per agent across `D0-train`, we counted `19,941` of `327,069` frames (`6.10%`) prior to permitted launch; all have zero action targets. Thus, examples of resting state mix genuine traffic stops with clock-imposed stops. [Simulator](../../sim2d/sim.py) · [D0 frame encoding](../../ml/dataset/generate.py)
 
-**După pornirea permisă, comanda poate rămâne sub pragul actuatorului.** Viteza longitudinală estimată `v̂_x` și comanda anterioară aplicată `u_{v,t-1}` indică dacă vehiculul era în mișcare. În demonstrații, aceste variabile pot prezice eticheta prin persistență. O politică ce se bazează pe ele poate reproduce repausul chiar când trebuie să pornească. Diagnosticul exploratoriu din backlog consemnează `v_cmd ≈ 0.002–0.006 m/s`. În cele două traiectorii de mai jos, maximele tuturor comenzilor brute după întârzierea individuală sunt 0.0120 și 0.00795 m/s. Ambele rămân sub `v_eps = 0.02 m/s`, astfel încât `u_app.v = 0` la fiecare pas. Viteza reală și comanda longitudinală anterioară rămân zero. Acesta este un punct fix absorbant pentru mișcare în episoadele observate. Traseele verifică efectul pragului. Contribuția fiecăreia dintre cele două intrări rămâne o ipoteză de testat prin ablație. [Dinamica VEH-1](../../sim2d/vehicle.py) · [Diagnosticul din 28 noiembrie](../../BACKLOG_AND_STATUS.md)
+**After permitted launch, commands can remain below the actuator deadzone.** Estimated longitudinal speed `v̂_x` and previous applied command `u_{v,t-1}` reveal whether the vehicle was moving. In demonstrations, those variables can predict the target through persistence, causing a learned policy to reproduce rest even when it should launch. Exploratory diagnostics record `v_cmd ≈ 0.002–0.006 m/s`. In the two trajectories below, the maximum raw commands after each agent's delay are `0.0120` and `0.00795 m/s` — both below `v_eps = 0.02 m/s`, so `u_app.v = 0` at every step. Actual speed and previous longitudinal command remain zero, creating an absorbing fixed point in the observed episodes. The individual contribution of each input remains a hypothesis for ablation. [VEH-1 dynamics](../../sim2d/vehicle.py)
 
-*N = 2, sămânța de scenariu 9000000, Uniform@3828, s = 0.* Ambii agenți păstrează pozițiile inițiale. După 500 de pași de 0.02 s, simulatorul marchează ambii agenți cu `:DLK`.
+*`N = 2`, scenario seed `9000000`, `Uniform@3828`, `s = 0`.* Both agents remain at their initial poses. After 500 ticks of `0.02 s`, the simulator marks both agents `:DLK`.
 
 ![](failure_deadlock_u3828_n2.gif)
 
-*N = 5, sămânța de scenariu 9000001, Uniform@3828, s = 0.* Zona Z1 este rezervată agentului 1 în ultimul cadru. Nici acesta nu avansează. Toți cei cinci agenți încheie cele 10 s cu viteza reală zero și starea `:DLK`.
+*`N = 5`, scenario seed `9000001`, `Uniform@3828`, `s = 0`.* Zone `Z1` is reserved for agent 1 in the final frame, yet it never advances. All five agents end the 10 s window at zero actual speed and state `:DLK`.
 
 ![](failure_deadlock_u3828_n5.gif)
 
-**Când politica pornește, erorile laterale pot duce la impact.** Pentru Uniform@383, `s = 0`, am parcurs în ordine scenariile admise E1 cu doi agenți și indice par. Primul cu mișcare și `:COL` la ultimul pas este 9000020. Ambii agenți intră din est și ating aproximativ 0.39 m/s. Agentul 1, cu traseu drept, atinge peretele la pasul 1053. Agentul 0, cu viraj la dreapta, ajunge în brațul vestic și atinge peretele la pasul 1452. Expertul termină cu ambii agenți pe aceeași sămânță. Deriva este compatibilă cu un *covariate shift* lateral. După o eroare de direcție, politica primește observații de pe propria traiectorie, iar demonstrațiile expertului pot conține puține exemple de redresare din asemenea poziții. Arbitrul nominal gestionează accesul în Z1. În acest rollout autonom lipsește un scut care să corecteze bracajul înainte ca vehiculul să atingă peretele.
+**When the policy does launch, lateral errors can cause wall impact.** For `Uniform@383`, `s = 0`, we scanned the admitted two-agent E1 scenarios (even indices) in order. The first with motion and `:COL` at the final step is `9000020`. Both agents enter from the east and reach roughly `0.39 m/s`. Agent 1 (straight route) hits the wall at tick `1053`; agent 0 (right turn) enters the west arm and hits the wall at tick `1452`. The expert completes the same seed with both agents. The drift is consistent with lateral *covariate shift*: once off the expert's path, the policy receives observations with few recovery demonstrations. The nominal arbiter manages `Z1` access, while this autonomous rollout lacks a shield to arrest wall collisions.
 
 ![](failure_collision_u0383_n2.gif)
 
-## Decizia pentru C2 și propunerea de card D1
+## Decision for `C2` and Proposed `D1` Card
 
-DAgger rămâne parcat pentru E1 și este primul element tăiat la compresie conform AP §B.3. Rezultatele pe D0 rămân referința istorică. [Planul de tăieri](../../ARCHITECTURE_AND_PLAN.md) · [Backlog E1-full](../../BACKLOG_AND_STATUS.md)
+DAgger remains parked for `E1` and is the first element cut under budget compression. `D0` results remain the historical reference. [System architecture](../../../ARCHITECTURE.md)
 
-Pentru C2 propunem preînregistrarea cardului **CCR-04 — pornirea din repaus în D1**, înainte de regenerare sau antrenare. Ipoteza este că eliminarea opririlor impuse și reducerea dependenței de viteza anterioară cresc succesul autonom la N = 5.
+For `C2`, we propose preregistering card **`CCR-04` — launch from rest in `D1`** before regenerating data or training. The hypothesis is that removing forced pre-start stops and reducing dependence on previous speed increase autonomous success at `N = 5`.
 
-1. Construim D1 din aceleași episoade și împărțiri ca D0. Păstrăm pentru fiecare agent cadrele cu `tick * dt >= start_delay`, inclusiv opririle legitime în trafic. Publicăm numărul de cadre eliminate pe split și recalculăm normalizarea pe train.
-2. Comparăm factorial filtrarea activă/inactivă și mascarea comună activă/inactivă a `u_{v,t-1}` și `v̂_x`. Mascarea fixează cele două intrări la zero după normalizare, atât la antrenare, cât și la rollout. Folosim semințe pereche, aceeași arhitectură, același buget de actualizări și aceleași scenarii pentru toate cele patru condiții.
-3. Fixăm înaintea rulării contrastul primar între D1 cu mascare și controlul fără intervenții, pentru succesul Uniform la N = 5, pe cele cinci semințe E1-full. Cele două condiții cu o singură intervenție disting efectul filtrării de efectul mascării. Raportăm și rata pornirii după `start_delay`, deadlock-ul și coliziunile, astfel încât o creștere a mobilității însoțită de impacturi să fie vizibilă. Aceste comparații aparțin E1-full și vor avea rezultate proprii.
+1. Build `D1` from the exact same episodes and splits as `D0`. Retain frames with `tick * dt >= start_delay` per agent, preserving legitimate traffic stops. Report removed frame counts per split and recompute normalization on `train`.
+2. Run a factorial comparison toggling filtering and masking of `u_{v,t-1}` / `v̂_x` post-normalization during both training and rollout. Use matched seeds, identical architecture, identical update budget, and identical scenarios across all four cells.
+3. Freeze before execution the primary contrast between `D1` with masking and the unperturbed control on `Uniform` success at `N = 5` across the five `E1-full` seeds. The two single-intervention cells isolate filtering from masking. Report post-`start_delay` launch rate, deadlock, and collisions so any mobility increase accompanied by collisions is clearly visible.
