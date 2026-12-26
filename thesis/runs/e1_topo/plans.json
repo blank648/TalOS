@@ -1,0 +1,136 @@
+{
+  "K": 1208,
+  "L": 3624,
+  "U": 10872,
+  "m_N": {
+    "1": 230,
+    "2": 195,
+    "3": 250,
+    "4": 227,
+    "5": 306
+  },
+  "cells": [
+    {
+      "topology": "topo_3way",
+      "N": 1,
+      "retained": 59513,
+      "omitted": 633
+    },
+    {
+      "topology": "topo_3way",
+      "N": 2,
+      "retained": 50479,
+      "omitted": 559
+    },
+    {
+      "topology": "topo_3way",
+      "N": 3,
+      "retained": 64998,
+      "omitted": 998
+    },
+    {
+      "topology": "topo_3way",
+      "N": 4,
+      "retained": 58963,
+      "omitted": 851
+    },
+    {
+      "topology": "topo_3way",
+      "N": 5,
+      "retained": 80710,
+      "omitted": 2374
+    },
+    {
+      "topology": "topo_4way",
+      "N": 1,
+      "retained": 58914,
+      "omitted": 34
+    },
+    {
+      "topology": "topo_4way",
+      "N": 2,
+      "retained": 50050,
+      "omitted": 130
+    },
+    {
+      "topology": "topo_4way",
+      "N": 3,
+      "retained": 64103,
+      "omitted": 103
+    },
+    {
+      "topology": "topo_4way",
+      "N": 4,
+      "retained": 58248,
+      "omitted": 136
+    },
+    {
+      "topology": "topo_4way",
+      "N": 5,
+      "retained": 78346,
+      "omitted": 10
+    },
+    {
+      "topology": "topo_5way",
+      "N": 1,
+      "retained": 73671,
+      "omitted": 14791
+    },
+    {
+      "topology": "topo_5way",
+      "N": 2,
+      "retained": 66626,
+      "omitted": 16706
+    },
+    {
+      "topology": "topo_5way",
+      "N": 3,
+      "retained": 83637,
+      "omitted": 19637
+    },
+    {
+      "topology": "topo_5way",
+      "N": 4,
+      "retained": 76436,
+      "omitted": 18324
+    },
+    {
+      "topology": "topo_5way",
+      "N": 5,
+      "retained": 110205,
+      "omitted": 31869
+    }
+  ],
+  "provenance": {
+    "base_commit": "d552f4a264a5ad46e5ad5f82eed712d02882a61a",
+    "prereg_commit": "7e7ff59cfa0083ab3562b681182372a1b15ae91d",
+    "prereg_sha256": "752713d3da0022868e9bfbb4bd7d5cafc49a875d02ca8b1624f385f0b73114a4",
+    "execution_commit": "0dba16934fd3359170396b6f3db2d9a9f60504f1",
+    "registry_commit": "9b65a3147edd5aa1c75e419e6f8fb3236c93e472",
+    "talos_py_binary_sha256": "f2fe8a9a0230379d6d05d897a176206a69475fb272a2c59a10a617463f8bbfad",
+    "scenario_seed_sha256": {
+      "topo_3way/N=2": "f1d0291867cd52844dea6f3a3ad91ad29126ee771760fc7ea7ef370fe8a9ca34",
+      "topo_3way/N=5": "3a3539794e5aaf176b8270fd0ce9b4b811f6f571ca5c139a46c7f8864bbfb3cf",
+      "topo_4way/N=2": "f0a724ff0629e84701416f1c79899d61545b09edcbd5389ad1c20126a1f6fe16",
+      "topo_4way/N=5": "94efa9e1436c09ac1618484e5884be82816a4dc470270131cae70fc4fc0a4386",
+      "topo_4way/N=10": "dacd00c5f9aaaa57719ce48f1643717b2df0f0e4814162fa59f04ec4e70f219f",
+      "topo_5way/N=2": "91d7c7a037993206eec3ab980f10d06061fdc307228b99c4dc7dd26829ca32f0",
+      "topo_5way/N=5": "80625aa57dbd7792073561472c82fe99757ef5fe6424a866bf20dac5401ea18d"
+    }
+  },
+  "plans": [
+    "plan_seed_0.npz",
+    "plan_seed_1.npz",
+    "plan_seed_2.npz",
+    "plan_seed_3.npz",
+    "plan_seed_4.npz"
+  ],
+  "plan_sha256": {
+    "plan_seed_0.npz": "e7358dc6d7d52dc1f68ac9ae1de65fbe7783e4b058ebf290929861c0f7b6d6a3",
+    "plan_seed_1.npz": "c16cbafe8d01a5434f5cd40c38482617308ef73c8244616441466d5e5e132dc6",
+    "plan_seed_2.npz": "a35d1cd6b36fe7425bed5630889399fd36e226d7f14621ba04950e53cf48edc8",
+    "plan_seed_3.npz": "5ef7094ee500a59c96e9b166d52984a410ed10b9cb1415a6a255d60a40107ebf",
+    "plan_seed_4.npz": "1fb2b4e138bd109c53caae03f7089d368d5c2eb3382dfa11c7d10e3e42d6ee1c"
+  },
+  "dataset_manifest_sha256": "a85c22efc37bd5ab5405b7c12db0ded7df7dca6f5f2b45f71a967a966e5e4c3b"
+}
