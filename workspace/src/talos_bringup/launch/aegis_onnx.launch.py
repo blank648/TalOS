@@ -10,7 +10,7 @@ from launch_ros.substitutions import FindPackageShare
 
 def generate_launch_description():
     model = PathJoinSubstitution([
-        FindPackageShare("talos_bringup"), "fixtures", "d2_uniform_0_u3603.onnx",
+        FindPackageShare("talos_bringup"), "fixtures", "d3_uniform_0_u10872.onnx",
     ])
     defaults = {
         "use_sim_bridge": "true",

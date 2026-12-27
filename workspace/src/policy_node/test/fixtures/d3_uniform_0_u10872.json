@@ -1,0 +1,33 @@
+{
+  "provenance": {
+    "base_commit": "d552f4a264a5ad46e5ad5f82eed712d02882a61a",
+    "prereg_commit": "7e7ff59cfa0083ab3562b681182372a1b15ae91d",
+    "prereg_sha256": "752713d3da0022868e9bfbb4bd7d5cafc49a875d02ca8b1624f385f0b73114a4",
+    "execution_commit": "6f6cf1860b19e342b928782db831f3a6010c32f7",
+    "registry_commit": "9b65a3147edd5aa1c75e419e6f8fb3236c93e472",
+    "talos_py_binary_sha256": "f2fe8a9a0230379d6d05d897a176206a69475fb272a2c59a10a617463f8bbfad",
+    "scenario_seed_sha256": {
+      "topo_3way/N=2": "f1d0291867cd52844dea6f3a3ad91ad29126ee771760fc7ea7ef370fe8a9ca34",
+      "topo_3way/N=5": "3a3539794e5aaf176b8270fd0ce9b4b811f6f571ca5c139a46c7f8864bbfb3cf",
+      "topo_4way/N=2": "f0a724ff0629e84701416f1c79899d61545b09edcbd5389ad1c20126a1f6fe16",
+      "topo_4way/N=5": "94efa9e1436c09ac1618484e5884be82816a4dc470270131cae70fc4fc0a4386",
+      "topo_4way/N=10": "dacd00c5f9aaaa57719ce48f1643717b2df0f0e4814162fa59f04ec4e70f219f",
+      "topo_5way/N=2": "91d7c7a037993206eec3ab980f10d06061fdc307228b99c4dc7dd26829ca32f0",
+      "topo_5way/N=5": "80625aa57dbd7792073561472c82fe99757ef5fe6424a866bf20dac5401ea18d"
+    }
+  },
+  "regime": "Uniform",
+  "seed": 0,
+  "update": 10872,
+  "onnx_sha256": "90cf8af542a6417a33552577aa4805e2d210db1737984cdb29a53c99a9319067",
+  "checkpoint_sha256": "3321d611d311a9838e549ac777415b3fa2dd3a2ddacef4f1b070423eab3eb8ec",
+  "norm_sha256": "8cf4cc4932a0d185623b3cfc208c2824edd3d2492cd4875364cf0c0b39faaa60",
+  "masked_obs_indices": [
+    3
+  ],
+  "obs_transform_version": "zscore-mask-v1",
+  "max_abs_err_batch1": 8.940696716308594e-08,
+  "max_abs_err_dynamic": 8.940696716308594e-08,
+  "obs0_max_change_batch1": 0.3202454447746277,
+  "obs0_max_change_dynamic": 0.3202454447746277
+}

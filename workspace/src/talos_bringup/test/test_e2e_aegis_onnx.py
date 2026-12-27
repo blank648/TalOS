@@ -1,4 +1,7 @@
-"""Exercise the installed AEGIS/D2 stack over DDS with replay and a live WORLD-1 scene."""
+"""Exercise the installed AEGIS stack with the default D3 policy over DDS.
+
+Replay and live WORLD-1 checks retain their historical D2 metric labels.
+"""
 
 import bisect
 import math
