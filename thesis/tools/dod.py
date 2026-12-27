@@ -26,14 +26,18 @@ CCR07_IDS = {"S1-00b", *(f"S1-{n:02d}" for n in range(24)), *(f"S2-{n:02d}" for 
              *(f"CCR05-{n:02d}" for n in range(1, 5)), *(f"CCR06-{n:02d}" for n in range(1, 5)),
              *(f"CCR07-{n:02d}" for n in range(1, 5))}
 CCR08_IDS = tuple(f"CCR08-{n:02d}" for n in range(1, 5))
-IDS = CCR07_IDS | set(CCR08_IDS)
+CCR09_IDS = tuple(f"CCR09-{n:02d}" for n in range(1, 6))
+IDS = CCR07_IDS | set(CCR08_IDS) | set(CCR09_IDS)
 
 
 def load_registry():
     source = REGISTRY.read_bytes()
     _ccr08_registry_prefix(source)
-    if _registry_keys(source)[-4:] != list(CCR08_IDS):
-        raise ValueError("The active registry must append CCR08-01 through CCR08-04 in order.")
+    prefix = git("show", f"{CCR09_BASE}:{CCR08_REGISTRY}")
+    if sha256(prefix).hexdigest() != CCR09_REGISTRY_PREFIX_SHA256 or not source.startswith(prefix):
+        raise ValueError("The active registry must preserve the locked 47-ticket byte prefix.")
+    if _registry_keys(source)[-len(CCR09_IDS):] != list(CCR09_IDS):
+        raise ValueError("The active registry must append CCR09-01 through CCR09-05 in order.")
     _check_registry_ids(source, IDS)
     entries = yaml.safe_load(source)
     for ticket, entry in entries.items():
@@ -902,7 +906,7 @@ def _ccr08_check_prereg_text(source):
                    "the preregistration must preserve the five verbatim limitation paragraphs.")
 
 
-def _ccr08_check_english(paths):
+def _ccr08_check_english(paths, *, base=CCR08_BASE, require=_require_ccr08):
     """Scan added prose and docstrings without inspecting the historical registry prefix."""
     for name in paths:
         path = _ccr07_safe_path(REPO, name)
@@ -911,7 +915,7 @@ def _ccr08_check_english(paths):
         if path.suffix == ".py":
             source = path.read_text(encoding="utf-8")
             tree = ast.parse(source, filename=str(path))
-            diff = git("diff", "--no-ext-diff", "--no-textconv", "--unified=0", CCR08_BASE, "--", name).decode()
+            diff = git("diff", "--no-ext-diff", "--no-textconv", "--unified=0", base, "--", name).decode()
             changed = set()
             for start, count in re.findall(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", diff, re.MULTILINE):
                 changed.update(range(int(start), int(start) + int(count or 1)))
@@ -931,8 +935,8 @@ def _ccr08_check_english(paths):
                     if any(line in changed for line in range(expression.lineno, expression.end_lineno + 1)):
                         additions.append(docstring)
         else:
-            additions = _added_lines(name, CCR08_BASE)
-        _require_ccr08(not _NON_ENGLISH_MARKERS.search("\n".join(additions)), f"English prose required in {name}.")
+            additions = _added_lines(name, base)
+        require(not _NON_ENGLISH_MARKERS.search("\n".join(additions)), f"English prose required in {name}.")
 
 
 def _ccr08_ancestry(run):
@@ -1800,6 +1804,224 @@ def audit_ccr08_evaluation():
     _ccr08_historical_comparisons(summary, blocks, lots, updates)
     _ccr08_report(root, summary)
     print("CCR-08 390 policy blocks, 20,400 episodes, 68 contrasts and historical comparisons verified.")
+
+CCR09_BASE = "51fe8cd317a82378e2231c397764948dd1a10819"
+CCR09_MAIN = "bce011eb9813d4fed7ab7e28600d8fcd067e3c76"
+CCR09_CCR08_HEAD = "5228e716f06c9bd7ae095872200ad66f410e98de"
+CCR09_A = "a7d79395b7d7828d822498b5e248f76cbde850f4"
+CCR09_PREREG = "thesis/experiments/e4_odom_sim/prereg_ccr09.md"
+CCR09_PREREG_SHA256 = "d82175074942f27e08ab76817946410b6e23d85a96d1658de358ab81e4a1e3b7"
+CCR09_REGISTRY_PREFIX_SHA256 = "d6757bbdf442a7afe23eb3c43396d2f8966d77b2e5a1ff21191d6ca5338b492d"
+CCR09_DOD_FILES = ("thesis/tools/dod.py", CCR08_REGISTRY)
+CCR09_OUTPUTS = ("thesis/ml/odom", "thesis/runs/e4_odom_sim", "thesis/results/e4_odom_sim")
+CCR09_CONFIG_LOCKS = {
+    "thesis/configs/sim.yaml": "f69423551bbdb36be7aebe3035c4b01d8e295a6078cefc7f3d60ef8a3c86df09",
+    "thesis/configs/robot.yaml": "17842f74ba54d18fa84b885b06f764b8553941d841613dbef4694d8a152c5162",
+    "thesis/configs/lidar.yaml": "85e626af32bef6075f5f84d6a8af7bb86d0568631fd71b6559556d6898cdfef7",
+    "thesis/configs/intersection.yaml": "3ac21b070d5699c5dc606861e25348331f6d9fa15f8b46544d5fc854f4492047",
+}
+CCR09_GATES = (
+    "Governance", "Mathematical correctness", "Temporal causality", "Data isolation",
+    "Plant validity", "Reference coverage", "Baseline fairness", "Training and export",
+    "Evaluation integrity", "ROS integration", "Hardware readiness", "Publication",
+)
+CCR09_DISCLOSURES = (
+    "Pre-hardware simulation disclosure. E4-SIM is a controlled synthetic experiment conducted before the "
+    "acquisition of physical calibration trajectories. All motion trajectories, actuator perturbations, inertial "
+    "measurements, LiDAR odometry observations, alignment scores and missing-data events used for scientific "
+    "evaluation are generated in simulation. No result reported by E4-SIM constitutes evidence of physical-robot "
+    "odometry accuracy.",
+    "Plant-model limitation. VEH-1+ is a reduced-order synthetic vehicle and sensor model. Its actuator, drag, "
+    "tire-compliance, friction, bias, noise and dropout distributions are preregistered engineering assumptions. "
+    "They have not been identified from the physical vehicle. The simulated low-battery and low-friction domain "
+    "represents a controlled distribution shift whose correspondence to physical operating conditions remains "
+    "unverified.",
+    "Reference limitation. The primary odometry metric measures agreement with a simulated, noisy LiDAR odometry "
+    "reference after extrinsic compensation. The experiment does not validate a physical LiDAR scan matcher, "
+    "establish ground-truth accuracy, or demonstrate that the synthetic alignment-quality model reproduces real "
+    "scan-matching failures. Noise-free simulated state is retained exclusively for secondary diagnostic "
+    "analysis.",
+    "Generalization limitation. The comparison between Nominal, Ridge and ResidualOdomNet is conditional on the "
+    "frozen simulation plant, trajectory distribution, calibration subsets, sensor assumptions and experimental "
+    "protocol. Results from one nested calibration sequence do not establish generalization across arbitrary "
+    "calibration collections, physical vehicles, battery states or road surfaces.",
+    "Deployment limitation. ROS 2 integration, ONNX parity and measured inference latency establish software "
+    "behavior only within the documented execution environment. They do not establish hard real-time guarantees, "
+    "physical sensor synchronization, embedded-target performance, safe vehicle operation or successful physical "
+    "deployment.",
+    "Semester 2 validation requirement. Physical RQ3 validation requires independently acquired rosbag2 "
+    "trajectories, verified IMU timing and axis conventions, measured sensor extrinsics, independently assessed "
+    "LiDAR odometry quality, whole-trajectory data separation and a new prospective hardware evaluation protocol. "
+    "The final estimator used in E5 shall be selected from hardware evidence. E4-SIM alone cannot authorize that "
+    "selection.",
+)
+
+
+def _require_ccr09(condition, message):
+    if not condition:
+        raise ValueError(f"CCR-09: {message}")
+
+
+def _ccr09_ancestry(run):
+    head = git("rev-parse", "HEAD").decode().strip()
+    _require_ccr09(git("symbolic-ref", "--short", "HEAD").strip() == b"c3/e4-odom-sim",
+                   "official CCR-09 work requires branch c3/e4-odom-sim.")
+    protected_refs = {
+        "refs/heads/main": CCR09_MAIN,
+        "refs/heads/c3/ccr08-d3": CCR09_CCR08_HEAD,
+        "refs/heads/c3/ros2-d3-topo": CCR09_BASE,
+    }
+    for ref, expected in protected_refs.items():
+        _require_ccr09(git("rev-parse", "--verify", ref).decode().strip() == expected,
+                       f"protected ref moved: {ref}.")
+    for commit in (CCR09_CCR08_HEAD, head):
+        _require_ccr09(git("merge-base", CCR09_MAIN, commit).decode().strip() == CCR08_BASE,
+                       "the protected merge base with main has changed.")
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", CCR09_A).decode().split() == [CCR09_A, CCR09_BASE]
+                   and changed_files(CCR09_A, CCR09_BASE) == [CCR09_PREREG],
+                   "Commit A must isolate the preregistration on the frozen base.")
+    descendants = git("rev-list", "--first-parent", "--reverse", f"{CCR09_A}..{head}").decode().split()
+    _require_ccr09(bool(descendants), "Commit B must follow Commit A.")
+    setup = descendants[0]
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", setup).decode().split() == [setup, CCR09_A]
+                   and set(changed_files(setup, CCR09_A)) == set(CCR09_DOD_FILES),
+                   "Commit B must follow Commit A directly and change only the two DoD files.")
+    execution = head if run is None else run.get("execution_commit")
+    _require_ccr09(isinstance(execution, str) and re.fullmatch(r"[a-f0-9]{40}", execution)
+                   and execution in descendants,
+                   "the execution commit must be Commit B or a subsequent first-parent commit.")
+    return head, setup, execution, descendants[1:]
+
+
+def _ccr09_check_receipt(setup, receipt, entries):
+    log_path = LOG.relative_to(REPO).as_posix()
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", receipt).decode().split() == [receipt, setup]
+                   and changed_files(receipt, setup) == [log_path],
+                   "Commit C must follow Commit B directly and change only the DoD log.")
+    before = git("show", f"{setup}:{log_path}")
+    after = git("show", f"{receipt}:{log_path}")
+    addition = after[len(before):]
+    _require_ccr09(after.startswith(before) and addition.endswith(b"\n") and addition.count(b"\n") == 1,
+                   "Commit C must append exactly one newline-terminated DoD record.")
+    row = json.loads(addition)
+    results = [{"command": command, "returncode": 0} for command in entries["CCR09-01"]["commands"]]
+    _require_ccr09(row["ticket_id"] == "CCR09-01" and row["git_head"] == setup and row["pass"] is True
+                   and row["errors"] == [] and row["checked_files"] == sorted(CCR09_DOD_FILES)
+                   and row["command_results"] == results,
+                   "Commit C must record the passing CCR09-01 command on Commit B.")
+
+
+def _ccr09_check_prereg_text(source):
+    text = source.decode("utf-8")
+    headings = re.findall(r"^## (R[0-9]+) — ", text, re.MULTILINE)
+    gates = re.findall(r"^- \*\*(G[0-9]+) — ([^*\n]+)\*\*", text, re.MULTILINE)
+    _require_ccr09(headings == [f"R{n}" for n in range(1, 13)]
+                   and gates == [(f"G{n}", title) for n, title in enumerate(CCR09_GATES)],
+                   "the preregistration must define R1–R12 and the named gates G0–G11 in order.")
+    coordinator = "**Sole thesis coordinator:** Prof. dr. Radu Tudor Ionescu"
+    _require_ccr09(coordinator in text.splitlines()
+                   and re.findall(r"Prof\. dr\. [^*\n]+", text) == ["Prof. dr. Radu Tudor Ionescu"],
+                   "the preregistration must name Prof. dr. Radu Tudor Ionescu as sole thesis coordinator.")
+    paragraphs = text.removesuffix("\n").split("\n\n")
+    _require_ccr09(all(paragraphs.count(disclosure) == 1 for disclosure in CCR09_DISCLOSURES)
+                   and "`E4-SIM — synthetic pre-hardware evaluation.`" in text,
+                   "the six verbatim disclosures and the table and figure label are required.")
+
+
+def _ccr09_check_outputs(require_empty, receipt):
+    commits = git("log", "--all", "--full-history", "--format=%H", "--", *CCR09_OUTPUTS).decode().split()
+    for commit in commits:
+        _require_ccr09(not require_empty and receipt is not None and commit != receipt
+                       and git("merge-base", receipt, commit).decode().strip() == receipt,
+                       f"official output predates registration or is outside its history: {commit}.")
+    if require_empty:
+        _require_ccr09(not git("ls-files", "-z", "--", *CCR09_OUTPUTS), "official outputs exist in the index.")
+    for name in CCR09_OUTPUTS:
+        path = _ccr07_safe_path(REPO, name)
+        _require_ccr09(not path.exists() or (not require_empty and path.is_dir()
+                       and not any(child.is_symlink() for child in path.rglob("*"))),
+                       f"occupied or unsafe official destination {name}.")
+
+
+def _ccr09_frozen_inputs(execution, require_empty):
+    _ccr08_frozen_inputs(execution)
+    for name, expected in CCR09_CONFIG_LOCKS.items():
+        _require_ccr09(_ccr07_file_hash(_ccr07_safe_path(REPO, name)) == expected,
+                       f"YAML SHA-256 mismatch for {name}.")
+    _require_ccr09(_ccr07_file_hash(_ccr07_safe_path(REPO, CCR08_PREREG)) == CCR08_PREREG_SHA256,
+                   "the historical CCR-08 preregistration SHA-256 has changed.")
+    protected = [
+        "iclp", "sa_labs", "workspace/src", "thesis/sim2d", "thesis/configs", "thesis/data",
+        "thesis/experiments", "thesis/runs", "thesis/results",
+        ":(exclude)thesis/experiments/e4_odom_sim", *(f":(exclude){path}" for path in CCR09_OUTPUTS),
+    ]
+    if not require_empty:
+        protected.append(":(exclude)workspace/src/odom_estimator")
+    for refs in ((CCR09_BASE, execution), (CCR09_BASE, "HEAD"), ("--cached", CCR09_BASE), (CCR09_BASE,)):
+        _require_ccr09(not git("diff", "--no-ext-diff", "--name-only", *refs, "--", *protected),
+                       "protected tracked files differ from the CCR-09 base.")
+
+
+def check_ccr09_prereg(require_empty=True, run=None):
+    """Verify E4-SIM registration and return the frozen execution provenance."""
+    head, setup, execution, later = _ccr09_ancestry(run)
+    prereg = _ccr07_safe_path(REPO, CCR09_PREREG).read_bytes()
+    _require_ccr09(sha256(prereg).hexdigest() == CCR09_PREREG_SHA256 and all(
+        git("show", f"{ref}:{CCR09_PREREG}") == prereg for ref in (CCR09_A, execution, head, "")
+    ), "preregistration SHA-256 or committed bytes differ from Commit A.")
+    _ccr09_check_prereg_text(prereg)
+    entries = load_registry()
+    active = REGISTRY.read_bytes()
+    _require_ccr09(all(git("show", f"{ref}:{CCR08_REGISTRY}") == active for ref in (setup, execution, head, "")),
+                   "the active registry must match Commit B, execution, HEAD and the index.")
+    receipt = later[0] if later else None
+    if receipt is not None:
+        _ccr09_check_receipt(setup, receipt, entries)
+    if require_empty:
+        _require_ccr09(head in (setup, receipt), "registration checks require Commit B or Commit C.")
+    else:
+        _require_ccr09(receipt is not None and execution != setup,
+                       "the clean Commit B PASS receipt must precede official work.")
+    _ccr09_check_outputs(require_empty, receipt)
+    _ccr09_frozen_inputs(execution, require_empty)
+    paths = changed_files(head, CCR09_BASE)
+    _ccr08_check_english(paths, base=CCR09_BASE, require=_require_ccr09)
+    _require_ccr09(not _NON_ENGLISH_MARKERS.search(git("log", "--format=%B", f"{CCR09_BASE}..{head}").decode()),
+                   "commit messages must be in English.")
+    _check_command_syntax(CCR09_IDS[1:])
+    provenance = dict(base_commit=CCR09_BASE, prereg_commit=CCR09_A, prereg_sha256=CCR09_PREREG_SHA256,
+                      registry_commit=setup, execution_commit=execution)
+    if run is not None:
+        _require_ccr09(all(run.get(key) == value for key, value in provenance.items()),
+                       "recorded execution provenance differs from the frozen inputs.")
+    return provenance
+
+
+def audit_ccr09_registration():
+    """Audit the registration on clean Commit B before recording the PASS."""
+    _require_ccr09(not git("status", "--porcelain"), "CCR09-01 must execute on clean Commit B.")
+    provenance = check_ccr09_prereg()
+    _require_ccr09(provenance["execution_commit"] == provenance["registry_commit"],
+                   "CCR09-01 must execute on clean Commit B.")
+    print("CCR-09 ancestry, preregistration, English prose, registry, protected inputs and empty destinations verified.")
+    print("CCR09-02 through CCR09-05 shell and Python command syntax is valid.")
+
+
+def audit_ccr09_dataset():
+    raise NotImplementedError("CCR09-02 must implement the E4-SIM dataset audit.")
+
+
+def audit_ccr09_training():
+    raise NotImplementedError("CCR09-03 must implement the E4-SIM training and export audit.")
+
+
+def audit_ccr09_ros():
+    raise NotImplementedError("CCR09-04 must implement the E4-SIM ROS integration audit.")
+
+
+def audit_ccr09_report():
+    raise NotImplementedError("CCR09-05 must implement the E4-SIM report and rosbag2 audit.")
+
 
 
 def changed_files(head, base):

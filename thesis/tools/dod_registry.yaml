@@ -1592,3 +1592,85 @@ CCR08-04:
 
       audit_ccr08_evaluation()
       PY
+
+CCR09-01:
+  title: "Freeze the E4-SIM preregistration and verify the 52-ticket DoD registry"
+  allowed_paths:
+    - thesis/experiments/e4_odom_sim/prereg_ccr09.md
+    - thesis/tools/dod.py
+    - thesis/tools/dod_registry.yaml
+    - thesis/status/dod_log.jsonl
+  commands:
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr09_registration
+
+      audit_ccr09_registration()
+      PY
+CCR09-02:
+  title: "Verify the isolated odometry plant, causal dataset and interval Ridge baseline"
+  allowed_paths:
+    - thesis/experiments/e4_odom_sim/**
+    - thesis/ml/odom/**
+    - thesis/runs/e4_odom_sim/**
+    - thesis/tests/odom/test_odom_plant_and_ridge.py
+    - thesis/tools/dod.py
+    - thesis/status/dod_log.jsonl
+  commands:
+    - uv run python -B -m pytest -q -p no:cacheprovider tests/odom/test_odom_plant_and_ridge.py
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr09_dataset
+
+      audit_ccr09_dataset()
+      PY
+CCR09-03:
+  title: "Verify deterministic odometry training and all 15 ONNX exports"
+  allowed_paths:
+    - thesis/experiments/e4_odom_sim/**
+    - thesis/ml/odom/**
+    - thesis/runs/e4_odom_sim/**
+    - thesis/tests/odom/test_odom_training_and_export.py
+    - thesis/tools/dod.py
+    - thesis/status/dod_log.jsonl
+  commands:
+    - uv run python -B -m pytest -q -p no:cacheprovider tests/odom/test_odom_training_and_export.py
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr09_training
+
+      audit_ccr09_training()
+      PY
+CCR09-04:
+  title: "Verify the ROS 2 odometry estimator contract and latency gate"
+  allowed_paths:
+    - workspace/src/odom_estimator/**
+    - thesis/tests/odom/test_odom_ros_contract.py
+    - thesis/tools/dod.py
+    - thesis/status/dod_log.jsonl
+  commands:
+    - uv run python -B -m pytest -q -p no:cacheprovider tests/odom/test_odom_ros_contract.py
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr09_ros
+
+      audit_ccr09_ros()
+      PY
+CCR09-05:
+  title: "Verify the frozen E4-SIM analysis, report and rosbag2 readiness"
+  allowed_paths:
+    - thesis/experiments/e4_odom_sim/**
+    - thesis/ml/odom/**
+    - thesis/runs/e4_odom_sim/**
+    - thesis/results/e4_odom_sim/**
+    - thesis/tests/odom/test_odom_report_and_bag.py
+    - thesis/tools/dod.py
+    - thesis/status/dod_log.jsonl
+  commands:
+    - uv run python -B -m pytest -q -p no:cacheprovider tests/odom/test_odom_report_and_bag.py
+    - |-
+      uv run python -B - <<'PY'
+      from tools.dod import audit_ccr09_report
+
+      audit_ccr09_report()
+      PY
