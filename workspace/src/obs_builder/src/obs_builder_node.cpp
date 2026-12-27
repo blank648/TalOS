@@ -1,4 +1,6 @@
 // obs_builder: single consumer of talos_core::build_obs56 (contract ROS-1 / OBS-1).
+#include "five_way_neighbors.hpp"
+
 #include <ackermann_msgs/msg/ackermann_drive_stamped.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
@@ -13,6 +15,8 @@
 #include <cmath>
 #include <deque>
 #include <optional>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "talos_core/obs.hpp"
@@ -41,7 +45,12 @@ public:
     ObsBuilder() : Node("obs_builder") {
         ego_id_ = declare_parameter("ego_id", 0);
         rate_hz_ = declare_parameter("rate_hz", 50.0);
-        map_.b = declare_parameter("map_b", map_.b);
+        const auto topology = declare_parameter<std::string>("topology", "4way");
+        if (topology != "4way" && topology != "3way" && topology != "5way") {
+            throw std::invalid_argument("topology must be 4way, 3way or 5way");
+        }
+        five_way_ = topology == "5way";
+        map_.b = declare_parameter("map_b", five_way_ ? 2.00 : map_.b);
         map_.w = declare_parameter("map_w", map_.w);
         map_.chassis_offset = declare_parameter("chassis_offset", map_.chassis_offset);
         map_.length = declare_parameter("chassis_length", map_.length);
@@ -119,7 +128,13 @@ private:
         tc::Scan360 virt;  // sim_bridge already supplies the composed scan; nothing virtual to add.
         virt.fill(r_max_);
         const tc::Pose2D goal{goal_->pose.position.x, goal_->pose.position.y, yaw_of(goal_->pose.orientation)};
-        const auto result = tc::build_obs56(ego, others, map_, goal, proprio_, phys, virt, r_max_);
+        auto builder_map = map_;
+        if (five_way_) {
+            others = obs_builder::select_five_way_neighbors(ego, others, map_);
+            // Disable cardinal lane filtering after applying the pentagon's lane rules.
+            builder_map.b = 1e6;
+        }
+        const auto result = tc::build_obs56(ego, others, builder_map, goal, proprio_, phys, virt, r_max_);
         geometry_ = result.values;
         stamp_scan_ = scan.header.stamp;
         have_geometry_ = true;
@@ -139,6 +154,7 @@ private:
 
     int ego_id_;
     double rate_hz_, r_min_, r_max_;
+    bool five_way_;
     tc::MapSpec map_;
     std::array<double, 5> proprio_{};
     std::array<double, 56> geometry_{};

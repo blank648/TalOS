@@ -17,4 +17,12 @@ add_executable(obs_builder_node src/obs_builder_node.cpp)
 ament_target_dependencies(obs_builder_node rclcpp sensor_msgs geometry_msgs nav_msgs ackermann_msgs talos_msgs)
 target_link_libraries(obs_builder_node talos_core::talos_core)
 install(TARGETS obs_builder_node DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_five_way_neighbors test/test_five_way_neighbors.cpp)
+  target_include_directories(test_five_way_neighbors PRIVATE src)
+  target_link_libraries(test_five_way_neighbors talos_core::talos_core)
+endif()
+
 ament_package()

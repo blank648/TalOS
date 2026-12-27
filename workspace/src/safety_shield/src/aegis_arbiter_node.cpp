@@ -1,8 +1,8 @@
 #include <rclcpp/rclcpp.hpp>
+#include "shield_ros.hpp"
 
 #ifdef TALOS_AEGIS_CORE_AVAILABLE
 #include "reservation_manager.hpp"
-#include "shield_ros.hpp"
 
 #include <talos_msgs/msg/exit_ack.hpp>
 #include <talos_msgs/msg/lease.hpp>
@@ -21,11 +21,13 @@ class AegisArbiterNode : public rclcpp::Node {
 public:
     AegisArbiterNode()
         : Node("aegis_arbiter_node")
+        , topology_(safety_shield::parse_topology(declare_parameter<std::string>("topology", "4way")))
 #ifdef TALOS_AEGIS_CORE_AVAILABLE
         , ego_id_(safety_shield::agent_id(declare_parameter("ego_id", 0)))
         , ttl_ticks_(declare_ttl())
-        , priority_(talos_core::IntersectionGeometry{
-              safety_shield::first_clockwise(declare_parameter<std::string>("landmark_quadrant", "NE"))})
+        , world_(topology_, declare_parameter<std::string>(
+              "landmark_quadrant", safety_shield::TopologyGeometry::default_variant(topology_)))
+        , priority_(world_)
         , manager_(declare_agents(), {zone_id})
 #endif
     {
@@ -98,15 +100,16 @@ public:
 #endif
     }
 
-#ifdef TALOS_AEGIS_CORE_AVAILABLE
 private:
+    const safety_shield::Topology topology_;
+#ifdef TALOS_AEGIS_CORE_AVAILABLE
     using LeaseRequest = talos_msgs::srv::LeaseRequest;
     using TryCross = talos_msgs::srv::TryCross;
     static constexpr aegis::ZoneId zone_id = 1;
 
     struct Traversal {
         aegis::Lease lease;
-        talos_core::Arm entry_arm;
+        safety_shield::ArmIndex entry_arm;
         talos_core::Pose2D pose;
         bool seen_inside = false;
         bool exit_observed = false;
@@ -152,7 +155,7 @@ private:
             return;
         }
         const auto previous = std::exchange(traversal_->pose, *pose);
-        if (safety_shield::intersects_z1(*pose)) {
+        if (world_.intersects_z1(*pose)) {
             // try_cross already holds Z1. Defer both manager observations
             // until the current footprint is fully clear.
             traversal_->seen_inside = true;
@@ -163,7 +166,7 @@ private:
 
     void record_exit(std::optional<talos_core::Pose2D> previous) {
         auto& tr = *traversal_;
-        if (!safety_shield::traversal_cleared_z1(
+        if (!world_.traversal_cleared_z1(
                 tr.entry_arm, previous, tr.pose, tr.seen_inside, exit_confirmation_.has_value())) {
             return;
         }
@@ -199,13 +202,13 @@ private:
             return;
         }
 
-        std::vector<talos_core::LaneAgent> traffic;
+        std::vector<safety_shield::LaneAgent> traffic;
         const auto add_to_traffic = [&](aegis::AgentId agent, talos_core::Pose2D pose) {
             const auto state = snapshot.agents.find(agent);
             if (state != snapshot.agents.end() && state->second.stage == aegis::Stage::Finished) {
                 return;
             }
-            if (const auto arm = talos_core::IntersectionGeometry::inbound_arm(pose)) {
+            if (const auto arm = world_.inbound_arm(pose)) {
                 traffic.push_back({agent, *arm, pose});
             }
         };
@@ -220,7 +223,7 @@ private:
             if (const auto lease = manager_.try_grant(*winner, ttl_ticks_)) {
                 // Retain the entry arm and a pose even if the agent disappears
                 // from V2V between the grant and try_cross.
-                granted_approach_ = *std::ranges::find(traffic, *winner, &talos_core::LaneAgent::agent);
+                granted_approach_ = *std::ranges::find(traffic, *winner, &safety_shield::LaneAgent::agent);
                 grants_->publish(to_msg(*lease));
             }
         }
@@ -228,12 +231,13 @@ private:
 
     const aegis::AgentId ego_id_;
     const aegis::Tick ttl_ticks_;
-    const talos_core::GeometricPriority priority_;
+    const safety_shield::TopologyGeometry world_;
+    const safety_shield::GeometricPriority priority_;
     aegis::ReservationManager manager_;
     aegis::Tick tick_ = 0;
     std::optional<talos_core::Pose2D> ego_pose_;
     std::map<aegis::AgentId, talos_core::Pose2D> peer_poses_;
-    std::optional<talos_core::LaneAgent> granted_approach_;
+    std::optional<safety_shield::LaneAgent> granted_approach_;
     std::optional<Traversal> traversal_;
     std::optional<aegis::ExitAck> exit_confirmation_;
     rclcpp::Publisher<talos_msgs::msg::Lease>::SharedPtr grants_;

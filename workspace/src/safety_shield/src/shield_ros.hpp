@@ -26,24 +26,6 @@ inline std::uint32_t agent_id(std::int64_t value) {
     return static_cast<std::uint32_t>(value);
 }
 
-inline talos_core::Arm entry_arm(const std::string& value) {
-    using talos_core::Arm;
-    if (value == "N") return Arm::North;
-    if (value == "E") return Arm::East;
-    if (value == "S") return Arm::South;
-    if (value == "W") return Arm::West;
-    throw std::invalid_argument("entry_arm must be N, E, S or W");
-}
-
-inline talos_core::Arm first_clockwise(const std::string& quadrant) {
-    using talos_core::Arm;
-    if (quadrant == "NE") return Arm::East;
-    if (quadrant == "SE") return Arm::South;
-    if (quadrant == "SW") return Arm::West;
-    if (quadrant == "NW") return Arm::North;
-    throw std::invalid_argument("landmark_quadrant must be NE, SE, SW or NW");
-}
-
 inline bool finite_pose(talos_core::Pose2D pose) {
     return std::isfinite(pose.x) && std::isfinite(pose.y) && std::isfinite(pose.theta);
 }

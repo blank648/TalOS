@@ -13,5 +13,6 @@
   <depend>ackermann_msgs</depend>
   <depend>talos_msgs</depend>
   <depend>talos_core</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

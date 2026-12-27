@@ -4,7 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 
 namespace safety_shield {
 
@@ -19,18 +18,6 @@ inline constexpr double sigma_max = 0.15;
 inline constexpr double comfort_decel = 0.8;
 inline constexpr double follow_gap = 0.25;
 inline constexpr double stop_clearance = 0.03;
-
-inline double inbound_heading(talos_core::Arm arm) {
-    using talos_core::Arm;
-    constexpr double pi = std::numbers::pi_v<double>;
-    switch (arm) {
-        case Arm::North: return -pi / 2;
-        case Arm::East: return pi;
-        case Arm::South: return pi / 2;
-        case Arm::West: return 0.0;
-    }
-    return 0.0;
-}
 
 inline double longitudinal_separation(talos_core::Pose2D ego, talos_core::Pose2D leader,
                                       double heading) {

@@ -20,7 +20,13 @@
 
 class ShieldAdapterNode : public rclcpp::Node {
 public:
-    ShieldAdapterNode() : Node("shield_adapter_node") {
+    ShieldAdapterNode()
+        : Node("shield_adapter_node")
+        , topology_(safety_shield::parse_topology(declare_parameter<std::string>("topology", "4way")))
+#ifdef TALOS_AEGIS_CORE_AVAILABLE
+        , world_(topology_)
+#endif
+    {
         const double rate = declare_parameter("rate_hz", 50.0);
         const auto mode = declare_parameter<std::string>("mode", "passthrough");
         if (mode != "aegis" && mode != "passthrough") {
@@ -55,6 +61,8 @@ public:
     }
 
 private:
+    const safety_shield::Topology topology_;
+
     void tick() {
         talos_msgs::msg::ShieldStatus st;
         st.header.stamp = now();
@@ -87,13 +95,12 @@ private:
     using TryCross = talos_msgs::srv::TryCross;
     using V2V = talos_msgs::msg::V2VStateArray;
     using Odometry = nav_msgs::msg::Odometry;
-    using World = talos_core::IntersectionGeometry;
-
     void init_aegis(double margin) {
         aegis_mode_ = true;
         stop_veto_margin_m_ = margin;
         ego_id_ = safety_shield::agent_id(declare_parameter("ego_id", 0));
-        entry_arm_ = safety_shield::entry_arm(declare_parameter<std::string>("entry_arm", "W"));
+        entry_arm_ = world_.entry_arm(declare_parameter<std::string>(
+            "entry_arm", safety_shield::TopologyGeometry::default_entry(topology_)));
         request_ = create_client<LeaseRequest>("/aegis/request");
         cross_ = create_client<TryCross>("/aegis/try_cross");
         grants_ = create_subscription<Lease>(
@@ -125,23 +132,19 @@ private:
 
     double leader_limit(double coast) const {
         double nearest = std::numeric_limits<double>::infinity();
-        if (!peers_ || !pose_ || World::inbound_arm(*pose_) != entry_arm_) {
+        if (!peers_ || !pose_ || world_.inbound_arm(*pose_) != entry_arm_) {
             return nearest;
         }
-        const double heading = safety_shield::inbound_heading(entry_arm_);
-        const double along_x = std::round(std::cos(heading));
-        const double along_y = std::round(std::sin(heading));
+        const double heading = world_.inbound_heading(entry_arm_);
         const talos_msgs::msg::V2VState* leader = nullptr;
         for (const auto& peer : peers_->states) {
             const talos_core::Pose2D peer_pose{peer.x, peer.y, peer.theta};
             if (peer.agent_id == ego_id_ || !safety_shield::finite_pose(peer_pose) ||
-                !std::isfinite(peer.v) || World::inbound_arm(peer_pose) != entry_arm_) {
+                !std::isfinite(peer.v) || world_.inbound_arm(peer_pose) != entry_arm_) {
                 continue;
             }
-            // Use the cardinal lane axis to keep equal-progress peers out of
-            // the leader search even when their lateral positions differ.
-            const double separation = (peer.x - pose_->x) * along_x + (peer.y - pose_->y) * along_y;
-            if (separation > 0.0 && separation < nearest) {
+            const double separation = safety_shield::longitudinal_separation(*pose_, peer_pose, heading);
+            if (separation > safety_shield::geometry_tolerance && separation < nearest) {
                 nearest = separation;
                 leader = &peer;
             }
@@ -161,7 +164,7 @@ private:
             return;
         }
 
-        const double distance = World::front_to_stop_line(entry_arm_, *pose_);
+        const double distance = world_.front_to_stop_line(entry_arm_, *pose_);
         const bool at_margin = distance <= stop_veto_margin_m_;
         bool stopped = at_margin;
         if (enable_brake_envelope_) {
@@ -178,7 +181,7 @@ private:
         // leave no forward command before that margin.
         if (lease_ && (at_margin || stopped) && policy_speed > 0.0) {
             try_cross();
-        } else if (!lease_ && distance <= World::d_app + 1e-12) {
+        } else if (!lease_ && distance <= world_.d_app + safety_shield::geometry_tolerance) {
             request_lease();
         }
     }
@@ -235,7 +238,7 @@ private:
         if (!occupied_ || !lease_ || !pose_) {
             return;
         }
-        if (safety_shield::intersects_z1(*pose_)) {
+        if (world_.intersects_z1(*pose_)) {
             seen_inside_ = true;
         } else if (seen_inside_) {
             talos_msgs::msg::ExitAck ack;
@@ -258,7 +261,8 @@ private:
     double stop_veto_margin_m_ = 0.05;
     std::uint32_t ego_id_ = 0;
     std::uint64_t latest_generation_ = 0;
-    talos_core::Arm entry_arm_ = talos_core::Arm::West;
+    const safety_shield::TopologyGeometry world_;
+    safety_shield::ArmIndex entry_arm_ = 0;
     std::chrono::steady_clock::time_point next_request_{};
     std::optional<talos_core::Pose2D> pose_;
     std::optional<Lease> lease_;

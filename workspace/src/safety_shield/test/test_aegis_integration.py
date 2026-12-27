@@ -30,9 +30,9 @@ class Arena:
         self.request = shield.create_client(LeaseRequest, "/aegis/request")
         self.cross = shield.create_client(TryCross, "/aegis/try_cross")
 
-    def start_arbiter(self, agent_ids, ttl=150):
+    def start_arbiter(self, agent_ids, ttl=150, *, parameters=()):
         self.shield.spawn("aegis_arbiter_node", "-p", f"agent_ids:={agent_ids}", "-p", f"ttl_ticks:={ttl}",
-                          "-r", "/talos/pose:=/arbiter/pose")
+                          "-r", "/talos/pose:=/arbiter/pose", *parameters)
         self.shield.wait(lambda: self.request.service_is_ready() and self.cross.service_is_ready()
                          and self.v2v.get_subscription_count() == 1
                          and self.arbiter_pose.get_subscription_count() == 1
@@ -40,8 +40,8 @@ class Arena:
                          and self.shield.count_publishers("/aegis/grants") == 1,
                          "AEGIS arbiter endpoints missing")
 
-    def start_adapter(self, *parameters):
-        self.shield.spawn("shield_adapter_node", "-p", "mode:=aegis", "-p", "entry_arm:=W",
+    def start_adapter(self, *parameters, entry_arm="W"):
+        self.shield.spawn("shield_adapter_node", "-p", "mode:=aegis", "-p", f"entry_arm:={entry_arm}",
                           "-r", "/aegis/exit_confirm:=/adapter/exit_confirm", *parameters)
         self.shield.wait(lambda: self.pose.get_subscription_count() == 1
                          and self.shield.count_publishers("/adapter/exit_confirm") == 1
@@ -49,12 +49,17 @@ class Arena:
                          "AEGIS adapter endpoints missing")
 
     def place_ego(self, x, *, adapter=True, arbiter=True):
+        self.place_ego_pose((x, -0.25, 0), adapter=adapter, arbiter=arbiter)
+
+    def place_ego_pose(self, pose, *, adapter=True, arbiter=True):
+        x, y, theta = pose
         msg = PoseWithCovarianceStamped()
         msg.header.frame_id = "map"
         msg.header.stamp = self.shield.get_clock().now().to_msg()
         msg.pose.pose.position.x = x
-        msg.pose.pose.position.y = -0.25
-        msg.pose.pose.orientation.w = 1.0
+        msg.pose.pose.position.y = y
+        msg.pose.pose.orientation.z = math.sin(theta / 2)
+        msg.pose.pose.orientation.w = math.cos(theta / 2)
         if adapter:
             self.pose.publish(msg)
         if arbiter:
@@ -269,3 +274,81 @@ def test_missed_peer_turn_releases_only_with_matching_ack(shield):
     arena.exit.publish(ExitAck(agent=lease.agent, zone=lease.zone, gen=lease.gen))
     arena.wait_grants(2)
     assert (arena.grants[1].agent, arena.grants[1].zone, arena.grants[1].gen) == (2, "Z1", lease.gen + 1)
+
+
+@pytest.mark.parametrize(
+    ("topology", "variant", "b", "arms"),
+    [("3way", "NE", 1.4, ("E", "S", "W")), ("5way", "'1'", 2.0, ("1", "2", "3"))],
+    ids=["three_way", "five_way"],
+)
+def test_topology_rank_veto_follow_and_release(shield, topology, variant, b, arms):
+    peer_arm, ego_arm, probe_arm = arms
+
+    def lane(arm, along, side=0.25, *, inbound=True):
+        angle = {"E": 0.0, "S": -math.pi / 2, "W": math.pi}[arm] if topology == "3way" else (
+            -2 * math.pi * int(arm) / 5
+        )
+        nx, ny = math.cos(angle), math.sin(angle)
+        heading = math.atan2(-ny, -nx) if inbound else angle
+        return along * nx - side * ny, along * ny + side * nx, heading
+
+    arena = Arena(shield)
+    topology_parameter = ("-p", f"topology:={topology}")
+    arena.start_arbiter([0, 1, 2], parameters=(*topology_parameter, "-p", f"landmark_quadrant:={variant}"))
+    entry = ego_arm if topology == "3way" else f"'{ego_arm}'"
+    arena.start_adapter(*topology_parameter, entry_arm=entry)
+    shield.wait(lambda: arena.v2v.get_subscription_count() == 2 and arena.odom.get_subscription_count() == 1,
+                "topology Follow inputs missing")
+    shield.send_command(steering=-0.31)
+
+    arena.place_ego_pose(lane(ego_arm, b + 2.0), arbiter=False)
+    shield.sample(mode="AEGIS", veto=False, speed=0.4, steering=-0.31)
+    arena.place_peers((1, *lane(ego_arm, b + 2.0, 0.10)))
+    arena.hold(0.10)
+    shield.sample(mode="AEGIS", veto=False, speed=0.4, steering=-0.31)
+    arena.set_speed(0.2)
+    arena.place_peers((1, *lane(ego_arm, b + 1.37)), speed=0.15)
+    shield.sample(mode="AEGIS", veto=True, speed=0.1494032185321768, steering=-0.31)
+    arena.set_speed(0.0)
+    arena.place_peers()
+
+    approach = lane(ego_arm, b + 0.505)
+    arena.place_ego_pose(approach, arbiter=False)
+    shield.sample(mode="AEGIS", veto=True, speed=0.0, steering=-0.31)
+    assert not arena.request_z1(2).granted
+    assert not arena.request_z1(1).granted
+    probe = (2, *lane(probe_arm, b + 0.6))
+    arena.place_peers(probe, (1, *lane(peer_arm, b + 0.505)))
+    arena.wait_grants(1)
+    peer_lease = arena.grants[0]
+    assert (peer_lease.agent, peer_lease.zone, peer_lease.gen) == (1, "Z1", 1)
+    assert arena.try_cross(peer_lease)
+    arena.place_ego_pose(approach, adapter=False)
+
+    arena.place_peers(probe, (1, 0.0, 0.0, 0.0))
+    arena.hold(0.10)
+    shield.sample(mode="AEGIS", veto=True, speed=0.0, steering=-0.31)
+    assert arena.grants == [peer_lease]
+    arena.place_peers(probe, (1, *lane(probe_arm, b + 0.3, -0.25, inbound=False)))
+    arena.hold(0.10)
+    assert arena.grants == [peer_lease]
+    arena.exit.publish(ExitAck(agent=1, zone="Z1", gen=1))
+
+    arena.wait_grants(2)
+    ego_lease = arena.grants[1]
+    assert (ego_lease.agent, ego_lease.zone, ego_lease.gen) == (0, "Z1", 2)
+    shield.sample(mode="AEGIS", veto=False, lease_gen=2, speed=0.4, steering=-0.31)
+    arena.place_ego_pose((0.0, 0.0, 0.0))
+    arena.hold(0.10)
+    assert arena.confirmations == []
+    arena.place_ego_pose(lane(peer_arm, b + 0.0395, -0.25, inbound=False))
+    arena.hold(0.10)
+    assert arena.confirmations == []
+    arena.place_ego_pose(lane(peer_arm, b + 0.1, -0.25, inbound=False))
+    shield.wait(lambda: len(arena.confirmations) == 1, "adapter did not confirm topology exit")
+    ack = arena.confirmations[0]
+    assert (ack.agent, ack.zone, ack.gen) == (0, "Z1", 2)
+    assert arena.grants == [peer_lease, ego_lease]
+    arena.exit.publish(ack)
+    arena.wait_grants(3)
+    assert (arena.grants[2].agent, arena.grants[2].zone, arena.grants[2].gen) == (2, "Z1", 3)

@@ -10,6 +10,7 @@ import signal
 import subprocess
 import time
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -214,8 +215,8 @@ def cross(a, b):
     return a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
 
 
-def scan_ranges(ego, peer_body):
-    segments = np.concatenate((STATIC, edges(peer_body)))
+def scan_ranges(ego, peer_body, static):
+    segments = np.concatenate((static, edges(peer_body)))
     origin = np.array((ego.x, ego.y)) + LASER_OFFSET * axes(ego.theta)[0]
     relative = segments[:, 0] - origin
     lines = segments[:, 1] - segments[:, 0]
@@ -233,8 +234,8 @@ def scan_ranges(ego, peer_body):
     endpoint = np.where(np.minimum(first, last) > 0, np.minimum(first, last), np.maximum(first, last))
     distances = np.where(hits, distance, np.where(collinear & (endpoint > 0), endpoint, RANGE_MAX))
     # Apply the blind zone separately to the physical and virtual scans before composing.
-    physical = np.minimum(distances[:, :len(STATIC)].min(axis=1), RANGE_MAX)
-    virtual = np.minimum(distances[:, len(STATIC):].min(axis=1), RANGE_MAX)
+    physical = np.minimum(distances[:, :len(static)].min(axis=1), RANGE_MAX)
+    virtual = np.minimum(distances[:, len(static):].min(axis=1), RANGE_MAX)
     physical[physical < RANGE_MIN] = RANGE_MAX
     virtual[virtual < RANGE_MIN] = RANGE_MAX
     return np.minimum(physical, virtual).tolist()
@@ -288,11 +289,10 @@ def set_pose(msg, x, y, theta):
 
 
 class LiveWorld:
-    def __init__(self, stack):
+    def __init__(self, stack, ego, peer, target, segments=STATIC):
         self.stack = stack
-        # The ego starts at the brake envelope, 2 cm before the west stop line.
-        self.ego = Vehicle(-STOP_LINE - CHASSIS_OFFSET - HALF_LENGTH - 0.02, -0.25, 0.0)
-        self.peer = Vehicle(0.25, -1.90, math.pi / 2)
+        self.ego, self.peer = ego, peer
+        self.segments = segments
         self.steps = 0
         self.pose = stack.create_publisher(PoseWithCovarianceStamped, "/talos/pose", 10)
         self.v2v = stack.create_publisher(V2VStateArray, "/talos/v2v", 10)
@@ -317,7 +317,7 @@ class LiveWorld:
 
         goal = PoseStamped()
         goal.header.frame_id = "map"
-        set_pose(goal.pose, FINISH, -0.25, 0.0)
+        set_pose(goal.pose, *target)
         self.goal.publish(goal)
 
     def publish_v2v(self, *, probe=None):
@@ -343,7 +343,7 @@ class LiveWorld:
             msg.angle_min, msg.angle_max, msg.angle_increment = 0.0, math.radians(359), math.radians(1)
             msg.scan_time = DT * SCAN_TICKS
             msg.range_min, msg.range_max = RANGE_MIN, RANGE_MAX
-            msg.ranges = scan_ranges(self.ego, self.peer.body())
+            msg.ranges = scan_ranges(self.ego, self.peer.body(), self.segments)
             self.scan.publish(msg)
         return stamp_ns(stamp)
 
@@ -355,13 +355,13 @@ class LiveWorld:
         )
         for vehicle, body in ((self.ego, ego_body), (self.peer, peer_body)):
             basis = axes(vehicle.theta)
-            for segment in STATIC:
+            for segment in self.segments:
                 dx, dy = segment[1] - segment[0]
                 assert not overlaps(body, segment, np.vstack((basis, (-dy, dx)))), (
                     f"wall/landmark contact at step {self.steps}: {vehicle}, segment {segment}"
                 )
 
-    def step(self, *, move_peer=False):
+    def step(self, *, next_peer=None):
         index = len(self.stack.applied)
         input_stamp = self.publish_inputs()
 
@@ -379,11 +379,8 @@ class LiveWorld:
         status = self.stack.status[command_ns(cmd)]
         assert status.mode == "AEGIS"
         self.ego.advance(cmd)
-        if move_peer:
-            # Scripted straight crossing at constant speed; peer remains sensed
-            # after parking in the north outbound lane.
-            self.peer.y = min(2.4, self.peer.y + MAX_SPEED * DT)
-            self.peer.speed = MAX_SPEED if self.peer.y < 2.4 else 0.0
+        if next_peer is not None:
+            self.peer = next_peer
         self.steps += 1
         self.check_contacts()
         return status, cmd
@@ -391,7 +388,9 @@ class LiveWorld:
 
 def test_aegis_onnx_live_two_agents(launch_stack, capsys):
     stack = launch_stack("use_sim_bridge:=false", "agent_ids:=[0, 1, 2]", "duration:=65.0")
-    world = LiveWorld(stack)
+    # The ego starts at the brake envelope, 2 cm before the west stop line.
+    world = LiveWorld(stack, Vehicle(-STOP_LINE - CHASSIS_OFFSET - HALF_LENGTH - 0.02, -0.25, 0.0),
+                      Vehicle(0.25, -1.90, math.pi / 2), (FINISH, -0.25, 0.0))
     world.check_contacts()
     world.publish_v2v()
     stack.call(world.request, LeaseRequest.Request(agent=1, zone="Z1"))
@@ -406,7 +405,9 @@ def test_aegis_onnx_live_two_agents(launch_stack, capsys):
     peer_inside_ticks = 0
     while world.peer.y < 2.4:
         was_inside = world.peer.in_zone()
-        status, cmd = world.step(move_peer=True)
+        # The peer remains sensed after parking in the north outbound lane.
+        y = min(2.4, world.peer.y + MAX_SPEED * DT)
+        status, cmd = world.step(next_peer=Vehicle(0.25, y, math.pi / 2, MAX_SPEED if y < 2.4 else 0.0))
         assert status.veto and cmd.drive.speed == 0.0 and status.lease.zone == ""
         assert world.ego.body()[:, 0].max() <= -STOP_LINE + TOL, world.ego
         assert not world.ego.in_zone()
@@ -455,4 +456,108 @@ def test_aegis_onnx_live_two_agents(launch_stack, capsys):
         print(f"\n[AEGIS D2 live] {finish_steps} steps / {finish_steps * DT:.2f} s simulated "
               f"({wall_time:.2f} s wall), veto {peer_inside_ticks}/{peer_inside_ticks} ticks with peer in Z1, "
               f"ego Z1 entry/clear steps {inside_step}/{clear_step}, finish x={world.ego.x:.3f} m, "
+              "0 collisions, 0 unauthorized entries, Z1 released (probe grant gen=3)")
+
+
+@pytest.mark.parametrize(
+    ("topology", "variant", "ego_arms", "peer_arms", "probe_arm"),
+    [("3way", "NE", ("W", "E"), ("S", "W"), "E"),
+     ("5way", 0, (2, 1), (0, 3), 4)],
+    ids=["three_way", "five_way"],
+)
+def test_aegis_d3_live_topology(launch_stack, monkeypatch, capsys, topology, variant, ego_arms, peer_arms, probe_arm):
+    thesis_dir = Path(os.environ.get("THESIS_DIR", "/thesis"))
+    monkeypatch.syspath_prepend(str(thesis_dir))
+    from sim2d.topo_geometry import topology_world
+    from sim2d.world import Pose
+
+    geometry = topology_world(f"topo_{topology}", variant)
+    ego_route = geometry.routes[ego_arms]
+    peer_route = geometry.routes[peer_arms]
+    stack = launch_stack("use_sim_bridge:=false", "agent_ids:=[0, 1, 2]", "duration:=65.0",
+                         f"topology:={topology}", f"entry_arm:={ego_route.entry}", f"landmark_quadrant:={variant}")
+    stop_progress = geometry.A - geometry.d_line - geometry.front_offset
+    peer_progress = stop_progress - 0.04
+    peer_finish = peer_route.length - 1.65  # Park 1.35 m past the outbound mouth.
+    world = LiveWorld(stack, Vehicle(*ego_route.pose_at(stop_progress - 0.02)),
+                      Vehicle(*peer_route.pose_at(peer_progress)), ego_route.pose_at(ego_route.length),
+                      np.asarray(geometry.static_segments).reshape(-1, 2, 2))
+    world.check_contacts()
+    entry_normal = np.asarray(geometry.normals[ego_route.entry])
+    exit_normal = np.asarray(geometry.normals[ego_route.exit])
+
+    def in_zone(vehicle):
+        return geometry.intersects_z1(Pose(vehicle.x, vehicle.y, vehicle.theta))
+
+    def assert_behind_stop_line():
+        assert (world.ego.body() @ entry_normal).min() >= geometry.b + geometry.d_line - TOL, world.ego
+        assert not in_zone(world.ego), f"unauthorized ego entry at step {world.steps}"
+
+    # Grant and occupy Z1 for the scripted peer before publishing ego's first pose.
+    world.publish_v2v()
+    stack.call(world.request, LeaseRequest.Request(agent=1, zone="Z1"))
+    stack.wait(lambda: len(stack.grants) >= 1, "peer never received Z1")
+    peer_lease = stack.grants[0]
+    assert lease_key(peer_lease) == (1, "Z1", 1)
+    assert stack.call(world.cross, TryCross.Request(lease=peer_lease)).ok
+    assert not in_zone(world.peer)
+
+    started = time.monotonic()
+    peer_inside_ticks = 0
+    while peer_progress < peer_finish:
+        peer_was_inside = in_zone(world.peer)
+        peer_progress = min(peer_finish, peer_progress + MAX_SPEED * DT)
+        next_peer = Vehicle(*peer_route.pose_at(peer_progress), MAX_SPEED if peer_progress < peer_finish else 0.0)
+        status, cmd = world.step(next_peer=next_peer)
+        assert status.veto and cmd.drive.speed == 0.0 and not status.lease.zone
+        assert_behind_stop_line()
+        assert stack.grants == [peer_lease]
+        peer_inside_ticks += int(peer_was_inside or in_zone(world.peer))
+    assert peer_inside_ticks > 100 and not in_zone(world.peer)
+    assert any(cmd.drive.speed > MIN_SPEED for cmd in stack.policy), "D3 never requested motion during the hold"
+
+    peer_ack = ExitAck(agent=1, zone="Z1", gen=peer_lease.gen)
+    world.ack.publish(peer_ack)
+    release_step = world.steps
+    inside_step = clear_step = occupied_step = None
+    finish_line = geometry.b + geometry.A
+    along = 0.0
+    while along < finish_line and world.steps < release_step + 1750:
+        status, cmd = world.step()
+        if status.lease.zone:
+            assert lease_key(status.lease) == (0, "Z1", 2)
+            assert not status.veto and cmd.drive.speed > 0.0
+            if occupied_step is None:
+                occupied_step = world.steps
+        if occupied_step is None:
+            assert_behind_stop_line()
+        if in_zone(world.ego):
+            assert lease_key(status.lease) == (0, "Z1", 2), f"unauthorized ego entry at step {world.steps}"
+            if inside_step is None:
+                inside_step = world.steps
+        elif inside_step is not None and clear_step is None:
+            clear_step = world.steps
+        along = np.dot((world.ego.x, world.ego.y), exit_normal)
+
+    assert occupied_step is not None, f"ego never occupied Z1: {world.ego}, grants {stack.grants}"
+    assert inside_step is not None and clear_step is not None, f"ego never made a full Z1 traversal: {world.ego}"
+    assert occupied_step <= inside_step < clear_step < world.steps
+    side = np.dot((world.ego.x, world.ego.y), (-exit_normal[1], exit_normal[0]))
+    assert along >= finish_line and -geometry.w < side < 0, f"ego missed the {ego_route.exit} finish: {world.ego}"
+    assert any(obs.data[0] > MIN_SPEED for _, obs in stack.observations), "odometry never reflected ego motion"
+    assert [lease_key(grant) for grant in stack.grants] == [(1, "Z1", 1), (0, "Z1", 2)]
+    stack.wait(lambda: len(stack.exits) >= 2, "missing ego ExitAck")
+    assert [lease_key(ack) for ack in stack.exits] == [(1, "Z1", 1), (0, "Z1", 2)]
+
+    # Present the probe only after the N=2 closed loop has finished.
+    probe_x, probe_y = geometry.arm_point(probe_arm, geometry.b + 0.6, geometry.w / 2)
+    nx, ny = geometry.normals[probe_arm]
+    world.publish_v2v(probe=Vehicle(probe_x, probe_y, math.atan2(-ny, -nx)))
+    stack.call(world.request, LeaseRequest.Request(agent=2, zone="Z1"))
+    stack.wait(lambda: len(stack.grants) >= 3, "Z1 did not become available after ego ExitAck")
+    assert [lease_key(grant) for grant in stack.grants] == [(1, "Z1", 1), (0, "Z1", 2), (2, "Z1", 3)]
+    with capsys.disabled():
+        print(f"\n[AEGIS D3 {topology} live] {world.steps} steps ({time.monotonic() - started:.2f} s wall), "
+              f"veto {peer_inside_ticks}/{peer_inside_ticks} ticks with peer in Z1, "
+              f"ego Z1 entry/clear steps {inside_step}/{clear_step}, finish progress {along:.3f} m, "
               "0 collisions, 0 unauthorized entries, Z1 released (probe grant gen=3)")
