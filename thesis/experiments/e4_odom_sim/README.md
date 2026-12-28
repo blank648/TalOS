@@ -18,3 +18,41 @@ The read-only audit can also be run after committing the receipt.
 ```sh
 uv run python -B -c 'from tools.dod import audit_ccr09_dataset; audit_ccr09_dataset()'
 ```
+
+# CCR09-03 execution
+
+Run these commands from `thesis/` on clean execution Commit 1.
+
+```sh
+uv run python -B -m experiments.e4_odom_sim.training
+uv run python -B tools/dod.py CCR09-03
+```
+
+The runner uses the existing CCR09-02 manifest and verifies each dataset file
+against it. Checkpoints, shuffled schedules, the Validation freeze, full
+evaluation, and output digest inventory are under `runs/e4_odom_sim/training/`.
+The Validation freeze precedes the first ID or OOD data read. The separate
+`onnx/` directory holds each model and its provenance sidecar, the scored
+parity windows with their source indices, and the per-model edge arrays.
+The fixed integration fixture is `onnx/mlp_k20_s0.onnx`.
+
+Training packs consecutive seeded PCG64 permutations into complete batches of 64
+intervals. A batch that crosses a cycle boundary uses the next permutation.
+PyTorch uses its default linear layer initialization with the training seed.
+Model evaluation uses the final checkpoint of each seed. The aggregate MLP
+row averages individual-seed trajectory RMSEs and, for drift, averages
+individual-seed errors at each eligible trajectory window before pooling.
+Size and split contrasts use the same paired bootstrap rule. The ID
+`K=20` MLP–Ridge contrast is the sole confirmatory contrast.
+
+The ONNX edge fixtures use accelerations of 3 m/s² for acceleration and
+−3 m/s² for braking, 2 m/s² lateral acceleration and 2 rad/s yaw rate
+for turns, with signs matching steering. The tiny perturbation alternates
+positive and negative values. Real parity windows use scored ticks strictly
+after the warm-up boundary, in split, trajectory seed, and tick order.
+
+The read-only audit can also be run after committing the receipt.
+
+```sh
+uv run python -B -c 'from tools.dod import audit_ccr09_training; audit_ccr09_training()'
+```

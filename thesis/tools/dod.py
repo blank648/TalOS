@@ -2027,8 +2027,8 @@ def _ccr09_execution_scope(execution):
     return paths
 
 
-def _ccr09_dataset_receipt(execution, paths):
-    head = git("rev-parse", "HEAD").decode().strip()
+def _ccr09_dataset_receipt(execution, paths, head=None):
+    head = head or git("rev-parse", "HEAD").decode().strip()
     if head == execution:
         return
     ancestry = git("rev-list", "--parents", "-n", "1", head).decode().split()
@@ -2063,8 +2063,68 @@ def audit_ccr09_dataset():
         print(f"{split}: {totals['accepted']}/{totals['scheduled']} accepted; {totals['rejected']} rejected.")
 
 
+CCR09_TRAINING_BASE = "4c565c8c46e08ea3ce0e56b2d41a601170596d79"
+CCR09_TRAINING_TEST = "thesis/tests/odom/test_odom_training_and_export.py"
+CCR09_NOTES = {
+    "thesis/BACKLOG_AND_STATUS.md": "fc50ccee1451ce8a0a4cb3ef167431d8c8e148583970b93129a7ad9835426842",
+    "thesis/ARCHITECTURE_AND_PLAN.md": "8e79bd069b6daaf49d9f0277e4141c283067a0b06e04299fff5d262a00d0bce2",
+}
+
+
+def _ccr09_training_scope(execution, *, require_execution_head=False):
+    _require_ccr09(not git("status", "--porcelain"), "training and its audit require a clean working tree.")
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", execution).decode().split()
+                   == [execution, CCR09_TRAINING_BASE], "training execution must directly follow CCR09-02.")
+    paths = changed_files(execution, CCR09_TRAINING_BASE)
+    _require_ccr09({"thesis/tools/dod.py", CCR09_TRAINING_TEST}.issubset(paths) and all(
+        name != CCR09_PREREG and (
+            name in ("thesis/tools/dod.py", CCR09_TRAINING_TEST)
+            or name.startswith(("thesis/ml/odom/", "thesis/experiments/e4_odom_sim/"))
+        ) for name in paths
+    ), "training execution contains unauthorized paths or lacks its audit and test.")
+    dataset_execution = git("rev-parse", f"{CCR09_TRAINING_BASE}^").decode().strip()
+    _ccr09_dataset_receipt(dataset_execution, _ccr09_execution_scope(dataset_execution), CCR09_TRAINING_BASE)
+    _require_ccr09(bool(git("check-ignore", "--", CCR09_OUTPUTS[1])),
+                   "official training outputs must be gitignored.")
+    for name, digest in CCR09_NOTES.items():
+        _require_ccr09(_ccr07_file_hash(_ccr07_safe_path(REPO, name)) == digest,
+                       f"protected notes SHA-256 mismatch for {name}.")
+    head = git("rev-parse", "HEAD").decode().strip()
+    if head == execution:
+        return paths
+    _require_ccr09(not require_execution_head, "generate official artifacts on clean Commit 1 only.")
+    log_path = LOG.relative_to(REPO).as_posix()
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", head).decode().split() == [head, execution]
+                   and changed_files(head, execution) == [log_path],
+                   "the training receipt must follow execution directly and change only the DoD log.")
+    before = git("show", f"{execution}:{log_path}")
+    after = git("show", f"{head}:{log_path}")
+    addition = after[len(before):]
+    _require_ccr09(after.startswith(before) and addition.endswith(b"\n") and addition.count(b"\n") == 1,
+                   "the training receipt must append exactly one newline-terminated record.")
+    row = json.loads(addition)
+    commands = [{"command": command, "returncode": 0} for command in load_registry()["CCR09-03"]["commands"]]
+    _require_ccr09(row["ticket_id"] == "CCR09-03" and row["git_head"] == execution and row["pass"] is True
+                   and row["errors"] == [] and row["checked_files"] == paths and row["command_results"] == commands,
+                   "the receipt must certify both passing CCR09-03 commands on the execution commit.")
+    return paths
+
+
 def audit_ccr09_training():
-    raise NotImplementedError("CCR09-03 must implement the E4-SIM training and export audit.")
+    """Verify frozen CCR09-03 inputs, models, evaluation and receipt without writes."""
+    from experiments.e4_odom_sim.training import (
+        EVALUATION, FIXTURE, ROOT, TRAINING, _provenance_training, _read_json, _run,
+    )
+
+    manifest = _read_json(ROOT, TRAINING)
+    execution = check_ccr09_prereg(require_empty=False, run=manifest["provenance"])
+    paths = _ccr09_training_scope(execution["execution_commit"])
+    receipt, error = _run(ROOT, _provenance_training(execution, paths, git), audit=True)
+    print("CCR-09: 15 deterministic schedules, 60,000 updates and 15 opset-17 ONNX exports verified.")
+    print("CCR-09: G8 Validation freeze, ID/OOD metrics and paired trajectory bootstrap verified.")
+    print(f"CCR-09: maximum ONNX parity error {error:.9g}.")
+    for name in (TRAINING, EVALUATION, FIXTURE):
+        print(f"{name} SHA-256 {receipt['artifacts'][name]}")
 
 
 def audit_ccr09_ros():
