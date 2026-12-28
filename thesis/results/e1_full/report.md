@@ -1,8 +1,8 @@
 # Gate G-E1F — E1-full and `heldout_n10` Generalization
 
-**Supervisor:** Prof. dr. Radu Tudor Ionescu.
+**Supervisor:** Prof. dr. Radu Tudor Ionescu
 
-On `D1` with an empty mask, we evaluated 15 policies (`3` regimes × `5` seeds) and the expert on 100 shared `rollout_eval` scenarios (`50` at `N = 2`, `50` at `N = 5`). We reused the five `Uniform` runs from `CCR-04`, including their endpoint metrics for `E1`, and trained ten new policies. Every regime processed the identical minibatch multiset and identical Phase 2 per seed, with `3,597` updates per policy. We evaluated all ten checkpoints plus the in-memory boundary at `u = 1199`, with parity verified at `360`, `719`, and `1,079` updates. The full protocol was executed (`BI = +22.0 h`).
+On `D1` with an empty mask, we evaluated 15 policies (`3` regimes × `5` seeds) and the expert on 100 shared `rollout_eval` scenarios (`50` at `N = 2`, `50` at `N = 5`). We reused the five `Uniform` runs from `CCR-04`, including their endpoint metrics for `E1`, and trained ten new policies. Every regime processed the identical minibatch multiset and identical Phase 2 per seed, with `3,597` updates per policy. We evaluated all ten checkpoints plus the in-memory boundary at `u = 1199`, with parity verified at `360`, `719`, and `1,079` updates. The full preregistered protocol was executed without scope reductions.
 
 ## RQ1 — Ordering Effect at Equal Update Budget
 

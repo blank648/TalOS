@@ -1,6 +1,6 @@
 # Gate G-D1 — CCR-04 Factorial
 
-**Supervisor:** Prof. dr. Radu Tudor Ionescu.
+**Supervisor:** Prof. dr. Radu Tudor Ionescu
 
 At `N = 5`, the primary contrast `S11 − S00` is **`0.00 pp`** (paired 95% bootstrap CI **`[0.00, 0.00] pp`**). The arm selected for `S2-05` is **`D1` without mask**.
 

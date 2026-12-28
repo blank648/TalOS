@@ -1,5 +1,7 @@
 # TalOS — Milestone Report, December 5, 2026
 
+**Supervisor:** Prof. dr. Radu Tudor Ionescu
+
 Sprint 1 (`C1`) closed all five gates. The expert succeeded on all 1,000 admitted episodes in `E0`. In `E1-baseline`, the *behavior cloning* (BC) policies achieved `0%` success at the end of training. Gate `G-BC` was closed by running and reporting the autonomous rollout evaluation, yielding verdict **`DAgger: PARKED-E1`**.
 
 ## Architecture and Gates
@@ -16,7 +18,7 @@ The modular `ML-1` architecture separates the policy, odometry estimation, and t
 | `G-DATA` | Closed · `PASS` | `D0` verified via SHA-256: `327,069` `train` frames, `13.59%` overall rejection, and `std(C) ≥ 0.05` in every third. |
 | `G-BC` | Closed · `PASS` | Autonomous BC rollout, comparison against the expert, and failure-mode reporting. |
 
-All Sprint 1 gate records and session logs are archived locally in the project backlog.
+All Sprint 1 gate checks are verified by `tools/dod.py` and recorded in `thesis/status/dod_log.jsonl`.
 
 ## E0 — Nominal Expert (`G-EXP PASS`)
 

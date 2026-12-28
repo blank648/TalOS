@@ -1,5 +1,7 @@
 # Gate G-BC — Autonomous Rollout of the BC Policy
 
+**Supervisor:** Prof. dr. Radu Tudor Ionescu
+
 **DAgger: PARKED-E1**
 
 At `N = 5`, **`BC_success / expert_success = 0.0000`**. None of the three final `Uniform` policies guided the full fleet to goal on any of the 50 episodes, whereas the expert succeeded on all 50. The ratio falls below the preregistered `0.80` threshold for cutting DAgger. [Decision rule](../../experiments/e1_curriculum/prereg.md)
@@ -45,7 +47,7 @@ At `s = 0` (the seed shown in the GIFs), the policy has **25% collision episodes
 
 ## Decision for `C2` and Proposed `D1` Card
 
-DAgger remains parked for `E1` and is the first element cut under budget compression. `D0` results remain the historical reference. [System architecture](../../../ARCHITECTURE.md)
+DAgger remains parked for `E1` pending the `D1` pre-start filtering ablation. `D0` results remain the historical reference. [System architecture](../../../ARCHITECTURE.md)
 
 For `C2`, we propose preregistering card **`CCR-04` — launch from rest in `D1`** before regenerating data or training. The hypothesis is that removing forced pre-start stops and reducing dependence on previous speed increase autonomous success at `N = 5`.
 

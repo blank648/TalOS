@@ -1,6 +1,6 @@
 # CCR05-04 · E1-v2 and E2
 
-**Supervisor:** Prof. dr. Radu Tudor Ionescu.
+**Supervisor:** Prof. dr. Radu Tudor Ionescu
 
 Execution commit `a024c9aa73ced4589b0493c5a2f03f8c13f5c0d2`. Shared historical benchmark reused identically from CCR-04. Policies used `D2/train` normalization and checkpoint mask `[3]`, with zero DART noise during evaluation.
 

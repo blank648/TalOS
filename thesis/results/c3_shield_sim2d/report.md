@@ -1,5 +1,7 @@
 # C3-02 · PolicyNet D2 with Z1 Shield and Follow Envelope in SIM-1
 
+**Supervisor:** Prof. dr. Radu Tudor Ionescu
+
 Evaluation on the frozen CCR-05 scenario lots. For each mode and regime, all five training seeds (`0–4`) at `u = 3603` were evaluated with `D2/train` normalization, checkpoint mask `[3]`, and zero DART noise.
 
 `passthrough` parity with E1-v2: **1,950/1,950**. Physical success, admissibility violation, first contact, deadlock, and timeout match exactly on every episode.

@@ -1,6 +1,6 @@
 # C3-01 · Diagnostic of First Admissibility Violation
 
-Prepared for discussion with **Prof. dr. Radu Tudor Ionescu**.
+**Supervisor:** Prof. dr. Radu Tudor Ionescu
 
 Out of 500 replayed episodes, 106 exhibited an admissibility violation. In 89 of those 106 episodes, temporary loss of landmark visibility was the sole violated condition. In 101 of the 106 episodes, all five robots still completed their routes without contact.
 
