@@ -62,6 +62,8 @@ All 15 frozen 4-way `PolicyNet` checkpoints (`update 3603`, no retraining) were 
 - [Behavior cloning + DART evaluation (`E1-v2` & `N = 10`)](thesis/results/e1_v2/report.md)
 - [Observability / admissibility diagnostic](thesis/results/c3_admissibility/report.md)
 
+> **Language & audit integrity note:** All public documentation and experimental reports are provided in English. The four early `C1–C3` preregistrations (`prereg.md`, `prereg_ccr04.md`, `prereg_ccr05.md`, `prereg_ccr06.md`) and `iclp/CONTRACT_E0.md` are intentionally preserved byte-for-byte in their original Romanian text to maintain SHA-256 cryptographic audit integrity (`dod.py` and `iclp` verification manifests).
+
 ---
 
 ## Quick Reproduction

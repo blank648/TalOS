@@ -34,7 +34,7 @@ TalOS adopts a **modular decoupled architecture (`ML-1`)** with three distinct s
                         │
                         ▼
         ┌───────────────────────────────┐
-        │   ResidualOdomNet (Sem. 2)    │  Estimates (v̂_x, v̂_y, ω_z) from DAC
+        │   ResidualOdomNet (Semester 2)    │  Estimates (v̂_x, v̂_y, ω_z) from DAC
         │   [nominal in simulation]     │  command history + Bosch BNO055 IMU
         └───────────────┬───────────────┘
                         │  v̂_x, v̂_y, ω_z
@@ -70,7 +70,7 @@ TalOS adopts a **modular decoupled architecture (`ML-1`)** with three distinct s
 | **Covariate shift mitigation** | **Offline DART perturbations** (`σ_δ = 0.08 rad`, clean expert labels) + exclusive post-z-score masking of `u_{v,t-1}` | Interactive DAgger rollouts | Closed-loop BC surpassed the `0.80` expert ratio gate (`0.88` at `N=5`), removing the need for costly DAgger iterations. |
 | **Model compression** | **Privileged Teacher (`1a`, `551k`) vs. Non-privileged Teacher (`1b`, `550k`)** distilled into `15.7k` Student | Direct BC only | Control arm `1b` separates capacity compression from observation-space reduction (`360°` scan + all neighbors vs. `obs56`). |
 | **Safety assurance** | **Formally verified lease arbiter (`AEGIS-Z1`) + longitudinal `Follow` envelope** | Unshielded learned policy or heuristic braking | Provides machine-checked mutual exclusion (`TLC`, `TSan`, `Loom`) while preventing trailing rear-end collisions on approach lanes. |
-| **Velocity ground truth (Sem. 2)** | **Onboard LiDAR scan matching** (`rtabmap_odom/icp_odometry` / `rf2o` / `slam_toolbox`) | Overhead camera + AprilTag | Requires zero external lab rigging during calibration; `ResidualOdomNet` remains necessary at runtime (`50–100 Hz`, `< 1 ms`, immune to dynamic traffic). |
+| **Velocity ground truth (Semester 2)** | **Onboard LiDAR scan matching** (`rtabmap_odom/icp_odometry` / `rf2o` / `slam_toolbox`) | Overhead camera + AprilTag | Requires no external motion-capture infrastructure during calibration; `ResidualOdomNet` remains necessary at runtime (`50–100 Hz`, `< 1 ms`, immune to dynamic traffic). |
 
 ---
 
