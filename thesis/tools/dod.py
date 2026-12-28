@@ -2007,8 +2007,60 @@ def audit_ccr09_registration():
     print("CCR09-02 through CCR09-05 shell and Python command syntax is valid.")
 
 
+CCR09_EXECUTION_BASE = "e91c9aab2265be7a377bd51b2410a8cea7ec7f34"
+CCR09_ODOM_TEST = "thesis/tests/odom/test_odom_plant_and_ridge.py"
+
+
+def _ccr09_execution_scope(execution):
+    """Verify that the dataset execution commit changes only the authorized inputs."""
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", execution).decode().split()
+                   == [execution, CCR09_EXECUTION_BASE], "dataset execution must follow the registered base.")
+    paths = changed_files(execution, CCR09_EXECUTION_BASE)
+    _require_ccr09({"thesis/tools/dod.py", CCR09_ODOM_TEST}.issubset(paths) and all(
+        name != CCR09_PREREG and (
+            name in ("thesis/tools/dod.py", CCR09_ODOM_TEST)
+            or name.startswith(("thesis/ml/odom/", "thesis/experiments/e4_odom_sim/"))
+        ) for name in paths
+    ), "dataset execution commit contains unauthorized paths or lacks its audit and test.")
+    _require_ccr09(not git("ls-files", "-z", "--", CCR09_OUTPUTS[1], CCR09_OUTPUTS[2])
+                   and not (REPO / CCR09_OUTPUTS[2]).exists(), "run artifacts must be ignored and results absent.")
+    return paths
+
+
+def _ccr09_dataset_receipt(execution, paths):
+    head = git("rev-parse", "HEAD").decode().strip()
+    if head == execution:
+        return
+    ancestry = git("rev-list", "--parents", "-n", "1", head).decode().split()
+    log_path = LOG.relative_to(REPO).as_posix()
+    _require_ccr09(ancestry == [head, execution] and changed_files(head, execution) == [log_path],
+                   "the dataset receipt must follow execution directly and change only the DoD log.")
+    before = git("show", f"{execution}:{log_path}")
+    after = git("show", f"{head}:{log_path}")
+    addition = after[len(before):]
+    _require_ccr09(after.startswith(before) and addition.endswith(b"\n") and addition.count(b"\n") == 1,
+                   "the dataset receipt must append exactly one newline-terminated record.")
+    row = json.loads(addition)
+    command_results = [{"command": command, "returncode": 0} for command in load_registry()["CCR09-02"]["commands"]]
+    _require_ccr09(row["ticket_id"] == "CCR09-02" and row["git_head"] == execution and row["pass"] is True
+                   and row["errors"] == [] and row["checked_files"] == paths
+                   and row["command_results"] == command_results,
+                   "the receipt must record both passing CCR09-02 commands on the execution commit.")
+
+
 def audit_ccr09_dataset():
-    raise NotImplementedError("CCR09-02 must implement the E4-SIM dataset audit.")
+    """Audit the CCR09-02 artifacts and the receipt without modifying either."""
+    from experiments.e4_odom_sim.official import ROOT, _provenance, _read_json, verify_run
+
+    _require_ccr09(not git("status", "--porcelain"), "the dataset audit requires a clean working tree.")
+    manifest = _read_json(ROOT, "manifest.json")
+    execution = check_ccr09_prereg(require_empty=False, run=manifest["provenance"])
+    paths = _ccr09_execution_scope(execution["execution_commit"])
+    _ccr09_dataset_receipt(execution["execution_commit"], paths)
+    verify_run(ROOT, manifest, _provenance(execution, paths, git))
+    print("CCR-09 frozen inputs, trajectory replay, G5 coverage and Validation-only baselines verified.")
+    for split, totals in manifest["coverage"].items():
+        print(f"{split}: {totals['accepted']}/{totals['scheduled']} accepted; {totals['rejected']} rejected.")
 
 
 def audit_ccr09_training():
