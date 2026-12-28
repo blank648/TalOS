@@ -56,3 +56,45 @@ The read-only audit can also be run after committing the receipt.
 ```sh
 uv run python -B -c 'from tools.dod import audit_ccr09_training; audit_ccr09_training()'
 ```
+
+# CCR09-05 publication and Semester 2 adapter
+
+Run the publication from `thesis/` on the clean CCR09-05 execution commit. It writes the report, summary and six figure pairs into `results/e4_odom_sim/`. The immutable CCR09-02 through CCR09-04 records must be present in `runs/e4_odom_sim/`. After committing the publication, run the DoD to append its receipt. The read-only audit can also run after committing the receipt.
+
+```sh
+uv run python -B -m experiments.e4_odom_sim.publication
+uv run python -B tools/dod.py CCR09-05
+uv run python -B -c 'from tools.dod import audit_ccr09_report; audit_ccr09_report()'
+```
+
+The bag adapter uses the existing thesis environment. It reads a finalized Humble recording with uncompressed SQLite3 storage, plain CDR1 serialization, `metadata.yaml`, and the listed `.db3` segments. It outputs `observed.npz` and `metadata.json` in a new directory. Code that needs already assembled tick windows and intervals can call `ml.odom.rosbag.ingest_rosbag2()` and use its returned `intervals` directly.
+
+```sh
+uv run python -B -m ml.odom.rosbag /path/to/bag /path/to/session.yaml /path/to/odom-session
+```
+
+The session YAML supplies the `BagConfig` fields. The clock endpoints cover the closed 50 Hz tick range in header nanoseconds. The IMU and LIA share the 100 Hz acquisition lattice. Packet loss uses the expected slots in `(tick_origin_ns, end_ns]`. A single missing input makes the pair missing. Frames on both IMU streams must be `base_link`, with axes and the reference point verified before recording. Applied commands are held causally by their header times.
+
+```yaml
+split: validation
+session_id: session-001
+battery_id: pack-001
+surface_id: test-surface
+clock_domain: robot_monotonic_ns
+tick_origin_ns: 3000000000
+end_ns: 5000000000
+reference_topic: /scan_matcher/lidar_odometry
+quality_topic: /scan_matcher/quality
+reference_source: independent_lidar_scan_matching
+reference_frame: lidar_odom
+pose_frame: laser
+lidar_frame: laser
+max_scan_gap_ns: 170000000
+quality_status: independent_lidar_scan_matching
+quality_key: score
+quality_sequence_key: scan_sequence
+```
+
+The reference is `nav_msgs/msg/Odometry` and quality is `diagnostic_msgs/msg/DiagnosticArray`. The configured status contains a score from 0 to 1 and a monotonic acquisition sequence that advances through dropouts. Alternatively, supply `scan_schedule_ns` with the exact ordered scan identities inside the analysis range. Association for both topics uses the `/scan` header stamp. The adapter rejects intervals touching a missing scan, missing or low-quality reference, invalid pose or invalid tick history. It also rejects gaps beyond `max_scan_gap_ns` or gaps revealed by the source sequence. SQLite record order is used to detect per-stream acquisition or receipt resets. Reset and packet-loss gate failures expose diagnostics through `BagGateError`.
+
+For an odometry pose at the sensor origin, configure its child frame as `lidar_frame`. The adapter uses the planar transform chain from `base_link` in `/tf_static`. A `base_link` child selects the bypass. The acquisition setup must document that the reference and quality come from scan matching independent of the estimator under evaluation. Humble bag metadata cannot verify the publisher's algorithm or dependencies. The interface follows the upstream [LaserScan](https://raw.githubusercontent.com/ros2/common_interfaces/humble/sensor_msgs/msg/LaserScan.msg), [Odometry](https://raw.githubusercontent.com/ros2/common_interfaces/humble/nav_msgs/msg/Odometry.msg) and [DiagnosticStatus](https://raw.githubusercontent.com/ros2/common_interfaces/humble/diagnostic_msgs/msg/DiagnosticStatus.msg) definitions.

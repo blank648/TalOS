@@ -13,6 +13,7 @@ import math
 import os
 from pathlib import Path
 import re
+import runpy
 import statistics
 import subprocess
 import sys
@@ -2014,7 +2015,7 @@ CCR09_EXECUTION_BASE = "e91c9aab2265be7a377bd51b2410a8cea7ec7f34"
 CCR09_ODOM_TEST = "thesis/tests/odom/test_odom_plant_and_ridge.py"
 
 
-def _ccr09_execution_scope(execution):
+def _ccr09_execution_scope(execution, *, allow_publication=False):
     """Verify that the dataset execution commit changes only the authorized inputs."""
     _require_ccr09(git("rev-list", "--parents", "-n", "1", execution).decode().split()
                    == [execution, CCR09_EXECUTION_BASE], "dataset execution must follow the registered base.")
@@ -2025,8 +2026,10 @@ def _ccr09_execution_scope(execution):
             or name.startswith(("thesis/ml/odom/", "thesis/experiments/e4_odom_sim/"))
         ) for name in paths
     ), "dataset execution commit contains unauthorized paths or lacks its audit and test.")
-    _require_ccr09(not git("ls-files", "-z", "--", CCR09_OUTPUTS[1], CCR09_OUTPUTS[2])
-                   and not (REPO / CCR09_OUTPUTS[2]).exists(), "run artifacts must be ignored and results absent.")
+    _require_ccr09(not git("ls-files", "-z", "--", CCR09_OUTPUTS[1]), "run artifacts must be ignored.")
+    if not allow_publication:
+        _require_ccr09(not git("ls-files", "-z", "--", CCR09_OUTPUTS[2])
+                       and not (REPO / CCR09_OUTPUTS[2]).exists(), "report results must be absent.")
     return paths
 
 
@@ -2071,7 +2074,8 @@ CCR09_TRAINING_TEST = "thesis/tests/odom/test_odom_training_and_export.py"
 CCR09_NOTES = ("thesis/BACKLOG_AND_STATUS.md", "thesis/ARCHITECTURE_AND_PLAN.md")
 
 
-def _ccr09_training_scope(execution, *, require_execution_head=False, receipt_commit=None):
+def _ccr09_training_scope(execution, *, require_execution_head=False, receipt_commit=None,
+                          allow_publication=False):
     _require_ccr09(not git("status", "--porcelain"), "training and its audit require a clean working tree.")
     _require_ccr09(git("rev-list", "--parents", "-n", "1", execution).decode().split()
                    == [execution, CCR09_TRAINING_BASE], "training execution must directly follow CCR09-02.")
@@ -2083,7 +2087,8 @@ def _ccr09_training_scope(execution, *, require_execution_head=False, receipt_co
         ) for name in paths
     ), "training execution contains unauthorized paths or lacks its audit and test.")
     dataset_execution = git("rev-parse", f"{CCR09_TRAINING_BASE}^").decode().strip()
-    _ccr09_dataset_receipt(dataset_execution, _ccr09_execution_scope(dataset_execution), CCR09_TRAINING_BASE)
+    dataset_paths = _ccr09_execution_scope(dataset_execution, allow_publication=allow_publication)
+    _ccr09_dataset_receipt(dataset_execution, dataset_paths, CCR09_TRAINING_BASE)
     _require_ccr09(bool(git("check-ignore", "--", CCR09_OUTPUTS[1])),
                    "official training outputs must be gitignored.")
     for name in CCR09_NOTES:
@@ -2115,7 +2120,7 @@ def _ccr09_training_scope(execution, *, require_execution_head=False, receipt_co
     return paths
 
 
-def audit_ccr09_training(*, receipt_commit=None):
+def audit_ccr09_training(*, receipt_commit=None, allow_publication=False):
     """Verify frozen CCR09-03 inputs, models, evaluation and receipt without writes."""
     from experiments.e4_odom_sim.training import (
         EVALUATION, FIXTURE, ROOT, TRAINING, _provenance_training, _read_json, _run,
@@ -2123,7 +2128,8 @@ def audit_ccr09_training(*, receipt_commit=None):
 
     manifest = _read_json(ROOT, TRAINING)
     execution = check_ccr09_prereg(require_empty=False, run=manifest["provenance"])
-    paths = _ccr09_training_scope(execution["execution_commit"], receipt_commit=receipt_commit)
+    paths = _ccr09_training_scope(execution["execution_commit"], receipt_commit=receipt_commit,
+                                  allow_publication=allow_publication)
     provenance = _provenance_training(execution, paths, git)
     if (ROOT / "ros").exists():
         # Keep the frozen trainer's inventory check scoped to its two tickets.
@@ -2196,7 +2202,7 @@ def _ccr09_historical_artifacts(root):
     return files
 
 
-def _ccr09_ros_scope(execution):
+def _ccr09_ros_scope(execution, *, receipt_commit=None):
     _require_ccr09(not git("status", "--porcelain"), "the ROS audit requires a clean working tree.")
     _require_ccr09(isinstance(execution, str) and re.fullmatch(r"[a-f0-9]{40}", execution)
                    and git("rev-list", "--parents", "-n", "1", execution).decode().split()
@@ -2209,11 +2215,18 @@ def _ccr09_ros_scope(execution):
                    "ROS execution commit contains unauthorized paths or lacks the package, audit or test.")
     runs, results = CCR09_OUTPUTS[1:]
     _require_ccr09(bool(git("check-ignore", "--", CCR09_ROS_ROOT.relative_to(REPO).as_posix()))
-                   and not git("ls-files", "-z", "--", runs, results)
-                   and not git("ls-tree", "-z", "HEAD", "--", runs, results)
-                   and not (REPO / results).exists(),
-                   "run artifacts must stay ignored and untracked, and report results must be absent.")
+                   and not git("ls-files", "-z", "--", runs),
+                   "run artifacts must stay ignored and untracked.")
     head = git("rev-parse", "HEAD").decode().strip()
+    if receipt_commit is None:
+        _require_ccr09(not git("ls-files", "-z", "--", results)
+                       and not git("ls-tree", "-z", "HEAD", "--", runs, results)
+                       and not (REPO / results).exists(), "report results must be absent for CCR09-04.")
+    else:
+        _require_ccr09(git("merge-base", receipt_commit, head).decode().strip() == receipt_commit
+                       and not git("ls-tree", "-z", receipt_commit, "--", runs, results),
+                       "the historical ROS receipt must precede publication.")
+        head = receipt_commit
     if head == execution:
         return
     log = LOG.relative_to(REPO).as_posix()
@@ -2357,8 +2370,157 @@ def audit_ccr09_ros():
         print(f"CCR-09 G9 {mode}: p99 {row['p99_ns'] / 1e6:.6f} ms, "
               f"max {row['max_ns'] / 1e6:.6f} ms, {row['misses_over_20_ms']} deadline misses.")
 
+CCR09_REPORT_BASE = "7d5b6d352ebd67a68baf88b6da000f1b4cf57a39"
+CCR09_REPORT_TEST = "thesis/tests/odom/test_odom_report_and_bag.py"
+CCR09_G9_SHA256 = "acb5224274ec5a9b24a97788283fe04080b6d4cd6aab265d03069c2bbf204edc"
+
+
+def _ccr09_report_execution(execution):
+    _require_ccr09(not git("status", "--porcelain"), "publication and audit require a clean working tree.")
+    _require_ccr09(isinstance(execution, str) and re.fullmatch(r"[a-f0-9]{40}", execution)
+                   and git("rev-list", "--parents", "-n", "1", execution).decode().split()
+                   == [execution, CCR09_REPORT_BASE], "publication execution must directly follow CCR09-04.")
+    paths = changed_files(execution, CCR09_REPORT_BASE)
+    _require_ccr09({"thesis/tools/dod.py", CCR09_REPORT_TEST}.issubset(paths) and all(
+        path != CCR09_PREREG and (path in {"thesis/tools/dod.py", CCR09_REPORT_TEST}
+                                 or path.startswith(("thesis/ml/odom/", "thesis/experiments/e4_odom_sim/")))
+        for path in paths
+    ), "publication execution contains unauthorized paths or lacks the audit and test.")
+    _require_ccr09(not git("ls-tree", "-z", execution, "--", *CCR09_OUTPUTS[1:]),
+                   "the execution commit must contain no run or publication artifacts.")
+    for name in CCR09_NOTES:
+        _require_ccr09(bool(git("check-ignore", "--no-index", "--", name)) and not git("ls-files", "-z", "--", name),
+                       f"the local PM note must stay ignored and untracked: {name}.")
+    return paths
+
+
+def _ccr09_report_inputs(execution):
+    """Authenticate historical receipts and artifacts before generation or replay."""
+    paths = _ccr09_report_execution(execution)
+    history = _ccr09_historical_artifacts(CCR09_RUN_ROOT)
+    training = json.loads((CCR09_RUN_ROOT / "training/manifest.json").read_bytes())
+    training_execution = check_ccr09_prereg(require_empty=False, run=training["provenance"])
+    _ccr09_training_scope(training_execution["execution_commit"], receipt_commit=CCR09_TRAINING_RECEIPT,
+                          allow_publication=True)
+    root = _ccr07_safe_path(REPO, CCR09_ROS_ROOT.relative_to(REPO))
+    g9_path = _ccr07_safe_path(root, "g9.json")
+    _require_ccr09(_ccr07_file_hash(g9_path) == CCR09_G9_SHA256, "immutable G9 report SHA-256 differs.")
+    ros = json.loads(g9_path.read_bytes())
+    _ccr09_ros_scope(ros["execution_commit"], receipt_commit=CCR09_REPORT_BASE)
+    _ccr09_ros_check_report(root, ros, _ccr09_ros_fixtures(history))
+    publication = check_ccr09_prereg(require_empty=False, run=training_execution | {"execution_commit": execution})
+    source_paths = set(paths) | set(git(
+        "ls-tree", "-r", "--name-only", execution, "--", "thesis/ml/odom", "thesis/experiments/e4_odom_sim"
+    ).decode().splitlines()) | {CCR08_REGISTRY, "thesis/pyproject.toml", "thesis/uv.lock"}
+    return {
+        "publication": publication,
+        "historical_receipts": dict(zip(CCR09_IDS[:4], (
+            CCR09_EXECUTION_BASE, CCR09_TRAINING_BASE, CCR09_TRAINING_RECEIPT, CCR09_REPORT_BASE,
+        ), strict=True)),
+        "publication_source_sha256": {name: sha256(git("show", f"{execution}:{name}")).hexdigest()
+                                      for name in sorted(source_paths)},
+        "run_artifact_sha256": history | {"ros/g9.json": CCR09_G9_SHA256}
+        | {f"ros/{name}": digest for name, digest in ros["evidence_sha256"].items()},
+    }, ros
+
+
+def _ccr09_report_scope(execution, publication_files):
+    _ccr09_report_execution(execution)
+    head = git("rev-parse", "HEAD").decode().strip()
+    log = LOG.relative_to(REPO).as_posix()
+    publication = head
+    if changed_files(head, f"{head}^") == [log]:
+        publication = git("rev-parse", f"{head}^").decode().strip()
+        before = git("show", f"{publication}:{log}")
+        after = git("show", f"{head}:{log}")
+        addition = after[len(before):]
+        _require_ccr09(after.startswith(before) and addition.endswith(b"\n") and addition.count(b"\n") == 1,
+                       "the publication receipt must append exactly one newline-terminated record.")
+        row = json.loads(addition)
+        commands = [{"command": command, "returncode": 0} for command in load_registry()["CCR09-05"]["commands"]]
+        _require_ccr09(row["ticket_id"] == "CCR09-05" and row["git_head"] == publication
+                       and row["pass"] is True and row["errors"] == [] and row["checked_files"] == sorted(publication_files)
+                       and row["command_results"] == commands,
+                       "the receipt must certify both CCR09-05 commands on the publication commit.")
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", publication).decode().split()
+                   == [publication, execution] and set(changed_files(publication, execution)) == publication_files,
+                   "the publication commit must directly follow execution and contain only the complete report inventory.")
+    if head != publication:
+        _require_ccr09(git("rev-list", "--parents", "-n", "1", head).decode().split() == [head, publication],
+                       "the receipt must directly follow publication.")
+
+
+def _ccr09_report_figures(directory, summary):
+    from PIL import Image
+    from experiments.e4_odom_sim.figures import render_figures
+    from experiments.e4_odom_sim.publication import FIGURE_FILES
+
+    digests = summary["provenance"]["figure_sha256"]
+    _require_ccr09(digests.keys() == FIGURE_FILES, "the SHA-256 inventory must cover every figure file.")
+    for name in sorted(FIGURE_FILES):
+        path = _ccr07_safe_path(directory, name)
+        data = path.read_bytes()
+        _require_ccr09(len(data) > 1024 and sha256(data).hexdigest() == digests[name],
+                       f"figure file is empty or differs from its SHA-256 for {name}.")
+        if path.suffix == ".png":
+            with Image.open(path) as figure:
+                _require_ccr09(figure.format == "PNG" and figure.info.get("Description") == summary["label"]
+                               and figure.width > 500 and figure.height > 300,
+                               f"PNG format, label or dimensions are invalid for {name}.")
+                figure.verify()
+        else:
+            _require_ccr09(data.startswith(b"%PDF-") and data.rstrip().endswith(b"%%EOF")
+                           and re.search(rb"/Type\s*/Page\b", data) is not None
+                           and re.search(rb"/Contents\s+\d+\s+0\s+R", data) is not None,
+                           f"PDF format or nonempty page content is invalid for {name}.")
+    with TemporaryDirectory(prefix="ccr09-figure-audit-") as temp:
+        rendered = Path(temp)
+        render_figures(rendered, summary["simulation"], summary["ros2_integration"])
+        _require_ccr09(all(_ccr07_file_hash(rendered / name) == digest for name, digest in digests.items()),
+                       "one or more PNG or PDF figures differ from their scientific replay.")
+
+
+def _ccr09_report_text(report, expected):
+    paragraphs = report.removesuffix("\n").split("\n\n")
+    _require_ccr09(report == expected and not _NON_ENGLISH_MARKERS.search(report)
+                   and all(paragraphs.count(disclosure) == 1 for disclosure in CCR09_DISCLOSURES),
+                   "report.md is inconsistent with the summary, English prose or required disclosures.")
+
+
 def audit_ccr09_report():
-    raise NotImplementedError("CCR09-05 must implement the E4-SIM report and rosbag2 audit.")
+    """Recompute and verify G10–G11 on the publication or its receipt commit."""
+    from experiments.e4_odom_sim.official import _json_bytes
+    from experiments.e4_odom_sim.publication import (
+        INVENTORY, RESULTS, build_summary, check_report_links, render_report,
+    )
+
+    directory = _ccr07_safe_path(REPO, RESULTS)
+    _require_ccr09({path.name for path in directory.iterdir()} == INVENTORY, "the publication inventory differs.")
+    summary_path = _ccr07_safe_path(directory, "summary.json")
+    report_path = _ccr07_safe_path(directory, "report.md")
+    stored = json.loads(summary_path.read_bytes())
+    execution = stored["execution_commit"]
+    _ccr09_report_scope(execution, {(RESULTS / path).as_posix() for path in INVENTORY})
+    provenance, ros = _ccr09_report_inputs(execution)
+    audit_ccr09_training(receipt_commit=CCR09_TRAINING_RECEIPT, allow_publication=True)
+    expected = build_summary(CCR09_RUN_ROOT, provenance, ros, CCR09_DISCLOSURES)
+    expected["provenance"]["figure_sha256"] = stored["provenance"]["figure_sha256"]
+    _require_ccr09(_json_bytes(expected) == summary_path.read_bytes(),
+                   "summary.json differs from the recomputed run records and provenance.")
+    report = report_path.read_text(encoding="utf-8")
+    _ccr09_report_text(report, render_report(expected))
+    links = check_report_links(report, directory, REPO)
+    _ccr09_report_figures(directory, expected)
+    fixture = runpy.run_path(str(REPO / CCR09_REPORT_TEST))["verify_bag_fixtures"]
+    with TemporaryDirectory(prefix="ccr09-rosbag-audit-") as temp:
+        displacement, design = fixture(Path(temp))
+    print("CCR-09 G10: ODOM-1 synthetic SQLite3/CDR round-trip, IMU-2 and irregular scan overlap verified.")
+    print(f"CCR-09 G10: maximum asynchronous displacement error {displacement:.9g} m and Ridge design error {design:.9g}.")
+    print("CCR-09 G11: CCR09-01 through CCR09-04 receipts and immutable run records verified.")
+    print("CCR-09 G11: recomputed denominators, metrics, CIs and Validation selection match the publication.")
+    print(f"CCR-09 G11: six PNG/PDF pairs, {links} relative links and six verbatim disclosures verified.")
+    print(f"summary.json SHA-256 {_ccr07_file_hash(summary_path)}")
+    print(f"report.md SHA-256 {_ccr07_file_hash(report_path)}")
 
 
 
