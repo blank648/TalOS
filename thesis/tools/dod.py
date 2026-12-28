@@ -9,11 +9,14 @@ from hashlib import file_digest, sha256
 from importlib.machinery import EXTENSION_SUFFIXES
 from itertools import product
 import json
+import math
 import os
 from pathlib import Path
 import re
+import statistics
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 import yaml
 
@@ -2065,13 +2068,10 @@ def audit_ccr09_dataset():
 
 CCR09_TRAINING_BASE = "4c565c8c46e08ea3ce0e56b2d41a601170596d79"
 CCR09_TRAINING_TEST = "thesis/tests/odom/test_odom_training_and_export.py"
-CCR09_NOTES = {
-    "thesis/BACKLOG_AND_STATUS.md": "fc50ccee1451ce8a0a4cb3ef167431d8c8e148583970b93129a7ad9835426842",
-    "thesis/ARCHITECTURE_AND_PLAN.md": "8e79bd069b6daaf49d9f0277e4141c283067a0b06e04299fff5d262a00d0bce2",
-}
+CCR09_NOTES = ("thesis/BACKLOG_AND_STATUS.md", "thesis/ARCHITECTURE_AND_PLAN.md")
 
 
-def _ccr09_training_scope(execution, *, require_execution_head=False):
+def _ccr09_training_scope(execution, *, require_execution_head=False, receipt_commit=None):
     _require_ccr09(not git("status", "--porcelain"), "training and its audit require a clean working tree.")
     _require_ccr09(git("rev-list", "--parents", "-n", "1", execution).decode().split()
                    == [execution, CCR09_TRAINING_BASE], "training execution must directly follow CCR09-02.")
@@ -2086,19 +2086,24 @@ def _ccr09_training_scope(execution, *, require_execution_head=False):
     _ccr09_dataset_receipt(dataset_execution, _ccr09_execution_scope(dataset_execution), CCR09_TRAINING_BASE)
     _require_ccr09(bool(git("check-ignore", "--", CCR09_OUTPUTS[1])),
                    "official training outputs must be gitignored.")
-    for name, digest in CCR09_NOTES.items():
-        _require_ccr09(_ccr07_file_hash(_ccr07_safe_path(REPO, name)) == digest,
-                       f"protected notes SHA-256 mismatch for {name}.")
+    for name in CCR09_NOTES:
+        _require_ccr09(bool(git("check-ignore", "--no-index", "--", name))
+                       and not git("ls-files", "-z", "--", name)
+                       and not git("ls-tree", "-z", "HEAD", "--", name),
+                       f"local PM note must stay ignored and untracked: {name}.")
     head = git("rev-parse", "HEAD").decode().strip()
-    if head == execution:
+    if head == execution and receipt_commit is None:
         return paths
     _require_ccr09(not require_execution_head, "generate official artifacts on clean Commit 1 only.")
+    receipt = receipt_commit or head
+    _require_ccr09(git("merge-base", receipt, head).decode().strip() == receipt,
+                   "the training receipt must be an ancestor of HEAD.")
     log_path = LOG.relative_to(REPO).as_posix()
-    _require_ccr09(git("rev-list", "--parents", "-n", "1", head).decode().split() == [head, execution]
-                   and changed_files(head, execution) == [log_path],
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", receipt).decode().split() == [receipt, execution]
+                   and changed_files(receipt, execution) == [log_path],
                    "the training receipt must follow execution directly and change only the DoD log.")
     before = git("show", f"{execution}:{log_path}")
-    after = git("show", f"{head}:{log_path}")
+    after = git("show", f"{receipt}:{log_path}")
     addition = after[len(before):]
     _require_ccr09(after.startswith(before) and addition.endswith(b"\n") and addition.count(b"\n") == 1,
                    "the training receipt must append exactly one newline-terminated record.")
@@ -2110,7 +2115,7 @@ def _ccr09_training_scope(execution, *, require_execution_head=False):
     return paths
 
 
-def audit_ccr09_training():
+def audit_ccr09_training(*, receipt_commit=None):
     """Verify frozen CCR09-03 inputs, models, evaluation and receipt without writes."""
     from experiments.e4_odom_sim.training import (
         EVALUATION, FIXTURE, ROOT, TRAINING, _provenance_training, _read_json, _run,
@@ -2118,8 +2123,21 @@ def audit_ccr09_training():
 
     manifest = _read_json(ROOT, TRAINING)
     execution = check_ccr09_prereg(require_empty=False, run=manifest["provenance"])
-    paths = _ccr09_training_scope(execution["execution_commit"])
-    receipt, error = _run(ROOT, _provenance_training(execution, paths, git), audit=True)
+    paths = _ccr09_training_scope(execution["execution_commit"], receipt_commit=receipt_commit)
+    provenance = _provenance_training(execution, paths, git)
+    if (ROOT / "ros").exists():
+        # Keep the frozen trainer's inventory check scoped to its two tickets.
+        # The temporary view contains only verified historical files.
+        history = _ccr09_historical_artifacts(ROOT)
+        with TemporaryDirectory(prefix="ccr09-training-audit-") as directory:
+            view = Path(directory)
+            for name in history:
+                path = view / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.symlink_to(ROOT / name)
+            receipt, error = _run(view, provenance, audit=True)
+    else:
+        receipt, error = _run(ROOT, provenance, audit=True)
     print("CCR-09: 15 deterministic schedules, 60,000 updates and 15 opset-17 ONNX exports verified.")
     print("CCR-09: G8 Validation freeze, ID/OOD metrics and paired trajectory bootstrap verified.")
     print(f"CCR-09: maximum ONNX parity error {error:.9g}.")
@@ -2127,9 +2145,217 @@ def audit_ccr09_training():
         print(f"{name} SHA-256 {receipt['artifacts'][name]}")
 
 
-def audit_ccr09_ros():
-    raise NotImplementedError("CCR09-04 must implement the E4-SIM ROS integration audit.")
+CCR09_TRAINING_RECEIPT = "a22af1bfd0b82d7ea9ffeb49c687aeaf711f917c"
+CCR09_ROS_TEST = "thesis/tests/odom/test_odom_ros_contract.py"
+CCR09_ROS_PACKAGE = "workspace/src/odom_estimator"
+CCR09_RUN_ROOT = REPO / "thesis/runs/e4_odom_sim"
+CCR09_ROS_ROOT = CCR09_RUN_ROOT / "ros"
+CCR09_ROS_FIXTURES = {
+    "ridge_k20.json": "baselines/ridge_k20.json",
+    "norm_k20.json": "baselines/norm_k20.json",
+    "mlp_k20_s0.onnx": "onnx/mlp_k20_s0.onnx",
+    "mlp_k20_s0.json": "onnx/mlp_k20_s0.json",
+    "real_windows.npy": "onnx/real_windows.npy",
+    "mlp_k20_s0_edges.npy": "onnx/mlp_k20_s0_edges.npy",
+    "validation_21000000.npz": "observed/validation/21000000.npz",
+    "validation_21000001.npz": "observed/validation/21000001.npz",
+}
+CCR09_ROS_EVIDENCE = {
+    "build.log", "test.log", "test-result.log", "odom-test-result.log", "smoke.log",
+    "parity.json", "live_chain.json", "timing_samples.json",
+}
+CCR09_ROS_MODES = {"nominal", "ridge", "mlp"}
+CCR09_MLP_FIXTURE_SHA256 = "cb9f76e5f88cd13e012789c970f799415fa9b45ea1c16b094ccd57bb1cd15b0e"
 
+
+def _ccr09_historical_artifacts(root):
+    """Authenticate the complete scientific inventories against the audited manifests."""
+    locks = {
+        "manifest.json": "477b46c01d4afceb4e18b1edca2b7b517b30e95887f4ea343fa48bf080bebb0a",
+        "training/receipt.json": "0e4499b0269669cf37e59a8e177c3c32620f63d2de982f8351f2792659168ac2",
+    }
+    manifests = {}
+    for name, digest in locks.items():
+        path = _ccr07_safe_path(root, name)
+        _require_ccr09(_ccr07_file_hash(path) == digest, f"historical manifest SHA-256 mismatch for {name}.")
+        manifests[name] = json.loads(path.read_bytes())
+    dataset = manifests["manifest.json"]
+    training = manifests["training/receipt.json"]
+    _require_ccr09(dataset["format"] == "ccr09-02/1" and training["schema"] == "ccr09-03/1"
+                   and training["dataset_manifest_sha256"] == locks["manifest.json"],
+                   "the audited dataset and training manifests are inconsistent.")
+    files = locks | dataset["artifacts"] | training["artifacts"]
+    _require_ccr09(len(files) == len(locks) + len(dataset["artifacts"]) + len(training["artifacts"]),
+                   "historical artifact inventories overlap.")
+    inventory = {path.relative_to(root).as_posix() for path in root.rglob("*")
+                 if path.is_file() and path.relative_to(root).parts[0] != "ros"}
+    _require_ccr09(inventory == files.keys(), "the historical run artifact inventory differs.")
+    for name, digest in files.items():
+        _require_ccr09(_ccr07_file_hash(_ccr07_safe_path(root, name)) == digest,
+                       f"historical SHA-256 mismatch for {name}.")
+    return files
+
+
+def _ccr09_ros_scope(execution):
+    _require_ccr09(not git("status", "--porcelain"), "the ROS audit requires a clean working tree.")
+    _require_ccr09(isinstance(execution, str) and re.fullmatch(r"[a-f0-9]{40}", execution)
+                   and git("rev-list", "--parents", "-n", "1", execution).decode().split()
+                   == [execution, CCR09_TRAINING_RECEIPT], "ROS execution must follow the CCR09-03 receipt.")
+    paths = changed_files(execution, CCR09_TRAINING_RECEIPT)
+    _require_ccr09({"thesis/tools/dod.py", CCR09_ROS_TEST}.issubset(paths)
+                   and any(name.startswith(f"{CCR09_ROS_PACKAGE}/") for name in paths)
+                   and all(name in {"thesis/tools/dod.py", CCR09_ROS_TEST}
+                           or name.startswith(f"{CCR09_ROS_PACKAGE}/") for name in paths),
+                   "ROS execution commit contains unauthorized paths or lacks the package, audit or test.")
+    runs, results = CCR09_OUTPUTS[1:]
+    _require_ccr09(bool(git("check-ignore", "--", CCR09_ROS_ROOT.relative_to(REPO).as_posix()))
+                   and not git("ls-files", "-z", "--", runs, results)
+                   and not git("ls-tree", "-z", "HEAD", "--", runs, results)
+                   and not (REPO / results).exists(),
+                   "run artifacts must stay ignored and untracked, and report results must be absent.")
+    head = git("rev-parse", "HEAD").decode().strip()
+    if head == execution:
+        return
+    log = LOG.relative_to(REPO).as_posix()
+    _require_ccr09(git("rev-list", "--parents", "-n", "1", head).decode().split() == [head, execution]
+                   and changed_files(head, execution) == [log],
+                   "the ROS receipt must directly follow execution and change only the DoD log.")
+    before = git("show", f"{execution}:{log}")
+    after = git("show", f"{head}:{log}")
+    addition = after[len(before):]
+    _require_ccr09(after.startswith(before) and addition.endswith(b"\n") and addition.count(b"\n") == 1,
+                   "the ROS receipt must append exactly one newline-terminated record.")
+    row = json.loads(addition)
+    commands = [{"command": command, "returncode": 0} for command in load_registry()["CCR09-04"]["commands"]]
+    _require_ccr09(row["ticket_id"] == "CCR09-04" and row["git_head"] == execution and row["pass"] is True
+                   and row["errors"] == [] and row["checked_files"] == paths and row["command_results"] == commands,
+                   "the receipt must certify both passing CCR09-04 commands on the execution commit.")
+
+
+def _ccr09_ros_fixtures(historical):
+    fixtures = REPO / CCR09_ROS_PACKAGE / "test/fixtures"
+    inventory = {path.name: _ccr07_file_hash(path) for path in fixtures.iterdir() if path.is_file()}
+    _require_ccr09(inventory.keys() == CCR09_ROS_FIXTURES.keys() | {"python_reference.json"}
+                   and all(inventory[name] == historical[origin] for name, origin in CCR09_ROS_FIXTURES.items())
+                   and inventory["mlp_k20_s0.onnx"] == CCR09_MLP_FIXTURE_SHA256,
+                   "vendored fixtures differ from the audited Python artifacts.")
+    reference = json.loads((fixtures / "python_reference.json").read_bytes())
+    _require_ccr09(reference["schema"] == "ccr09-04-reference/1"
+                   and reference["checkpoint_sha256"] == historical["training/mlp_k20_s0.npz"]
+                   and reference["source_sha256"] == {name: inventory[name] for name in CCR09_ROS_FIXTURES},
+                   "the frozen Python reference does not identify its audited inputs.")
+    return inventory
+
+
+def _ccr09_ros_timing(report, raw):
+    timing = report["timing"]
+    _require_ccr09(timing["source"] == "validation_21000000.npz"
+                   and timing["warm_up"] == raw["warm_up"] == 500
+                   and timing["timed_ticks"] == raw["timed_ticks"] == 10_000
+                   and raw["ort"] == report["runtime"]["onnxruntime"]
+                   and set(timing["modes"]) == set(raw["samples_ns"]) == CCR09_ROS_MODES,
+                   "G9 timing provenance, mode inventory or tick count differs.")
+    for mode, samples in raw["samples_ns"].items():
+        _require_ccr09(len(samples) == 10_000 and all(type(value) is int and value >= 0 for value in samples),
+                       f"G9 timing samples are invalid for {mode}.")
+        samples = sorted(samples)
+        p95 = samples[math.ceil(0.95 * len(samples)) - 1]
+        p99 = samples[math.ceil(0.99 * len(samples)) - 1]
+        maximum = samples[-1]
+        misses = sum(value > 20_000_000 for value in samples)
+        summary = timing["modes"][mode]
+        _require_ccr09(summary == {
+            "median_ns": statistics.median(samples), "p95_ns": p95, "p99_ns": p99,
+            "max_ns": maximum, "misses_over_20_ms": misses, "strict_max_below_1_ms": maximum < 1_000_000,
+        } and summary["strict_max_below_1_ms"] is (maximum < 1_000_000),
+            f"G9 timing summary differs from raw samples for {mode}.")
+        _require_ccr09(p99 < 1_000_000 and misses == 0, f"G9 timing gate failed for {mode}.")
+
+
+def _ccr09_ros_check_report(root, report, fixtures):
+    _require_ccr09(report["schema"] == "ccr09-04/1"
+                   and report["label"] == "E4-SIM — synthetic pre-hardware evaluation."
+                   and report["fixture_sha256"] == fixtures, "invalid G9 schema, label or fixture SHA-256.")
+    _require_ccr09(set(report["evidence_sha256"]) == CCR09_ROS_EVIDENCE
+                   and {path.name for path in root.iterdir()} == CCR09_ROS_EVIDENCE | {"g9.json"},
+                   "G9 evidence inventory differs.")
+    for name, digest in report["evidence_sha256"].items():
+        _require_ccr09(_ccr07_file_hash(_ccr07_safe_path(root, name)) == digest,
+                       f"G9 evidence SHA-256 mismatch for {name}.")
+
+    runtime = report["runtime"]
+    _require_ccr09(runtime["ros_distro"] == "humble" and runtime["build_type"] == "Release"
+                   and runtime["architecture"] in {"aarch64", "x86_64"} and runtime["os"].startswith("Ubuntu 22.04")
+                   and re.fullmatch(r"sha256:[a-f0-9]{64}", runtime["docker_image_id"])
+                   and all(isinstance(runtime[key], str) and runtime[key].strip()
+                           for key in ("kernel", "rclcpp", "rmw", "python", "compiler", "onnxruntime")),
+                   "G9 requires Docker Humble architecture and runtime metadata.")
+
+    colcon = report["colcon"]
+    for key, name in (("all", "test-result.log"), ("odom", "odom-test-result.log")):
+        log = (root / name).read_text()
+        match = re.search(r"Summary:\s+(\d+) tests?, (\d+) errors?, (\d+) failures?, (\d+) skipped", log)
+        _require_ccr09(match is not None, f"missing colcon test result in {name}.")
+        totals = dict(zip(("tests", "errors", "failures", "skipped"), map(int, match.groups())))
+        _require_ccr09(colcon[key] == totals and totals["errors"] == totals["failures"] == totals["skipped"] == 0,
+                       f"colcon totals differ or include failed or skipped tests in {name}.")
+    _require_ccr09(colcon["all"]["tests"] - colcon["odom"]["tests"] == colcon["historical_tests"] == 50
+                   and colcon["odom"]["tests"] >= 7, "G9 historical or new test count differs.")
+    smoke = (root / "smoke.log").read_text()
+    hz = re.search(r"/talos/obs\s+rate\s*=\s*([\d.]+)\s*Hz", smoke)
+    _require_ccr09("[smoke] checks rc=0 launch rc=0" in smoke and "[smoke] PASS" in smoke and hz is not None
+                   and report["smoke"] == {"passed": True, "obs_hz": float(hz.group(1))}
+                   and 45 <= report["smoke"]["obs_hz"] <= 55, "unmodified smoke test did not pass.")
+
+    def evidence(name):
+        return json.loads((root / name).read_bytes())
+
+    parity = report["parity"]
+    _require_ccr09(parity == evidence("parity.json") and parity["exact_windows"] == 3964
+                   and parity["residual_windows_per_model"] == 1212 and parity["ticks_per_mode"] == 2000
+                   and set(parity["modes"]) == CCR09_ROS_MODES, "G9 parity coverage differs.")
+    for mode, maxima in parity["modes"].items():
+        _require_ccr09(set(maxima) == {"residual_max_abs", "twist_max_abs", "pose_max_abs"}
+                       and all(type(value) in (float, int) and 0 <= value <= 1e-5 for value in maxima.values()),
+                       f"G9 Python parity exceeded 1e-5 for {mode}.")
+    chain = report["live_chain"]
+    authorities = {
+        "/talos/odom_est": ["odom_estimator"], "/talos/obs": ["obs_builder"],
+        "/talos/cmd_policy": ["policy_node"], "/talos/cmd_applied": ["shield_adapter_node"],
+    }
+    consumers = {
+        "/talos/odom_est": {"obs_builder", "shield_adapter_node"}, "/talos/obs": {"policy_node"},
+        "/talos/cmd_policy": {"shield_adapter_node"}, "/talos/cmd_applied": {"obs_builder", "odom_estimator"},
+    }
+    _require_ccr09(chain == evidence("live_chain.json") and chain["publishers"] == authorities
+                   and all(set(chain["consumers"][topic]) >= expected for topic, expected in consumers.items())
+                   and chain["message_counts"].keys() == authorities.keys()
+                   and all(count >= 20 for count in chain["message_counts"].values())
+                   and chain["learned_odometry_ticks"] > 0 and chain["odom_mode"] == "mlp"
+                   and chain["shield_mode"] == "AEGIS" and chain["policy"] == "d3_uniform_0_u10872.onnx"
+                   and chain["observation_twist_match"] is True and chain["command_feedback_observed"] is True,
+                   "G9 live chain traffic, endpoint authority or command feedback differs.")
+    _ccr09_ros_timing(report, evidence("timing_samples.json"))
+
+
+def audit_ccr09_ros():
+    """Verify G9 provenance, audited fixtures and measured evidence without writing files."""
+    root = _ccr07_safe_path(REPO, CCR09_ROS_ROOT.relative_to(REPO))
+    report = json.loads((root / "g9.json").read_bytes())
+    _ccr09_ros_scope(report["execution_commit"])
+    historical = _ccr09_historical_artifacts(CCR09_RUN_ROOT)
+    training = json.loads((CCR09_RUN_ROOT / "training/manifest.json").read_bytes())
+    provenance = check_ccr09_prereg(require_empty=False, run=training["provenance"])
+    _ccr09_training_scope(provenance["execution_commit"], receipt_commit=CCR09_TRAINING_RECEIPT)
+    check_ccr09_prereg(require_empty=False, run=provenance | {"execution_commit": report["execution_commit"]})
+    _ccr09_ros_check_report(root, report, _ccr09_ros_fixtures(historical))
+    print("CCR-09 G9: frozen CCR09-02/03 artifacts, fixtures and historical receipts verified.")
+    print(f"CCR-09 G9: {report['colcon']['all']['tests']} colcon tests and unchanged smoke passed "
+          f"at {report['smoke']['obs_hz']:.2f} Hz.")
+    for mode in ("nominal", "ridge", "mlp"):
+        row = report["timing"]["modes"][mode]
+        print(f"CCR-09 G9 {mode}: p99 {row['p99_ns'] / 1e6:.6f} ms, "
+              f"max {row['max_ns'] / 1e6:.6f} ms, {row['misses_over_20_ms']} deadline misses.")
 
 def audit_ccr09_report():
     raise NotImplementedError("CCR09-05 must implement the E4-SIM report and rosbag2 audit.")

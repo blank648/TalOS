@@ -1,0 +1,49 @@
+// Wire fields of ONNX ModelProto needed for startup validation of R9 exports.
+// ONNX Runtime independently loads the complete graph and validates its interface.
+syntax = "proto3";
+package odom_estimator.model_schema;
+
+message Opset {
+  string domain = 1;
+  int64 version = 2;
+}
+
+message Tensor {
+  repeated int64 dims = 1;
+  int32 data_type = 2;
+  bytes segment = 3;
+  repeated float float_data = 4;
+  string name = 8;
+  bytes raw_data = 9;
+  repeated bytes external_data = 13;
+  int32 data_location = 14;
+}
+
+message Attribute {
+  string name = 1;
+  float f = 2;
+  int64 i = 3;
+  int32 type = 20;
+}
+
+message Node {
+  repeated string input = 1;
+  repeated string output = 2;
+  string op_type = 4;
+  repeated Attribute attribute = 5;
+  string domain = 7;
+}
+
+message Graph {
+  repeated Node node = 1;
+  repeated Tensor initializer = 5;
+  repeated bytes quantization_annotation = 14;
+  repeated bytes sparse_initializer = 15;
+}
+
+message Model {
+  Graph graph = 7;
+  repeated Opset opset_import = 8;
+  repeated bytes training_info = 20;
+  repeated bytes functions = 25;
+}

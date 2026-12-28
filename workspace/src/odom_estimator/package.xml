@@ -2,7 +2,7 @@
 <package format="3">
   <name>odom_estimator</name>
   <version>0.1.0</version>
-  <description>TalOS odometry estimator (nominal first-order-lag model).</description>
+  <description>TalOS nominal and residual body-frame odometry estimator.</description>
   <maintainer email="adrian@todo.todo">Adrian Diaconescu</maintainer>
   <license>Unspecified</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -10,5 +10,19 @@
   <depend>nav_msgs</depend>
   <depend>sensor_msgs</depend>
   <depend>ackermann_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>openssl</depend>
+  <depend>libprotobuf-dev</depend>
+  <build_depend>protobuf-compiler</build_depend>
+  <build_depend>rapidjson-dev</build_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>ament_index_python</test_depend>
+  <test_depend>talos_msgs</test_depend>
+  <test_depend>obs_builder</test_depend>
+  <test_depend>policy_node</test_depend>
+  <test_depend>safety_shield</test_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>
